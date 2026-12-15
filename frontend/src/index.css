@@ -1,45 +1,53 @@
 :root {
-  --bg-color: #0d1117;
-  --text-color: #c9d1d9;
-  --panel-bg: rgba(22, 27, 34, 0.7);
-  --panel-border: rgba(255, 255, 255, 0.1);
-  --highlight: #58a6ff;
-  font-family: 'Inter', system-ui, Avenir, Helvetica, Arial, sans-serif;
-  line-height: 1.5;
-  font-weight: 400;
-  color: var(--text-color);
-  background-color: var(--bg-color);
+  --bg-obsidian: #060a12;
+  --bg-panel: #0d1422;
+  --bg-card: #121b2e;
+  --border-subtle: rgba(148, 163, 184, 0.16);
+  --border-accent: rgba(56, 189, 248, 0.4);
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  --accent-cyan: #38bdf8;
+  --accent-blue: #3b82f6;
+  --accent-orange: #f97316;
+  --accent-red: #ef4444;
+  --accent-green: #22c55e;
+  --accent-purple: #a855f7;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  color-scheme: dark;
 }
 
-body {
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
   margin: 0;
   padding: 0;
-  overflow: hidden; /* Hide scrollbars for full-screen map */
+  width: 100%;
+  height: 100%;
+  background: var(--bg-obsidian);
+  color: var(--text-primary);
+  overflow: hidden;
 }
 
-/* Glassmorphism Classes */
-.glass-panel {
-  background: var(--panel-bg);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid var(--panel-border);
-  border-radius: 12px;
-  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
-  padding: 1rem;
-  color: #fff;
+.mono {
+  font-family: 'JetBrains Mono', monospace;
 }
 
-/* Custom Scrollbar */
 ::-webkit-scrollbar {
-  width: 8px;
+  width: 6px;
+  height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: var(--bg-color); 
+  background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #30363d; 
-  border-radius: 4px;
+  background: rgba(148, 163, 184, 0.28);
+  border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #8b949e; 
+  background: rgba(148, 163, 184, 0.45);
 }
