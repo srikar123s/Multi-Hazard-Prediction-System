@@ -1,5 +1,7 @@
 import csv
+import gc
 import json
+import os
 from pathlib import Path
 from typing import Optional
 
@@ -12,6 +14,7 @@ from pydantic import BaseModel, Field
 
 from core.terrain import REGION_CONFIG
 from main import run_digital_twin
+from services.state_store import state_store_backend, state_store_dir
 
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -22,12 +25,21 @@ FRONTEND_DIST = BASE_DIR / "frontend" / "dist"
 
 OUTPUTS_DIR.mkdir(parents=True, exist_ok=True)
 
-app = FastAPI(title="TerrainTwin Studio — Adaptive Terrain Graph API", version="2.1.0")
+app = FastAPI(title="TerrainTwin Studio — Adaptive Terrain Graph API", version="2.2.0")
+
+_DEFAULT_ORIGINS = "http://localhost:5173,http://127.0.0.1:5173,http://localhost:8345,http://127.0.0.1:8345"
+_ALLOWED_ORIGINS = [
+    o.strip()
+    for o in os.environ.get("ALLOWED_ORIGINS", _DEFAULT_ORIGINS).split(",")
+    if o.strip()
+]
+_ALLOWED_ORIGIN_REGEX = os.environ.get("ALLOWED_ORIGIN_REGEX", "")
 
 app.add_middleware(GZipMiddleware, minimum_size=1000)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=_ALLOWED_ORIGINS,
+    allow_origin_regex=_ALLOWED_ORIGIN_REGEX or None,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -62,12 +74,22 @@ def health():
     except Exception:
         ml_runtime_ok = False
 
+    backend = state_store_backend()
+    state_dir = state_store_dir(BASE_DIR) if backend == "local" else None
+    persisted_regions = [
+        p.stem.replace("twin_state_", "")
+        for p in state_dir.glob("twin_state_*.npz")
+    ] if state_dir is not None else []
+
     return {
         "status": "ok",
         "regions": list(REGION_CONFIG.keys()),
         "modes": ["historical", "live", "dynamic"],
         "ml_runtime_available": ml_runtime_ok,
         "ml_artifact_exists": (ML_DIR / "ml_risk_model.pkl").exists(),
+        "state_store_backend": backend,
+        "state_store_dir": str(state_dir) if state_dir is not None else None,
+        "persisted_states": persisted_regions,
     }
 
 
@@ -226,12 +248,16 @@ def simulate(req: SimulationRequest):
         sim_id = result["stats"]["simId"]
         if runtime_objs:
             _GRAPH_REGISTRY[sim_id] = runtime_objs
-            if len(_GRAPH_REGISTRY) > 12:
+            if len(_GRAPH_REGISTRY) > 3:
                 oldest = next(iter(_GRAPH_REGISTRY))
                 _GRAPH_REGISTRY.pop(oldest, None)
 
         if req.mode == "historical":
             _RESULT_CACHE[cache_key] = result
+            if len(_RESULT_CACHE) > 2:
+                oldest_key = next(iter(_RESULT_CACHE))
+                _RESULT_CACHE.pop(oldest_key, None)
+        gc.collect()
         return {**result, "cacheHit": False}
     except RuntimeError as exc:
         raise HTTPException(status_code=503, detail=str(exc))
@@ -274,4 +300,5 @@ if FRONTEND_DIST.exists():
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="0.0.0.0", port=8345)
+    port = int(os.environ.get("PORT", 8345))
+    uvicorn.run(app, host="0.0.0.0", port=port)

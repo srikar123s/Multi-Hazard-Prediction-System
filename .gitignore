@@ -44,7 +44,14 @@ refactor_*.py
 _generate_geojson_preview.py
 train_ml_model.py
 docs/
-tests/
 *.log
+*.tmp
+*.temp
+*.bak
+.coverage
+coverage.xml
+.cache/
 .DS_Store
 Thumbs.db
+*.pem
+*.key

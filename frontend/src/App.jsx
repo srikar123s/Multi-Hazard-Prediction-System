@@ -30,6 +30,7 @@ import {
   ZoomIn,
 } from 'lucide-react';
 import './App.css';
+import { apiUrl } from './api';
 import {
   FlowCorridorsLayer,
   HazardGeoJsonLayer,
@@ -183,7 +184,7 @@ export default function App() {
       stopPolling();
       pollRef.current = setInterval(async () => {
         try {
-          const r = await fetch('/api/progress');
+          const r = await fetch(apiUrl('/api/progress'));
           if (r.ok && reqSeqRef.current === mySeq) {
             setProgress(await r.json());
           }
@@ -193,7 +194,7 @@ export default function App() {
       }, 280);
 
       try {
-        const resp = await fetch('/api/simulate', {
+        const resp = await fetch(apiUrl('/api/simulate'), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           signal: controller.signal,
@@ -245,14 +246,14 @@ export default function App() {
 
   // Load historical disaster events & ML status when region changes
   useEffect(() => {
-    fetch(`/api/events/${region}`)
+    fetch(apiUrl(`/api/events/${region}`))
       .then((r) => (r.ok ? r.json() : { count: 0, total_dataset_rows: 0, events: [] }))
       .then((d) => setEventsData(d))
       .catch(() => setEventsData({ count: 0, total_dataset_rows: 0, events: [] }));
   }, [region]);
 
   useEffect(() => {
-    fetch('/api/ml-status')
+    fetch(apiUrl('/api/ml-status'))
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => setMlStatus(d))
       .catch(() => setMlStatus(null));
@@ -272,7 +273,7 @@ export default function App() {
       if (!stats?.simId || props?.cell_id === undefined) return;
       try {
         const res = await fetch(
-          `/api/graph-neighbors?sim_id=${encodeURIComponent(stats.simId)}&cell_id=${props.cell_id}`
+          apiUrl(`/api/graph-neighbors?sim_id=${encodeURIComponent(stats.simId)}&cell_id=${props.cell_id}`)
         );
         if (res.ok) {
           setNodeNeighbors(await res.json());
@@ -323,7 +324,7 @@ export default function App() {
   const handleExportPlots = async () => {
     setPlotsLoading(true);
     try {
-      const resp = await fetch('/api/generate-plots', {
+      const resp = await fetch(apiUrl('/api/generate-plots'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -1508,7 +1509,7 @@ export default function App() {
             {plots && plots.length > 0 && (
               <div className="grid-3">
                 {plots.map((p) => (
-                  <img key={p} src={`${p}?t=${Date.now()}`} alt="Generated hazard map" style={{ width: '100%', borderRadius: 10, border: '1px solid var(--border-color)' }} />
+                  <img key={p} src={apiUrl(`${p}?t=${Date.now()}`)} alt="Generated hazard map" style={{ width: '100%', borderRadius: 10, border: '1px solid var(--border-color)' }} />
                 ))}
               </div>
             )}

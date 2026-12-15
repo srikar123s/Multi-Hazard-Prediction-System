@@ -20,6 +20,7 @@ from core.grid import generate_base_grid
 from core.graph import build_downhill_graph
 from services.rainfall_service import load_chirps_subset, map_rainfall_series_to_grid
 from services.live_rainfall_service import fetch_live_rainfall_grid
+from services.state_store import load_live_state, save_live_state
 from services.hazard_service import (
     run_temporal_simulation,
     compute_composite_and_probabilities,
@@ -546,6 +547,11 @@ def run_digital_twin(
     # 5. Rainfall Memory (108) + Hazard Computation Engine (110)
     write_progress(60, "Propagating rainfall memory & hydrological graph flow...", base_path)
     t0 = time.perf_counter()
+    persisted_restored = False
+    prior_live = None
+    if mode == "live":
+        prior_live = load_live_state(region, base_path, n_base)
+
     base_state, timeline = run_temporal_simulation(
         base_grid,
         base_graph,
@@ -554,6 +560,48 @@ def run_digital_twin(
         decay=0.72,
         record_timeline=True,
     )
+
+    if mode == "live":
+        cur_ts = str(rainfall_meta.get("data_timestamp") or "")
+        if prior_live is not None:
+            persisted_restored = True
+            prior_ts = str(prior_live["meta"].get("last_data_timestamp") or "")
+            if cur_ts == prior_ts:
+                base_state["memory"] = prior_live["memory"].copy()
+                base_state["flood_index"] = prior_live["flood_index"].copy()
+                base_state["saturation"] = prior_live["saturation"].copy()
+            else:
+                base_state["memory"] = np.maximum(
+                    base_state["memory"],
+                    0.72 * prior_live["memory"] + rain_steps[-1],
+                ).astype(np.float32)
+                base_state["flood_index"] = compute_flood_index(
+                    base_state["memory"],
+                    base_grid["slope"],
+                    base_grid["flow_acc"],
+                    base_graph,
+                    prior_live["flood_index"],
+                )
+                base_state["saturation"] = compute_saturation(
+                    base_state["memory"], base_state["flood_index"]
+                )
+            base_state["landslide_stress"] = compute_landslide_stress(
+                base_state["saturation"],
+                base_grid["slope"],
+                base_grid["curvature"],
+                base_grid["resistance"],
+            )
+            base_state.update(compute_composite_and_probabilities(
+                base_state["flood_index"],
+                base_state["landslide_stress"],
+                base_state["memory"],
+                base_grid["slope"],
+                rain_steps[-1],
+                base_state["saturation"],
+                theta=base_state["theta"],
+            ))
+        if prior_live is None or cur_ts != prior_live["meta"].get("last_data_timestamp"):
+            save_live_state(region, base_path, base_state, cur_ts)
     timings["simulation_ms"] = round((time.perf_counter() - t0) * 1000, 1)
 
     # 6. Adaptive Grid Refinement Module (112) + Claim 8 Re-evaluation
@@ -681,6 +729,7 @@ def run_digital_twin(
         "terrainVersion": "SRTM-30m-UTM-v2",
         "modelVersion": "AdaptiveTerrainGraph-Hybrid-2.0" if ml_active else "AdaptiveTerrainGraph-Physics-2.0",
         "operatingMode": "Hybrid Physics + XGBoost (CalibratedClassifierCV)" if ml_active else "Physics-Based Adaptive Terrain Graph",
+        "persistedStateRestored": persisted_restored,
         "mlActive": ml_active,
         "mlMeanScore": round(float(np.mean(ml_scores)), 4) if ml_active else None,
         "region": region,

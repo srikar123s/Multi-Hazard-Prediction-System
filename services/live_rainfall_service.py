@@ -1,14 +1,52 @@
 from datetime import datetime, timedelta, timezone
+import json
+import os
+from pathlib import Path
 import time
 import numpy as np
 import requests
-import urllib3
 from scipy.spatial import cKDTree
-
-urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 _LIVE_CACHE = {}
 _CACHE_TTL_SEC = 300.0
+
+
+def _state_dir() -> Path:
+    configured = Path(os.environ.get("STATE_STORE_DIR", "outputs/state"))
+    if not configured.is_absolute():
+        configured = Path(__file__).resolve().parent.parent / configured
+    d = configured
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
+def _persist_live_cache(region: str, ts: float, series_3x3: np.ndarray, soil_3x3: np.ndarray, pts: np.ndarray, meta: dict):
+    path = _state_dir() / f"live_cache_{region}.json"
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump({
+            "ts": ts,
+            "series_3x3": series_3x3.tolist(),
+            "soil_3x3": soil_3x3.tolist(),
+            "pts_latlon": pts.tolist(),
+            "meta": meta,
+        }, f)
+
+
+def _load_persisted_live_cache(region: str):
+    path = _state_dir() / f"live_cache_{region}.json"
+    if not path.exists():
+        return None
+    with open(path, "r", encoding="utf-8") as f:
+        d = json.load(f)
+    return {
+        "ts": float(d["ts"]),
+        "data": (
+            np.array(d["series_3x3"], dtype=np.float32),
+            np.array(d["soil_3x3"], dtype=np.float32),
+            np.array(d["pts_latlon"], dtype=np.float64),
+            d["meta"],
+        ),
+    }
 
 
 def fetch_live_rainfall_grid(
@@ -31,7 +69,9 @@ def fetch_live_rainfall_grid(
     - API failure with no cache -> raises RuntimeError (Red)
     """
     now = time.time()
-    cached = _LIVE_CACHE.get(region)
+    cached = _LIVE_CACHE.get(region) or _load_persisted_live_cache(region)
+    if cached:
+        _LIVE_CACHE[region] = cached
     if not force_refresh and cached and (now - cached["ts"]) < _CACHE_TTL_SEC:
         series_3x3, soil_3x3, pts_latlon, meta = cached["data"]
         meta_copy = {
@@ -71,7 +111,7 @@ def fetch_live_rainfall_grid(
 
     for attempt in range(2):
         try:
-            resp = requests.get(url, params=params, timeout=7, verify=False)
+            resp = requests.get(url, params=params, timeout=7)
             resp.raise_for_status()
             payload = resp.json()
             if isinstance(payload, dict):
@@ -200,6 +240,7 @@ def fetch_live_rainfall_grid(
         "stations": stations,
     }
     _LIVE_CACHE[region] = {"ts": now, "data": (series_3x3, soil_3x3, pts_latlon, meta)}
+    _persist_live_cache(region, now, series_3x3, soil_3x3, pts_latlon, meta)
 
     tree = cKDTree(pts_latlon)
     _, idx = tree.query(np.column_stack((cell_lat, cell_lon)))

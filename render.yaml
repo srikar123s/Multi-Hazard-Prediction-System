@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: terraintwin-studio-api
+    runtime: python
+    plan: free
+    region: singapore
+    buildCommand: pip install --no-cache-dir -r requirements.txt
+    startCommand: uvicorn server:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.10.11
+      - key: ALLOWED_ORIGINS
+        value: http://localhost:5173
+      - key: ALLOWED_ORIGIN_REGEX
+        value: ""
+      - key: STATE_GITHUB_REPO
+        sync: false
+      - key: STATE_GITHUB_TOKEN
+        sync: false
+      - key: STATE_GITHUB_BRANCH
+        value: main
