@@ -1,4 +1,5 @@
 import base64
+import json
 import os
 import tempfile
 import unittest
@@ -80,6 +81,22 @@ class StateStoreTests(unittest.TestCase):
         np.testing.assert_array_equal(restored["memory"], _sample_state()["memory"])
         self.assertEqual(restored["meta"]["region"], "assam")
         self.assertGreater(len(decoded), 0)
+
+    def test_reads_legacy_local_state_with_metadata_sidecar(self):
+        os.environ["STATE_STORE_DIR"] = self.temp_dir.name
+        path = os.path.join(self.temp_dir.name, "twin_state_assam.npz")
+        with open(path, "wb") as stream:
+            np.savez_compressed(
+                stream,
+                memory=_sample_state()["memory"],
+                flood_index=_sample_state()["flood_index"],
+                saturation=_sample_state()["saturation"],
+            )
+        with open(os.path.join(self.temp_dir.name, "twin_state_assam.json"), "w", encoding="utf-8") as stream:
+            json.dump({"last_data_timestamp": "legacy"}, stream)
+
+        restored = state_store.load_live_state("assam", self.temp_dir.name, expected_len=2)
+        self.assertEqual(restored["meta"]["last_data_timestamp"], "legacy")
 
     def test_partial_github_configuration_is_rejected(self):
         os.environ["STATE_GITHUB_REPO"] = "owner/private-repo"

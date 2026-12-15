@@ -56,12 +56,18 @@ def _github_request(method: str, url: str, token: str, **kwargs):
     return response
 
 
-def _read_archive(data: bytes, expected_len: int) -> dict:
+def _read_archive(data: bytes, expected_len: int, legacy_metadata: dict | None = None) -> dict:
     with np.load(BytesIO(data), allow_pickle=False) as archive:
         memory = archive["memory"]
         flood_index = archive["flood_index"]
         saturation = archive["saturation"]
-        metadata = json.loads(str(archive["metadata"].item()))
+        metadata = (
+            json.loads(str(archive["metadata"].item()))
+            if "metadata" in archive.files
+            else legacy_metadata
+        )
+    if metadata is None:
+        raise ValueError("Persisted Digital Twin state is missing its metadata.")
     if any(array.shape != (expected_len,) for array in (memory, flood_index, saturation)):
         raise ValueError("Persisted Digital Twin state does not match the current terrain grid.")
     return {
@@ -87,7 +93,11 @@ def load_live_state(region: str, base_dir: str | Path, expected_len: int) -> dic
     path = state_store_dir(base_dir) / f"twin_state_{region}.npz"
     if not path.exists():
         return None
-    return _read_archive(path.read_bytes(), expected_len)
+    metadata_path = path.with_suffix(".json")
+    legacy_metadata = None
+    if metadata_path.exists():
+        legacy_metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
+    return _read_archive(path.read_bytes(), expected_len, legacy_metadata)
 
 
 def save_live_state(
