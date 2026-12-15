@@ -1,0 +1,2841 @@
+country,disaster_type,year,location,latitude,longitude
+india,flood,1926,Bengal,,
+india,flood,1928,Godavari,,
+india,flood,1928,Vizagapatnam,,
+india,flood,1950,Saurashtra,,
+india,flood,1950,nan,,
+india,flood,1953,nan,,
+india,flood,1956,Gujarat,,
+india,flood,1956,Saurashtra,,
+india,flood,1956,Kutch,,
+india,flood,1956,Bihar,,
+india,flood,1956,Uttar Pradesh,,
+india,flood,1956,nan,,
+india,flood,1957,Madya Pradesh,,
+india,flood,1957,Uttar Pradesh,,
+india,flood,1957,nan,,
+india,flood,1958,Madras city,,
+india,flood,1959,Kutch,,
+india,flood,1959,nan,,
+india,flood,1960,Maduri,,
+india,flood,1960,Madras City,,
+india,flood,1960,nan,,
+india,flood,1961,North,,
+india,flood,1961,Central,,
+india,flood,1961,West India,,
+india,flood,1961,Uttar Pradesh,,
+india,flood,1961,nan,,
+india,flood,1962,nan,,
+india,flood,1963,nan,,
+india,flood,1964,Assam,,
+india,flood,1964,Bihar,,
+india,flood,1964,Punjab,,
+india,flood,1964,Andhra Pradesh,,
+india,flood,1964,nan,,
+india,flood,1966,Manipur,,
+india,flood,1966,Assam,,
+india,flood,1967,North,,
+india,flood,1967,Central,,
+india,flood,1968,Assam,,
+india,flood,1968,(1) Rajasthan,,
+india,flood,1968,Gujarat - (2) North-East,,
+india,flood,1968,West Bengal,,
+india,flood,1968,nan,,
+india,flood,1970,North-East,,
+india,flood,1970,Western,,
+india,flood,1970,North,,
+india,flood,1970,Gujarat,,
+india,flood,1970,Orissa states,,
+india,flood,1971,North,,
+india,flood,1971,Uttar Pradesh,,
+india,flood,1971,Brahmaputra,,
+india,flood,1971,Dhemaji,,
+india,flood,1971,North Lakhimpur,,
+india,flood,1971,Jorhat,,
+india,flood,1971,Tezpur sub-divisions,,
+india,flood,1974,Tinsukia,,
+india,flood,1974,Dhemaji,,
+india,flood,1974,Nowgong,,
+india,flood,1974,Majuli,,
+india,flood,1974,Jorhat,,
+india,flood,1974,Dhubri,,
+india,flood,1975,Northwest,,
+india,flood,1975,Bihar,,
+india,flood,1977,Ganges region,,
+india,flood,1977,Tamil Nadu,,
+india,flood,1978,North,,
+india,flood,1978,Northeast,,
+india,flood,1978,West Bengal,,
+india,flood,1979,North West,,
+india,flood,1979,North,,
+india,flood,1979,North East,,
+india,flood,1979,Assam,,
+india,flood,1979,Tamil Nadu,,
+india,flood,1979,Uttar Pradesh,,
+india,flood,1979,Bihar,,
+india,flood,1979,West Bengal,,
+india,flood,1980,Assam,,
+india,flood,1980,Gujarat,,
+india,flood,1980,Uttar Pradesh,,
+india,flood,1980,Bihar,,
+india,flood,1980,Kerala,,
+india,flood,1980,Haryana,,
+india,flood,1980,Orissa,,
+india,flood,1980,nan,,
+india,flood,1981,nan,,
+india,flood,1982,Northeast,,
+india,flood,1982,North-East region,,
+india,flood,1983,Upper Assama,,
+india,flood,1983,Central Sikkim,,
+india,flood,1983,Central - Western,,
+india,flood,1983,Tamil Nadu,,
+india,flood,1983,nan,,
+india,flood,1984,North-East states,,
+india,flood,1984,West Bengal,,
+india,flood,1984,Uttar Pradesh,,
+india,flood,1984,Assam,,
+india,flood,1984,Bihar,,
+india,flood,1984,Ladakh area,,
+india,flood,1984,W Bengal,,
+india,flood,1984,Uttar Pradesh & Orissa,,
+india,flood,1984,North-East region,,
+india,flood,1985,Punjab (Western),,
+india,flood,1985,Uttar Pradesh,,
+india,flood,1985,West Bengal,,
+india,flood,1985,Punjab (North,,
+india,flood,1985,North-West,,
+india,flood,1985,East India),,
+india,flood,1985,Tamil Nadu,,
+india,flood,1985,Bihar,,
+india,flood,1985,Kerala,,
+india,flood,1985,Assam,,
+india,flood,1985,Bombay,,
+india,flood,1985,Karnataka,,
+india,flood,1985,Goa states,,
+india,flood,1986,Andhra Pradesh,,
+india,flood,1986,nan,,
+india,flood,1987,Assam,,
+india,flood,1987,Bihar,,
+india,flood,1987,West Bengal,,
+india,flood,1987,Cachemire,,
+india,flood,1987,Andhra Pradesh,,
+india,flood,1987,Uttar Pradesh,,
+india,flood,1988,Bihar,,
+india,flood,1988,West Bengal,,
+india,flood,1988,Assam,,
+india,flood,1988,Punjab,,
+india,flood,1988,Himachal Pradesh,,
+india,flood,1988,Haryana,,
+india,flood,1988,Jamuu and Kashmir,,
+india,flood,1988,Delhi,,
+india,flood,1988,Uttar Pradesh,,
+india,flood,1988,Arunachal Pradesh,,
+india,flood,1989,Maharashtra,,
+india,flood,1989,Andhra Pradesh,,
+india,flood,1989,Gujarat,,
+india,flood,1989,Assam,,
+india,flood,1989,Arunachal Pradesh,,
+india,flood,1989,Manipur,,
+india,flood,1989,Mizorem,,
+india,flood,1990,Jammu,,
+india,flood,1990,Kargil district (Kashmir),,
+india,flood,1990,Tami Nadu state,,
+india,flood,1990,nan,,
+india,flood,1990,Bombay (Assam state),,
+india,flood,1991,Assam,,
+india,flood,1991,Meghalaya states,,
+india,flood,1991,Bombay,,
+india,flood,1991,Kerala,,
+india,flood,1991,Gujarat,,
+india,flood,1991,Tripura,,
+india,flood,1991,Arunachal,,
+india,flood,1991,Mizorem,,
+india,flood,1991,Near Thondebhavi (Karnataka),,
+india,flood,1991,Kerala state,,
+india,flood,1991,Andhra Pradesh,,
+india,flood,1991,Maharashtra,,
+india,flood,1991,Orissa,,
+india,flood,1991,Madhya Pradesh,,
+india,flood,1991,Haryana,,
+india,flood,1991,Uttar Pradesh,,
+india,flood,1991,Himachal Pradesh,,
+india,flood,1991,Bihar states,,
+india,flood,1991,West Bengal state,,
+india,flood,1992,Uttar Pradesh,,
+india,flood,1992,Jammu,,
+india,flood,1992,Madhya Pradesh,,
+india,flood,1992,Vamanapuram,,
+india,flood,1992,Amravilla (Trivadrum district,,
+india,flood,1992,Kerala state),,
+india,flood,1992,Orissa state,,
+india,flood,1992,Tamil Nadu,,
+india,flood,1992,Kerala,,
+india,flood,1992,Karnataka,,
+india,flood,1992,Andhra Pradesh states,,
+india,flood,1993,Punjab,,
+india,flood,1993,Haryana,,
+india,flood,1993,Himachal Pradesh,,
+india,flood,1993,Gujarat,,
+india,flood,1993,Jammu and Kashmir,,
+india,flood,1993,Rajasthan,,
+india,flood,1993,Madhya Pradesh,,
+india,flood,1993,Chandigarh,,
+india,flood,1993,Assam states,,
+india,flood,1993,Karnataka state,,
+india,flood,1993,Uttar Pradesh,,
+india,flood,1993,Tripura,,
+india,flood,1993,Karamganj (Assam),,
+india,flood,1994,Assam,,
+india,flood,1994,Arunachal Pradesh,,
+india,flood,1994,Jammu and Kashmir,,
+india,flood,1994,Himachal,,
+india,flood,1994,Punjab,,
+india,flood,1994,Uttar Pradesh,,
+india,flood,1994,Goa,,
+india,flood,1994,Kerala,,
+india,flood,1994,Gujarat states,,
+india,flood,1994,New Delhi,,
+india,flood,1995,Bihar,,
+india,flood,1995,Haryana,,
+india,flood,1995,Punjab,,
+india,flood,1995,Rajasthan,,
+india,flood,1995,Himachal Pradesh,,
+india,flood,1995,Jammu and Kasmir,,
+india,flood,1995,Uttar Pradesh,,
+india,flood,1995,West Bengal,,
+india,flood,1995,Maharashtra states,,
+india,flood,1995,Sikkim state,,
+india,flood,1995,Andhra Pradesh,,
+india,flood,1996,Jammu & Kashmir state,,
+india,flood,1996,Uttar Pradesh,,
+india,flood,1996,Tamil Nadu,,
+india,flood,1996,Andhra Pradesh,,
+india,flood,1996,Kerala,,
+india,flood,1996,Karnataka states,,
+india,flood,1996,West Bengal,,
+india,flood,1996,Arunachal Pradesh,,
+india,flood,1996,Assam,,
+india,flood,1996,Bihar,,
+india,flood,1996,Gujarat,,
+india,flood,1996,Haryana,,
+india,flood,1996,Rajasthan,,
+india,flood,1996,Kishanganj,,
+india,flood,1996,Darbhanga,,
+india,flood,1996,Sitamarhi,,
+india,flood,1996,Saharsa districts (Bihar state),,
+india,flood,1997,Chandigarh,,
+india,flood,1997,Chirgaon,,
+india,flood,1997,Himalayan state of Himachal Pradesh.,,
+india,flood,1997,Coastal districts of West Bengal (no better info),,
+india,flood,1997,Andhra Pradesh,,
+india,flood,1997,Arunachal Pradesh,,
+india,flood,1997,Assam,,
+india,flood,1997,Bihar,,
+india,flood,1997,Gujarat,,
+india,flood,1997,Himachal Pradesh,,
+india,flood,1997,Jammu and Kashmir,,
+india,flood,1997,Karnataka,,
+india,flood,1997,Kerala,,
+india,flood,1997,Maharashtra,,
+india,flood,1997,Madyha Pradesh,,
+india,flood,1997,Orissa,,
+india,flood,1997,Punjab,,
+india,flood,1997,Rajasthan,,
+india,flood,1997,Sikkim,,
+india,flood,1997,Uttar Pradesh,,
+india,flood,1997,West Bengal states,,
+india,flood,1997,Mehsana,,
+india,flood,1997,Gandhi Nagar,,
+india,flood,1997,Ahmedabad,,
+india,flood,1997,Kheda,,
+india,flood,1997,Sabarkanda,,
+india,flood,1997,Vadodra,,
+india,flood,1997,Banaskanda,,
+india,flood,1997,Surender Nagar districts (Gujarat state),,
+india,flood,1997,West,,
+india,flood,1997,Guntoor (Guntur) and Prakasham districts (Andhra Pradesh),,
+india,flood,1998,Assam,,
+india,flood,1998,Arunachal,,
+india,flood,1998,Bihar,,
+india,flood,1998,Kerala,,
+india,flood,1998,Meghalaya,,
+india,flood,1998,Punjab,,
+india,flood,1998,Sikkim,,
+india,flood,1998,Uttar Pradesh,,
+india,flood,1998,West Bengal states,,
+india,flood,1998,Gujarat,,
+india,flood,1998,Maharashtra states,,
+india,flood,1998,Andhra Pradesh,,
+india,flood,1998,Hyderabad,,
+india,flood,1999,Assam,,
+india,flood,1999,Bihar,,
+india,flood,1999,Gujarat,,
+india,flood,1999,Karnataka,,
+india,flood,1999,Kerala,,
+india,flood,1999,Tripura,,
+india,flood,1999,West Bengal,,
+india,flood,1999,Arunachal Pradesh,,
+india,flood,1999,Punjab,,
+india,flood,1999,Uttar Pradesh,,
+india,flood,1999,Madhya Prasdeh,,
+india,flood,1999,Delhi,,
+india,flood,2010,Lakhimpur district (Assam province),26.235,92.25
+india,flood,2023,Thoothukudi,,
+india,flood,2023,Tirunelveli,,
+india,flood,2023,Kanniyakumari and Tenkasi Districts (Tamil Nadu state),,
+india,flood,2022,Itanagar distrci (Arunchal Pradesh); Dima Hasao,,
+india,flood,2022,Cachar,,
+india,flood,2022,Udalguri District (Assam); East Khasi Hills,,
+india,flood,2022,Ri-Bhoi Districts (Meghalaya); Nagaland; Bihar; Himachal Pradesh; Madhya Pradesh; Gujarat; Maharasthra,,
+india,flood,2025,Kishtwar (Jammu and Kashmir state),,
+india,flood,2025,Assam,,
+india,flood,2025,Arunachal Pradesh,,
+india,flood,2025,Mizoram,,
+india,flood,2025,Manipur,,
+india,flood,2025,Sikkim,,
+india,flood,2025,Meghalaya Nagaland,,
+india,flood,2025,Tripura,,
+india,flood,2025,Meghalaya states,,
+india,flood,2000,East Siang,,
+india,flood,2000,70041,,
+india,flood,2000,West Siang,,
+india,flood,2000,70054,,
+india,flood,2000,Upper Siang (70051),,
+india,flood,2000,70045,,
+india,flood,2000,70050,,
+india,flood,2000,Lower Dibang Valley districts (Arunachal Pradesh province),,
+india,flood,2024,Tripura state,,
+india,flood,2000,Yingkiang,,
+india,flood,2000,Tuting villages (Upper Siang (70051) district,,
+india,flood,2000,Arunachal Pradesh province),,
+india,flood,2000,Along,,
+india,flood,2000,Boleng villages (70054 district,,
+india,flood,2000,Pasighat,,
+india,flood,2000,Sika-bamin,,
+india,flood,2000,Komlighat,,
+india,flood,2000,Raneghat (70041 district,,
+india,flood,2000,Tezu,,
+india,flood,2000,Mahadevpur villages (Lohit district,,
+india,flood,2000,Golaghat,,
+india,flood,2000,Nagaon districts (Assam province),,
+india,flood,2000,,,
+india,flood,2018,Assam,,
+india,flood,2018,Maharashtra,,
+india,flood,2018,Gujarat,,
+india,flood,2007,Junagadh district (Daman and Diu province),22.02,72.25
+india,flood,2007,Amreli,22.02,72.25
+india,flood,2007,Bhavnagar,22.02,72.25
+india,flood,2007,Jamnagar,22.02,72.25
+india,flood,2007,Junagadh,22.02,72.25
+india,flood,2007,Porbandar,22.02,72.25
+india,flood,2007,Rajkot,22.02,72.25
+india,flood,2007,Surendranagar districts (Gujarat province),22.02,72.25
+india,flood,2007,Rajasthan,22.02,72.25
+india,flood,2007,Madhya Pradesh,22.02,72.25
+india,flood,2019,Belagavi,,
+india,flood,2019,Gadag,,
+india,flood,2019,Koppal districts (Karnataka); Kerala,,
+india,flood,2019,Tamil Nadu states,,
+india,flood,2013,Sultanpur,,
+india,flood,2013,Sitapur,,
+india,flood,2013,Rae Bareli,,
+india,flood,2013,Bara Banki,,
+india,flood,2013,Faizabad,,
+india,flood,2013,Gorakhpur,,
+india,flood,2013,Basti,,
+india,flood,2013,Kushinagar,,
+india,flood,2013,Bahraich,,
+india,flood,2013,Gonda,,
+india,flood,2013,Shravasti districts (Uttar Pradesh province),,
+india,flood,2015,Chadoora village (72811 district,33.1767,76.41
+india,flood,2015,Jammu and Kashmir province),33.1767,76.41
+india,flood,2006,Kerala province,10.54,76.05
+india,flood,2017,Banaskantha,,
+india,flood,2017,Valsad,,
+india,flood,2017,Navsari,,
+india,flood,2017,Surat,,
+india,flood,2017,Sabarkantha,,
+india,flood,2017,Patan (Gujarat),,
+india,flood,2017,Barmer,,
+india,flood,2017,Jalore,,
+india,flood,2017,Udaipur,,
+india,flood,2017,Sirohi,,
+india,flood,2017,Pali (Rajasthan),,
+india,flood,2017,Kolkata (West Bengal),,
+india,flood,2023,Nalbari,,
+india,flood,2023,Baksa,,
+india,flood,2023,Lakhimpur,,
+india,flood,2023,Bajali,,
+india,flood,2023,Barpet distrcits (Assam);Sikkim,,
+india,flood,2023,Himachal Pradesh,,
+india,flood,2023,Uttarakhand,,
+india,flood,2023,Delhi,,
+india,flood,2023,Bihar,,
+india,flood,2023,Madyah Pradesh,,
+india,flood,2023,Maharashtra,,
+india,flood,2023,Chhattisgarh,,
+india,flood,2023,Gujarat,,
+india,flood,2023,Punjab,,
+india,flood,2023,Karnataka,,
+india,flood,2023,Assam,,
+india,flood,2023,Mulugu District (western Telangana),,
+india,flood,2024,Assam and Meghalaya states,,
+india,flood,2024,Pratapgarh,,
+india,flood,2024,Sultanpur,,
+india,flood,2024,Chandauli,,
+india,flood,2024,Mainpuri,,
+india,flood,2024,Prayagraj,,
+india,flood,2024,Auraiya,,
+india,flood,2024,Deoria,,
+india,flood,2024,Hathras,,
+india,flood,2024,Varanasi and Siddharthnagar districts (Uttar Pradesh); Assam,,
+india,flood,2024,Mandi,,
+india,flood,2024,Kullu,,
+india,flood,2024,Shimla districts (Himachal Pradesh),,
+india,flood,2024,Gujarat,,
+india,flood,2024,Maharashtra,,
+india,flood,2024,Tripura States,,
+india,flood,2024,Meghalaya,,
+india,flood,2025,Himachal Pradesh,,
+india,flood,2025,Uttarakhand,,
+india,flood,2025,Punjab state,,
+india,flood,2025,Dehradun,,
+india,flood,2025,Champawat,,
+india,flood,2025,Haridwar,,
+india,flood,2025,Pauri Garhwal,,
+india,flood,2025,Bageshwar,,
+india,flood,2025,Pithoragarh,,
+india,flood,2025,Nainital,,
+india,flood,2025,and Udham Singh Nagar districts (Uttarakhand State),,
+india,flood,2025,Darjeeling (West Bengal); Bihar states,,
+india,flood,2018,Thrissur,,
+india,flood,2018,Chengannur (Kerala state); West Bengal,,
+india,flood,2018,Odisha,,
+india,flood,2018,Nagaland,,
+india,flood,2018,Uttar Pradesh,,
+india,flood,2018,Himachal Pradesh,,
+india,flood,2018,Maharashtra states,,
+india,flood,2021,Bihar,,
+india,flood,2021,Uttar Pradesh,,
+india,flood,2021,Gujarat,,
+india,flood,2021,Kerala,,
+india,flood,2021,Karnataka,,
+india,flood,2021,Uttarakhand,,
+india,flood,2021,Maharashtra,,
+india,flood,2021,Chhattisgarh,,
+india,flood,2021,West Bengal,,
+india,flood,2021,and Tripura states,,
+india,flood,2021,Pune,,
+india,flood,2021,Raigada,,
+india,flood,2021,Satara and Ratnagiri (Maharasthra); Goa,,
+india,flood,2021,Jharkhand,,
+india,flood,2021,Bengale,,
+india,flood,2021,Himachal Pradesh,,
+india,flood,2021,Uttarakand states,,
+india,flood,2021,Tamil Nadu,,
+india,flood,2021,Chittoor,,
+india,flood,2021,Kadapa,,
+india,flood,2021,Anantapur,,
+india,flood,2021,Nellore districts (Andhra Pradesh),,
+india,flood,2023,Mandi,,
+india,flood,2023,Solan and Hamirpur districts (Himachal Pradesh); Uttarakhand,,
+india,flood,2023,NewDelhi,,
+india,flood,2023,Haryana,,
+india,flood,2000,Adilabad,,
+india,flood,2000,Cuddapah,,
+india,flood,2000,East Godavari,,
+india,flood,2000,Guntur,,
+india,flood,2000,Hyderabad,,
+india,flood,2000,Karimnagar,,
+india,flood,2000,Khammam,,
+india,flood,2000,Krishna,,
+india,flood,2000,Kurnool,,
+india,flood,2000,Mahbubnagar,,
+india,flood,2000,Medak,,
+india,flood,2000,Nalgonda,,
+india,flood,2000,Nellore,,
+india,flood,2000,Nizamabad,,
+india,flood,2000,Prakasam,,
+india,flood,2000,Rangareddi,,
+india,flood,2000,Vishakhapatnam,,
+india,flood,2000,Warangal,,
+india,flood,2000,West Godavari districts (Andhra Pradesh province),,
+india,flood,2000,Birbhum,,
+india,flood,2000,Bardhaman,,
+india,flood,2000,Murshidabad,,
+india,flood,2000,Maldah districts (West Bengal province),,
+india,flood,2000,Dumka,,
+india,flood,2000,Sahibganj,,
+india,flood,2000,Deoghar districts (Jharkhand province),,
+india,flood,2000,Banka,,
+india,flood,2000,Bhagalpur,,
+india,flood,2000,Munger,,
+india,flood,2000,Sheikhpura districts (Bihar province),,
+india,flood,2001,Idukki,,
+india,flood,2001,Kottayam,,
+india,flood,2001,Pattanamtitta,,
+india,flood,2001,Kollam,,
+india,flood,2001,Alappuzha districts (Kerala province),,
+india,flood,2001,Saran,,
+india,flood,2001,Gopalganj districts (Bihar province),,
+india,flood,2002,Barpeta,,
+india,flood,2002,Bongaigaon,,
+india,flood,2002,Cachar,,
+india,flood,2002,Darrang,,
+india,flood,2002,Dhemaji,,
+india,flood,2002,Dhuburi,,
+india,flood,2002,Dibrugarh,,
+india,flood,2002,Goalpara,,
+india,flood,2002,Golaghat,,
+india,flood,2002,Jorhat,,
+india,flood,2002,Kamrup,,
+india,flood,2002,Karimganj,,
+india,flood,2002,Kokrajhar,,
+india,flood,2002,Lakhimpur,,
+india,flood,2002,Marigaon,,
+india,flood,2002,Nagaon,,
+india,flood,2002,Nalbari,,
+india,flood,2002,Sibsagar,,
+india,flood,2002,Sonitpur,,
+india,flood,2002,Tinsukia districts (Assam province),,
+india,flood,2002,Araria,,
+india,flood,2002,Begusarai,,
+india,flood,2002,Bhagalpur,,
+india,flood,2002,Darbhanga,,
+india,flood,2002,Gopalganj,,
+india,flood,2002,Katihar,,
+india,flood,2002,Khagaria,,
+india,flood,2002,Kishanganj,,
+india,flood,2002,Madhepura,,
+india,flood,2002,Madhubani,,
+india,flood,2002,Muzaffarpur,,
+india,flood,2002,Nalanda,,
+india,flood,2002,Pashchim Champaran,,
+india,flood,2002,Patna,,
+india,flood,2002,Pruba Champaran,,
+india,flood,2002,Purnia,,
+india,flood,2002,Saharsa,,
+india,flood,2002,Samastipur,,
+india,flood,2002,Saran,,
+india,flood,2002,Sheikhpura,,
+india,flood,2002,Sheohar,,
+india,flood,2002,Sitamarhi,,
+india,flood,2002,Siwan,,
+india,flood,2002,Supaul districts (Bihar province),,
+india,flood,2002,Lahul and Spiti district (Himachal Pradesh province),,
+india,flood,2002,Balaghat district (Madhya Pradesh province),,
+india,flood,2002,Tehri Garhwal district (Uttarakhand province),,
+india,flood,2002,Adilabad,,
+india,flood,2002,Khammam,,
+india,flood,2002,Karimnagar districts (Andhra Pradesh province),,
+india,flood,2002,Jalpaiguri,,
+india,flood,2002,Kochbihar,,
+india,flood,2002,Darjiling districts (West Bengal province),,
+india,flood,2002,Meghalaya,,
+india,flood,2002,Tripura,,
+india,flood,2002,Arunachal Pradesh,,
+india,flood,2002,Gujarat,,
+india,flood,2002,Kerala,,
+india,flood,2002,Manipur,,
+india,flood,2002,Maharashrta provinces,,
+india,flood,2002,Chennai,,
+india,flood,2002,Coimbatore,,
+india,flood,2002,Cuddalore districts (Tamil Nadu province,,
+india,flood,2003,Khavda,,
+india,flood,2003,Banni,,
+india,flood,2003,Natkharana,,
+india,flood,2003,Lakhpat villages (Kachchh district,,
+india,flood,2003,Gujarat province),,
+india,flood,2003,Uttar Pradesh province,,
+india,flood,2004,Wayanad,,
+india,flood,2004,Kozhikode,,
+india,flood,2004,Kannur,,
+india,flood,2004,Kasaragod districts (Kerala province),,
+india,flood,2004,Goalpara district (Assam province),,
+india,flood,2004,Meghalaya,,
+india,flood,2004,Arunachal Pradesh,,
+india,flood,2004,West Bengal provinces,,
+india,flood,2004,Uttarakhand,,
+india,flood,2004,Gujarat,,
+india,flood,2004,Maharashtra,,
+india,flood,2004,Punjab,,
+india,flood,2004,Haryana,,
+india,flood,2004,Rajasthan provinces,,
+india,flood,2005,Gujarat,,
+india,flood,2005,Madhya Pradesh,,
+india,flood,2005,Maharashtra,,
+india,flood,2005,Goa,,
+india,flood,2005,Orissa,,
+india,flood,2005,Karnataka,,
+india,flood,2005,Himachal Pradesh,,
+india,flood,2005,Jammu and Kashmir provinces,,
+india,flood,2005,Salem,,
+india,flood,2005,Namakkal,,
+india,flood,2005,Karur,,
+india,flood,2005,Erode,,
+india,flood,2005,Tiruchchirappalli,,
+india,flood,2005,Vellore,,
+india,flood,2005,Perambalur,,
+india,flood,2005,Nagapattinam,,
+india,flood,2005,Kanniyakumari,,
+india,flood,2005,Dharmapuri,,
+india,flood,2005,Madurai,,
+india,flood,2005,Villupuram,,
+india,flood,2005,Chennai,,
+india,flood,2005,Cuddalore districts (Tamil Nadu province),,
+india,flood,2005,Karaikal district (Puducherry province),,
+india,flood,2005,Bangalore Rural,,
+india,flood,2005,Bangalore Urban,,
+india,flood,2005,Mysore districts (Karnataka province),,
+india,flood,2005,Nellore,,
+india,flood,2005,Chittoor,,
+india,flood,2005,Vishakhapatnam,,
+india,flood,2005,Srikakulam,,
+india,flood,2005,Vizianagaram,,
+india,flood,2005,Cuddapah districts (Andhra Pradesh province),,
+india,flood,2005,West Bengal,,
+india,flood,2005,Orissa provinces,,
+india,flood,2006,Ballia,25.62,83.67
+india,flood,2006,Chandauli districts (Uttar Pradesh province),25.62,83.67
+india,flood,2006,Jammu and Kashmir provinces,34.61,73.2
+india,flood,2006,Madhya Pradesh,,
+india,flood,2006,Maharashtra,,
+india,flood,2006,Rajasthan provinces,,
+india,flood,2006,Madhya Pradesh province,,
+india,flood,2006,Orissa,18.1,81.53
+india,flood,2006,Andhra Pradesh,18.1,81.53
+india,flood,2006,Chhattisgarh provinces,18.1,81.53
+india,flood,2007,Kurnool,14.94,78.16
+india,flood,2007,Mahbubnagar,14.94,78.16
+india,flood,2007,Guntur,14.94,78.16
+india,flood,2007,Prakasam,14.94,78.16
+india,flood,2007,East Godavari,14.94,78.16
+india,flood,2007,West Godavari,14.94,78.16
+india,flood,2007,Anantapur,14.94,78.16
+india,flood,2007,Cuddapah districts (Andhra Pradesh province),14.94,78.16
+india,flood,2007,Thrissur district (Kerala province),14.94,78.16
+india,flood,2007,Belgaum,14.94,78.16
+india,flood,2007,Bijapur,14.94,78.16
+india,flood,2007,Bagalkot,14.94,78.16
+india,flood,2007,Kodagu,14.94,78.16
+india,flood,2007,Hassan,14.94,78.16
+india,flood,2007,Mysore districts (Karnataka province),14.94,78.16
+india,flood,2007,Mumbai City,14.94,78.16
+india,flood,2007,Pune districts (Maharashtra province),14.94,78.16
+india,flood,2007,Gujarat province,22.68,70.93
+india,flood,2007,Kurnool,15.71,79.88
+india,flood,2007,Cuddapah,15.71,79.88
+india,flood,2007,Warangal,15.71,79.88
+india,flood,2007,Nalgonda,15.71,79.88
+india,flood,2007,Karimnagar,15.71,79.88
+india,flood,2007,Mahbubnagar,15.71,79.88
+india,flood,2007,Anantapur,15.71,79.88
+india,flood,2007,Nellore,15.71,79.88
+india,flood,2007,Krishna districts (Andhra Pradesh province),15.71,79.88
+india,flood,2007,Gadag district (Karnataka province),15.71,79.88
+india,flood,2008,Khammam,16.65,81.38
+india,flood,2008,West Godavari,16.65,81.38
+india,flood,2008,Krishna,16.65,81.38
+india,flood,2008,Guntur districts (Andhra Pradesh province),16.65,81.38
+india,flood,2008,Lakhimpu,25.18,91.54
+india,flood,2008,Dhemaji,25.18,91.54
+india,flood,2008,Sonitpur districts (Assam province),25.18,91.54
+india,flood,2008,West Bengal,25.18,91.54
+india,flood,2008,Orissa,25.18,91.54
+india,flood,2008,Bihar,25.18,91.54
+india,flood,2008,Gujarat,25.18,91.54
+india,flood,2008,Goa,25.18,91.54
+india,flood,2008,Haryana,25.18,91.54
+india,flood,2008,Kerala,25.18,91.54
+india,flood,2008,Karnataka,25.18,91.54
+india,flood,2008,Maharastra,25.18,91.54
+india,flood,2008,Madhya Pradesh,25.18,91.54
+india,flood,2008,Punjab,25.18,91.54
+india,flood,2008,Rajasthan,25.18,91.54
+india,flood,2008,Uttar Pradesh,25.18,91.54
+india,flood,2008,Tamil Nadu,25.18,91.54
+india,flood,2008,Arunachal Pradesh,25.18,91.54
+india,flood,2008,Uttarakhand,25.18,91.54
+india,flood,2008,Jharkhand provinces,25.18,91.54
+india,flood,2008,Lakhimpur,27.5,89.79
+india,flood,2008,Jorhat districts (Assam province),27.5,89.79
+india,flood,2008,Uttar Pradesh,27.5,89.79
+india,flood,2008,Bihar provinces,27.5,89.79
+india,flood,2009,Belgaum,15.71,78.23
+india,flood,2009,Gulbarga,15.71,78.23
+india,flood,2009,Bijapur,15.71,78.23
+india,flood,2009,Raichur,15.71,78.23
+india,flood,2009,Dharwad,15.71,78.23
+india,flood,2009,Bagalkot,15.71,78.23
+india,flood,2009,Bellary,15.71,78.23
+india,flood,2009,Koppal,15.71,78.23
+india,flood,2009,Haveri,15.71,78.23
+india,flood,2009,Bidar,15.71,78.23
+india,flood,2009,Gadag,15.71,78.23
+india,flood,2009,Davanegere,15.71,78.23
+india,flood,2009,Uttar Kannand,15.71,78.23
+india,flood,2009,Dakshin Kannad districts (Karnataka province),15.71,78.23
+india,flood,2009,Kurnool,15.71,78.23
+india,flood,2009,Mahbubnagar,15.71,78.23
+india,flood,2009,Karimnagar,15.71,78.23
+india,flood,2009,Anantapur,15.71,78.23
+india,flood,2009,Krishna,15.71,78.23
+india,flood,2009,Cuddapah,15.71,78.23
+india,flood,2009,Guntur,15.71,78.23
+india,flood,2009,Khammam,15.71,78.23
+india,flood,2009,Nalgonda districts (Andhra Pradesh province),15.71,78.23
+india,flood,2009,Maharashtra province,15.71,78.23
+india,flood,2010,Delhi province,,
+india,flood,2009,Darbhanga,,
+india,flood,2009,Purnia,,
+india,flood,2009,Sitamarhi,,
+india,flood,2009,Saharsa,,
+india,flood,2009,Madhubani districts (Bihar province),,
+india,flood,2010,Ambala,30.18,74.77
+india,flood,2010,Kurukshetra districts (Haryana province),30.18,74.77
+india,flood,2010,Punjab,30.18,74.77
+india,flood,2010,Kerala provinces,30.18,74.77
+india,flood,2010,Punjab,25.965,76.05
+india,flood,2010,Haryana,25.965,76.05
+india,flood,2010,Uttar Pradesh provinces,25.965,76.05
+india,flood,2012,Barpeta,26.8,93.63
+india,flood,2012,Bongaigaon,26.8,93.63
+india,flood,2012,Darrang,26.8,93.63
+india,flood,2012,Dhemaji,26.8,93.63
+india,flood,2012,Dhuburi,26.8,93.63
+india,flood,2012,Dibrugarh,26.8,93.63
+india,flood,2012,Goalpara,26.8,93.63
+india,flood,2012,Golaghat,26.8,93.63
+india,flood,2012,Jorhat,26.8,93.63
+india,flood,2012,Kamrup,26.8,93.63
+india,flood,2012,Lakhimpur,26.8,93.63
+india,flood,2012,Marigaon,26.8,93.63
+india,flood,2012,Nagaon,26.8,93.63
+india,flood,2012,Nalbari,26.8,93.63
+india,flood,2012,Papum Pare,26.8,93.63
+india,flood,2012,Sibsagar,26.8,93.63
+india,flood,2012,Sonitpur,26.8,93.63
+india,flood,2012,Tinsukia districts (Assam province),26.8,93.63
+india,flood,2012,Bhagalpur,26.8,93.63
+india,flood,2012,Darbhanga,26.8,93.63
+india,flood,2012,Katihar,26.8,93.63
+india,flood,2012,Khagaria,26.8,93.63
+india,flood,2012,Muzaffarpur,26.8,93.63
+india,flood,2012,Patna,26.8,93.63
+india,flood,2012,Siwan,26.8,93.63
+india,flood,2012,Supaul districts (Bihar province),26.8,93.63
+india,flood,2012,Sahibganj district (Jharkhand province),26.8,93.63
+india,flood,2012,North Sikkim district (Sikkim province),26.8,93.63
+india,flood,2012,Ballia,26.8,93.63
+india,flood,2012,Bara Banki,26.8,93.63
+india,flood,2012,Faizabad districts (Uttar Pradesh province),26.8,93.63
+india,flood,2012,Murshidabad district (West Bengal province),26.8,93.63
+india,flood,2012,West Siang,26.8,93.63
+india,flood,2012,East Siang,26.8,93.63
+india,flood,2012,Lohit,26.8,93.63
+india,flood,2012,Papum Pare districts (Arunachal Pradesh province),26.8,93.63
+india,flood,2012,Himachel Pradesh province,,
+india,flood,2013,Orissa,,
+india,flood,2013,Andhra Pradesh,,
+india,flood,2013,West Bengal provinces,,
+india,flood,2016,Bhopal,,
+india,flood,2016,Hoshangabad,,
+india,flood,2016,Rewa,,
+india,flood,2016,Sagar,,
+india,flood,2016,Shajapur,,
+india,flood,2016,Jabalpur,,
+india,flood,2016,Satna,,
+india,flood,2016,Harda,,
+india,flood,2016,Panna,,
+india,flood,2016,Vidisha,,
+india,flood,2016,Raisen,,
+india,flood,2016,Mandla,,
+india,flood,2016,Tikamgarh,,
+india,flood,2016,Seoni,,
+india,flood,2016,Damoh,,
+india,flood,2016,Sehore,,
+india,flood,2016,Agar-Malwa districts (Madhya Pradesh province),,
+india,flood,2017,Araria,,
+india,flood,2017,Jogbani (Bihar); Uttar Pradesh,,
+india,flood,2017,West Bengal,,
+india,flood,2017,Mumbai (Dadar,,
+india,flood,2017,Khar,,
+india,flood,2017,Bandra,,
+india,flood,2017,Lalbaug,,
+india,flood,2017,Kalina,,
+india,flood,2017,Sion,,
+india,flood,2017,Byculla,,
+india,flood,2017,Matunga,,
+india,flood,2017,Wadala,,
+india,flood,2017,Parel,,
+india,flood,2017,Khar-Danda,,
+india,flood,2017,Pali Hill,,
+india,flood,2017,Carter Road,,
+india,flood,2017,Ghatkopar,,
+india,flood,2017,Bhandup,,
+india,flood,2017,Mulund,,
+india,flood,2017,and Santacruz),,
+india,flood,2017,Thane (Maharashtra),,
+india,flood,2019,Sitamarhi,,
+india,flood,2019,Sheohar,,
+india,flood,2019,East Champaran,,
+india,flood,2019,Muzaffarpur,,
+india,flood,2019,Madhubani,,
+india,flood,2019,Darbhanga,,
+india,flood,2019,Supaul,,
+india,flood,2019,Araria,,
+india,flood,2019,Sahersa,,
+india,flood,2019,Katihar,,
+india,flood,2019,Purnia,,
+india,flood,2019,Kishanganj districts (Bihar); Dhemaji,,
+india,flood,2019,Lakhimpur,,
+india,flood,2019,Biswanath,,
+india,flood,2019,Barpeta,,
+india,flood,2019,Chirang,,
+india,flood,2019,Golaghat Jorhat,,
+india,flood,2019,Sonitpur,,
+india,flood,2019,Darrang,,
+india,flood,2019,Nalbari,,
+india,flood,2019,Bongaigaon,,
+india,flood,2019,Morigaon,,
+india,flood,2019,Nagaon,,
+india,flood,2019,Majuli,,
+india,flood,2019,Baksa,,
+india,flood,2019,Kokrajhar,,
+india,flood,2019,Dhubri,,
+india,flood,2019,South Salmara,,
+india,flood,2019,Goalpara,,
+india,flood,2019,Kamrup,,
+india,flood,2019,Hojai,,
+india,flood,2019,Sivsagar,,
+india,flood,2019,Tinsukia,,
+india,flood,2019,Cachar,,
+india,flood,2019,KarbiAnglrng,,
+india,flood,2019,West Karbi-Anglong,,
+india,flood,2019,Hailakandi,,
+india,flood,2019,Dibrugarh districts (Assam); Maharashtra,,
+india,flood,2019,Kerala,,
+india,flood,2019,Rajasthan,,
+india,flood,2019,West Bengal,,
+india,flood,2019,Karnataka,,
+india,flood,2019,Uttarakand,,
+india,flood,2019,Himachal Pradesh,,
+india,flood,2019,Punjab,,
+india,flood,2019,Uttar Pradesh,,
+india,flood,2019,Odisha,,
+india,flood,2019,Maharashtra,,
+india,flood,2001,Hosdurg borough (Kanhangad city,,
+india,flood,2001,Kasaragod district,,
+india,flood,2001,Kerala province),,
+india,flood,2001,Vertak Nagar area (Thane district,,
+india,flood,2001,Maharashtra province),,
+india,flood,2001,Bhandup area (Mumbai Suburban district,,
+india,flood,2001,Delhi province,,
+india,flood,2001,Gopalganj,,
+india,flood,2001,Purba Champaran,,
+india,flood,2001,Madhubani districts (Bihar province),,
+india,flood,2001,Uttar Pradesh province,,
+india,flood,2006,Maharashtra,18.73,75.23
+india,flood,2006,Gujarat provinces,18.73,75.23
+india,flood,2002,Bharuch district (Gujarat province),,
+india,flood,2002,Jalgaon,,
+india,flood,2002,Nasik districts (Maharashtra province),,
+india,flood,2014,Orissa province,,
+india,flood,2004,Leimapokpam,,
+india,flood,2004,Thiyam,,
+india,flood,2004,Lourembam,,
+india,flood,2004,Nambol Laitonjam villages (Bishnupur district,,
+india,flood,2004,Manipur province),,
+india,flood,2004,Na-Orem,,
+india,flood,2004,Pukhrambam,,
+india,flood,2004,Sanjenbam villages (West Imphal district,,
+india,flood,2004,Oinam,,
+india,flood,2004,Khangabok villages (Thoubal district,,
+india,flood,2005,Tamil Nadu province,,
+india,flood,2005,Sangla,,
+india,flood,2005,Kalpa,,
+india,flood,2005,Yangthang,,
+india,flood,2005,Sumdo,,
+india,flood,2005,Khab,,
+india,flood,2005,Karcham,,
+india,flood,2005,Leo,,
+india,flood,2005,Akpa,,
+india,flood,2005,Kharo villages (Kinnaur district,,
+india,flood,2005,Himachal Pradesh province),,
+india,flood,2005,Rampur Bushahr village (Shimla district,,
+india,flood,2005,Kullu,,
+india,flood,2005,Bilaspur,,
+india,flood,2005,Mandi districts (Himachal Pradesh),,
+india,flood,2005,Yingkiong village (Upper Siang (70051) district,,
+india,flood,2005,Arunachal Pradesh province),,
+india,flood,2005,Seppa village (East Kameng (70040) district,,
+india,flood,2005,Anini village (70050 district,,
+india,flood,2005,Dibrugarh,,
+india,flood,2005,Sonitpur,,
+india,flood,2005,Sibsagar,,
+india,flood,2005,Dhemaji,,
+india,flood,2005,Tinsukia,,
+india,flood,2005,Karimganj,,
+india,flood,2005,Lakhimpur,,
+india,flood,2005,Jorhat,,
+india,flood,2005,Morigaon,,
+india,flood,2005,Dhuburi,,
+india,flood,2005,Goalpara,,
+india,flood,2005,Barpeta districts (Assam province),,
+india,flood,2005,Bahraich,,
+india,flood,2005,Shravasti,,
+india,flood,2005,Banda,,
+india,flood,2005,Ballia,,
+india,flood,2005,Lakhimpur Kheri,,
+india,flood,2005,Kanpur,,
+india,flood,2005,Varanasi,,
+india,flood,2005,Mainpuri districts (Uttar Pradesh province),,
+india,flood,2005,Haridwar,,
+india,flood,2005,Uttarkashi,,
+india,flood,2005,Naini Tal,,
+india,flood,2005,Dehran Dun districts (Uttarakhand province),,
+india,flood,2005,Muzaffarpur,,
+india,flood,2005,Darbhanga,,
+india,flood,2005,Madhubani districts (Bihar province),,
+india,flood,2005,Birbhum district (West Bengal province),,
+india,flood,2005,Adilabad,,
+india,flood,2005,Hyderabad,,
+india,flood,2005,Karimnagar,,
+india,flood,2005,Khammam,,
+india,flood,2005,Mahbubnagar,,
+india,flood,2005,Medak,,
+india,flood,2005,Nalgonda,,
+india,flood,2005,Nizamabad,,
+india,flood,2005,Rangareddi,,
+india,flood,2005,Warangal,,
+india,flood,2005,East Godavari,,
+india,flood,2005,Guntur,,
+india,flood,2005,Krishna,,
+india,flood,2005,Prakasam,,
+india,flood,2005,West Godavari districts (Andhra Pradesh province),,
+india,flood,2005,Uttar Pradesh,,
+india,flood,2005,Uttarakhand provinces,,
+india,flood,2005,Andhra Pradesh provinces,,
+india,flood,2005,East Midnapore,,
+india,flood,2005,South 24 Parganas,,
+india,flood,2005,Barddhaman,,
+india,flood,2005,Nadia districts (West Bengal province),,
+india,flood,2005,Baleshwar district (Orissa province),,
+india,flood,2005,Surat,,
+india,flood,2005,Vadodara,,
+india,flood,2005,Bhavnagar,,
+india,flood,2005,Panch Mahals,,
+india,flood,2005,Narmada districts (Gujarat province),,
+india,flood,2005,Punjab,,
+india,flood,2005,Jammu and Kashmir,,
+india,flood,2005,Haryana provinces,,
+india,flood,2006,Jammu and Kashmir provinces,32.89,73.88
+india,flood,2006,Balrampur,27.59,81.52
+india,flood,2006,Bahraich,27.59,81.52
+india,flood,2006,Lakhimpur Kheri,27.59,81.52
+india,flood,2006,Shravasti,27.59,81.52
+india,flood,2006,Gonda,27.59,81.52
+india,flood,2006,Bara Banki districts (Uttar Pradesh province),27.59,81.52
+india,flood,2007,Himachal Pradesh province,31.24,76.53
+india,flood,2007,Baleshwar,20.91,86.4
+india,flood,2007,Kendrapara,20.91,86.4
+india,flood,2007,Bhadrak,20.91,86.4
+india,flood,2007,Jagatsinghpur,20.91,86.4
+india,flood,2007,Jajpur,20.91,86.4
+india,flood,2007,Mayurbhanj,20.91,86.4
+india,flood,2007,Khordha,20.91,86.4
+india,flood,2007,Cuttack,20.91,86.4
+india,flood,2007,Puri,20.91,86.4
+india,flood,2007,Kandhamal districts (Orissa province),20.91,86.4
+india,flood,2007,Kolkata,20.91,86.4
+india,flood,2007,South 24 Parganas,20.91,86.4
+india,flood,2007,East Midnapore,20.91,86.4
+india,flood,2007,West Midnapore,20.91,86.4
+india,flood,2007,Hughli districts (West Bengal province),20.91,86.4
+india,flood,2007,Andhra Pradesh,12.73,79.7
+india,flood,2007,Tamil Nadu province,12.73,79.7
+india,flood,2008,Orissa,,
+india,flood,2008,Uttar Pradesh,,
+india,flood,2008,Himachal Pradesh provinces,,
+india,flood,2009,Delhi province,,
+india,flood,2010,Leh,33.53,76.12
+india,flood,2010,Cholglamsar villages (72785 district,33.53,76.12
+india,flood,2010,Jammu and Kashmir province),33.53,76.12
+india,flood,2011,West Bengal province,22.306,88.34
+india,flood,2011,Dhemaji district (Assam province),26.59,92.18
+india,flood,2011,East Garo Hills,26.59,92.18
+india,flood,2011,South Garo Hills,26.59,92.18
+india,flood,2011,West Garo Hills districts (Meghalaya province),26.59,92.18
+india,flood,2011,Gonda,28.524,80.93
+india,flood,2011,Balrampur,28.524,80.93
+india,flood,2011,Faizabad,28.524,80.93
+india,flood,2011,Bara Banki districts (Uttar Pradesh province),28.524,80.93
+india,flood,2011,Rajasthan province,28.524,80.93
+india,flood,2011,Orissa province,,
+india,flood,2012,Jaipur,,
+india,flood,2012,Dhaulpur,,
+india,flood,2012,Dausa,,
+india,flood,2012,Tonk,,
+india,flood,2012,Jhunjhunun,,
+india,flood,2012,Sikar,,
+india,flood,2012,Hanumangarh,,
+india,flood,2012,Bikaner districts (Rajasthan province),,
+india,flood,2012,Anjaw (70044),,
+india,flood,2012,70045,,
+india,flood,2012,70050,,
+india,flood,2012,Lower Dibang Valley,,
+india,flood,2012,Upper Siang (70051) districts (Arunachal Pradesh province),,
+india,flood,2012,Palchan village (Kullu district,30.1135,78.85
+india,flood,2012,Himachal Pradesh province),30.1135,78.85
+india,flood,2012,Uttarkashi,30.1135,78.85
+india,flood,2012,Rudra Prayag,30.1135,78.85
+india,flood,2012,Chamoli districts (Uttarakhand province),30.1135,78.85
+india,flood,2012,Moradabad district (Uttar Pradesh province),30.1135,78.85
+india,flood,2012,Kathua village (72780 district,30.1135,78.85
+india,flood,2012,Jammu and Kashmir province),30.1135,78.85
+india,flood,2013,Dhemaji,27.387,94.92
+india,flood,2013,Tinsukia,27.387,94.92
+india,flood,2013,Nagaon,27.387,94.92
+india,flood,2013,Golaghat,27.387,94.92
+india,flood,2013,Jorhat,27.387,94.92
+india,flood,2013,Kamrup,27.387,94.92
+india,flood,2013,Karimganj,27.387,94.92
+india,flood,2013,Lakhimpur,27.387,94.92
+india,flood,2013,Morigaon,27.387,94.92
+india,flood,2013,Sibsaga,27.387,94.92
+india,flood,2013,Bongaigaon,27.387,94.92
+india,flood,2013,Kokrajhar districts (Assam province),27.387,94.92
+india,flood,2014,Uttarakhand,,
+india,flood,2014,Himachal Pradesh provinces,,
+india,flood,2014,Tura village (West Garo Hills district,,
+india,flood,2014,Meghalaya province),,
+india,flood,2014,Goalpara,,
+india,flood,2014,Kamrup districts (Assam province),,
+india,flood,2014,Shravasti,,
+india,flood,2014,Balrampur,,
+india,flood,2014,Sitapur,,
+india,flood,2014,Lakhimpur Kheri,,
+india,flood,2014,Gonda,,
+india,flood,2014,Bara Banki,,
+india,flood,2014,Faizabad,,
+india,flood,2014,Azamgarh districts (Uttar Pradesh province),,
+india,flood,2014,Bihar,,
+india,flood,2014,Assam provinces,,
+india,flood,2015,Bhadrairuppu village (Virudhunagar district,10.7121,79.18
+india,flood,2015,Tamil Nadu province),10.7121,79.18
+india,flood,2015,Rajasthan,,
+india,flood,2015,Uttar Pradesh,,
+india,flood,2015,Jammu and Kashmir,,
+india,flood,2015,Arunachal Pradesh,,
+india,flood,2015,Uttarakhand,,
+india,flood,2015,Punjab,,
+india,flood,2015,Haryana,,
+india,flood,2015,Himachal Pradesh provinces,,
+india,flood,2015,Dhemaji,,
+india,flood,2015,Kokrajhar,,
+india,flood,2015,Bongaigaon,,
+india,flood,2015,Sonitpur,,
+india,flood,2015,Barpeta,,
+india,flood,2015,Goalpara,,
+india,flood,2015,Marigaon,,
+india,flood,2015,Cachar,,
+india,flood,2015,Lakhimpur,,
+india,flood,2015,Jorhat,,
+india,flood,2015,Tinsukia,,
+india,flood,2015,Darrang,,
+india,flood,2015,Nalbari,,
+india,flood,2015,Kamrup,,
+india,flood,2015,Dibrugarh,,
+india,flood,2015,Sibsagar districts (Assam province),,
+india,flood,2015,Dhemaji districts (Assam province),,
+india,flood,2015,Arunachal Pradesh province,,
+india,flood,2022,Uttar Pradesh,,
+india,flood,2022,Himachal Pradesh,,
+india,flood,2022,Uttarakhand and Jharkhand States,,
+india,flood,2021,Nainital (Uttarakhand state),,
+india,flood,2021,Idukki,,
+india,flood,2021,Kottayam,,
+india,flood,2021,Pathanamthitta,,
+india,flood,2021,Kollam,,
+india,flood,2021,Achankovil,,
+india,flood,2021,Thiruvananthapuram(Kerala state),,
+india,flood,2016,Maharashtra (Nashik,,
+india,flood,2016,Raigad (Mahad),,
+india,flood,2016,Thane (Bhiwandi),,
+india,flood,2016,Ratnagiri,,
+india,flood,2016,Pune,,
+india,flood,2016,Satara,,
+india,flood,2016,Kolhapur),,
+india,flood,2016,Gujarat (Valsad,,
+india,flood,2016,Chhota Udepur (Vadodara),,
+india,flood,2016,Navsari and Surat),,
+india,flood,2016,Andhra Pradesh province,17.654,80.34
+india,flood,2016,Telangana,17.654,80.34
+india,flood,2016,Jorhat,,
+india,flood,2016,Golaghat (Assam State),,
+india,flood,2017,Chenai (Tamil Nadu),10.489,79.004
+india,flood,2018,Tripura state,,
+india,flood,2018,Rajasthan,,
+india,flood,2018,Biswanath,,
+india,flood,2018,Udalguri,,
+india,flood,2018,Golaghat,,
+india,flood,2018,Sivassagar/Charaideo,,
+india,flood,2018,Barpeta,,
+india,flood,2018,Lakhimpu,,
+india,flood,2018,Dhemaji,,
+india,flood,2018,Darrang (Assam,,
+india,flood,2018,West Bengal),,
+india,flood,2019,Mumbai,,
+india,flood,2019,Pune,,
+india,flood,2019,Ratnagiri Districts (Maharashtra State),,
+india,flood,2019,Coimbatore,,
+india,flood,2019,Cuddalore,,
+india,flood,2019,Nagapattinam,,
+india,flood,2019,Thoothukkudi Districts (Tamil Nadu); Pudducherry,,
+india,flood,2020,Uttar Pradesh State,,
+india,flood,2020,Assam,,
+india,flood,2020,Bihar,,
+india,flood,2020,Gujarat,,
+india,flood,2020,Chhattisgarh,,
+india,flood,2020,Kerala,,
+india,flood,2020,Karnataka,,
+india,flood,2020,Madhya Pradesh,,
+india,flood,2020,Odisha,,
+india,flood,2020,Uttar Pradesh,,
+india,flood,2020,West Bengal,,
+india,flood,2020,Arunachal Pradesh,,
+india,flood,2020,Maharashtraa.,,
+india,flood,2021,Rajkot,,
+india,flood,2021,Jamnagar,,
+india,flood,2021,Porbandar,,
+india,flood,2021,Valsad,,
+india,flood,2021,Junagadh districts (Gujarat state),,
+india,flood,2003,Cuttack,,
+india,flood,2003,Jagatsinghpur,,
+india,flood,2003,Kendrapara,,
+india,flood,2003,Jajpur,,
+india,flood,2003,Puri,,
+india,flood,2003,Bolangir,,
+india,flood,2003,Sonepur,,
+india,flood,2003,Kalahandi,,
+india,flood,2003,Rayagada,,
+india,flood,2003,Gajapati,,
+india,flood,2003,Baragarh,,
+india,flood,2003,Koraput,,
+india,flood,2003,Nayagarh,,
+india,flood,2003,Ganjam,,
+india,flood,2003,Angul districts (Orissa province),,
+india,flood,2003,Kullu district (Himachal Pradesh province),,
+india,flood,2003,Solang village (Kullu district,,
+india,flood,2003,Himachal Pradesh),,
+india,flood,2004,Darbhanga,,
+india,flood,2004,Madhubani,,
+india,flood,2004,Sitamarhi,,
+india,flood,2004,Banka,,
+india,flood,2004,Bhagalpur,,
+india,flood,2004,Muzaffarpur,,
+india,flood,2004,Sheohar districts (Bihar province),,
+india,flood,2004,West Tripura,,
+india,flood,2004,South Tripura districts (Tripura province),,
+india,flood,2004,Kamrup,,
+india,flood,2004,Nalbari,,
+india,flood,2004,Darrang,,
+india,flood,2004,Sonitpur,,
+india,flood,2004,Dhemaji,,
+india,flood,2004,Lakhimpur districts (Assam province),,
+india,flood,2004,Jammu and Kashmir provinces,,
+india,flood,2004,Uttar Pradesh,,
+india,flood,2004,Himachal Pradesh provinces,,
+india,flood,2005,Mokokchung district (Nagaland province),,
+india,flood,2005,Valsad,,
+india,flood,2005,Navsari,,
+india,flood,2005,Bharuch,,
+india,flood,2005,Surendranagar,,
+india,flood,2005,The Dangs,,
+india,flood,2005,Ahmedabad,,
+india,flood,2005,Anand,,
+india,flood,2005,Kheda,,
+india,flood,2005,Amreli,,
+india,flood,2005,Junagadh,,
+india,flood,2005,Rajkot,,
+india,flood,2005,Narmada,,
+india,flood,2005,Jamnagar,,
+india,flood,2005,Gandhinagar,,
+india,flood,2005,Sabarkantha districts (Gujarat province),,
+india,flood,2005,Azamgarh district (Uttar Pradesh province),,
+india,flood,2005,Raj Nandgaon,,
+india,flood,2005,Durg districts (Chhattisgarh province),,
+india,flood,2005,Baleshwar,,
+india,flood,2005,Bhadrak,,
+india,flood,2005,Jajpur districts (Orissa province),,
+india,flood,2005,Bhandara,,
+india,flood,2005,Gondiya,,
+india,flood,2005,Nagpur districts (Maharashtra province),,
+india,flood,2005,Balaghat,,
+india,flood,2005,Katni,,
+india,flood,2005,Jabalpur,,
+india,flood,2005,Seoni districts (Madhya Pradesh province),,
+india,flood,2006,Navsari,22.41,71.31
+india,flood,2006,The Dangs districts (Gujarat),22.41,71.31
+india,flood,2006,Gajapati,19.17,83.65
+india,flood,2006,Rayagada districts (Orissa province),19.17,83.65
+india,flood,2006,Andhra Pradesh,20.19,73.82
+india,flood,2006,Gujarat,20.19,73.82
+india,flood,2006,Maharashtra,20.19,73.82
+india,flood,2006,Chhattisgarh,20.19,73.82
+india,flood,2006,Rajasthan,20.19,73.82
+india,flood,2006,Madhya Pradesh,20.19,73.82
+india,flood,2006,Orissa,20.19,73.82
+india,flood,2006,Karnataka provinces,20.19,73.82
+india,flood,2006,Gujarat province,,
+india,flood,2006,Barmer,,
+india,flood,2006,Jaisalmer,,
+india,flood,2006,Kota,,
+india,flood,2006,Udaipur districts (Rajasthan province),,
+india,flood,2007,Raipur,20.05,81.86
+india,flood,2007,Bilaspur,20.05,81.86
+india,flood,2007,Mahasamund,20.05,81.86
+india,flood,2007,Durg districts (Chhattisgarh province),20.05,81.86
+india,flood,2007,Udaipur,23.92,91.23
+india,flood,2007,Amarpur cities (South Tripura district,23.92,91.23
+india,flood,2007,Tripura province),23.92,91.23
+india,flood,2007,Sonamura citiy (West Tripura district,23.92,91.23
+india,flood,2008,Assam,,
+india,flood,2008,Bihar,,
+india,flood,2008,Gujarat,,
+india,flood,2008,Goa,,
+india,flood,2008,Haryana,,
+india,flood,2008,Jharkhand,,
+india,flood,2008,Kerala,,
+india,flood,2008,Karnataka,,
+india,flood,2008,Maharashtra,,
+india,flood,2008,Madhya Pradesh,,
+india,flood,2008,Punjab,,
+india,flood,2008,Rajasthan,,
+india,flood,2008,Uttarakhand,,
+india,flood,2008,Tamil Nadu,,
+india,flood,2008,West Bengal provinces,,
+india,flood,2008,Thiruvallur,,
+india,flood,2008,Thoothukudi,,
+india,flood,2008,Villupuram,,
+india,flood,2008,Ramanathapuram,,
+india,flood,2008,Tirunelveli Kattabo,,
+india,flood,2008,Pudukkottai,,
+india,flood,2008,Kanniyakumari,,
+india,flood,2008,Nagapattinam,,
+india,flood,2008,Cuddalore,,
+india,flood,2008,Chennai districts (Tamil Nadu province),,
+india,flood,2008,Puducherry,,
+india,flood,2008,Karaikal districts (Puducherry province),,
+india,flood,2009,Bihar,,
+india,flood,2009,Orissa,,
+india,flood,2009,West Bengal,,
+india,flood,2009,Assam,,
+india,flood,2009,Kerala,,
+india,flood,2009,Gujarat,,
+india,flood,2009,Karnataka provinces,,
+india,flood,2010,Andhra Pradesh province,15.22,79.48
+india,flood,2010,Almora,26.73,82.84
+india,flood,2010,Naini Tal districts (Uttarakhand province),26.73,82.84
+india,flood,2010,Bihar,26.73,82.84
+india,flood,2010,Uttar Pradesh provinces,26.73,82.84
+india,flood,2012,Rudra Prayag,31.3,76.85
+india,flood,2012,Bageshwar districts (Uttarakhand province),31.3,76.85
+india,flood,2013,Bhopal,,
+india,flood,2013,Hoshangabad,,
+india,flood,2013,Seoni,,
+india,flood,2013,Narsinghpur,,
+india,flood,2013,Jabalpur districts (Madhya Pradesh province),,
+india,flood,2013,Uttar Pradesh,,
+india,flood,2013,Assam provinces,,
+india,flood,2014,Odisha province,,
+india,flood,2015,Mirik,,
+india,flood,2015,Kalimpong,,
+india,flood,2015,Darjeeling villages (Darjiling district,,
+india,flood,2015,West Bengal province),,
+india,flood,2015,,,
+india,flood,2015,Chittoor,11.828,78.855
+india,flood,2015,Cuddapah,11.828,78.855
+india,flood,2015,Prakasam,11.828,78.855
+india,flood,2015,Nellore districts (Andhra Pradesh province),11.828,78.855
+india,flood,2015,Chennai,11.828,78.855
+india,flood,2015,Cuddalore,11.828,78.855
+india,flood,2015,Nagapattinam,11.828,78.855
+india,flood,2015,Kancheepuram,11.828,78.855
+india,flood,2015,Thiruvallur,11.828,78.855
+india,flood,2015,Villupuram districts (Tamil Nadu province),11.828,78.855
+india,flood,2015,Puducherry province,11.828,78.855
+india,flood,2016,Arunachal Pradesh,27.464,95.607
+india,flood,2016,Assam,27.464,95.607
+india,flood,2016,Nagaland provinces,27.464,95.607
+india,flood,2016,Lakhimpur,,
+india,flood,2016,Golaghat,,
+india,flood,2016,Barpeta,,
+india,flood,2016,Bongaigaon,,
+india,flood,2016,Goalpara,,
+india,flood,2016,Dhubri,,
+india,flood,2016,Marigaon,,
+india,flood,2016,Darrang,,
+india,flood,2016,Nalbari districts (Assam province),,
+india,flood,2010,Chennai,9.88,78.47
+india,flood,2010,Cuddalore,9.88,78.47
+india,flood,2010,Nagapattinam,9.88,78.47
+india,flood,2010,Pudukottai,9.88,78.47
+india,flood,2010,Ramanthapuram,9.88,78.47
+india,flood,2010,Thanjavur,9.88,78.47
+india,flood,2010,Thiruvallur,9.88,78.47
+india,flood,2010,Villupuram,9.88,78.47
+india,flood,2010,Thoothukudi,9.88,78.47
+india,flood,2010,Tirunelveli Kattabo districts (Tamil Nadu province),9.88,78.47
+india,flood,2011,Angul,20.651,86.0
+india,flood,2011,Baleshwar,20.651,86.0
+india,flood,2011,Baragarh,20.651,86.0
+india,flood,2011,Bhadrak,20.651,86.0
+india,flood,2011,Boudh,20.651,86.0
+india,flood,2011,Cuttack,20.651,86.0
+india,flood,2011,Deogarh,20.651,86.0
+india,flood,2011,Dhenkanal,20.651,86.0
+india,flood,2011,Jajpur,20.651,86.0
+india,flood,2011,Jagatsinghpur,20.651,86.0
+india,flood,2011,Jharsuguda,20.651,86.0
+india,flood,2011,Kendrapara,20.651,86.0
+india,flood,2011,Khordha,20.651,86.0
+india,flood,2011,Mayurbhanj,20.651,86.0
+india,flood,2011,Nayagarh,20.651,86.0
+india,flood,2011,Nuapada,20.651,86.0
+india,flood,2011,Puri,20.651,86.0
+india,flood,2011,Sambalpur districts (Orissa province),20.651,86.0
+india,flood,2011,Barpeta,26.376,86.24
+india,flood,2011,Bongaigaon,26.376,86.24
+india,flood,2011,Darrang,26.376,86.24
+india,flood,2011,Dhemaji,26.376,86.24
+india,flood,2011,Dhuburi,26.376,86.24
+india,flood,2011,Golaghat,26.376,86.24
+india,flood,2011,Jorhat,26.376,86.24
+india,flood,2011,Karbi Anglong,26.376,86.24
+india,flood,2011,Sibsagar,26.376,86.24
+india,flood,2011,Lakhimpur,26.376,86.24
+india,flood,2011,Nagaon,26.376,86.24
+india,flood,2011,Sonitpur districts,26.376,86.24
+india,flood,2011,(Assam province),26.376,86.24
+india,flood,2011,Begusarai,26.376,86.24
+india,flood,2011,Bhagalpur,26.376,86.24
+india,flood,2011,Bhojpur,26.376,86.24
+india,flood,2011,Buxar,26.376,86.24
+india,flood,2011,Gopalganj,26.376,86.24
+india,flood,2011,Katihar,26.376,86.24
+india,flood,2011,Khagaria,26.376,86.24
+india,flood,2011,Kishanganj,26.376,86.24
+india,flood,2011,Lakhisarai,26.376,86.24
+india,flood,2011,Madhubani,26.376,86.24
+india,flood,2011,Madhepura,26.376,86.24
+india,flood,2011,Muzaffarpur,26.376,86.24
+india,flood,2011,Patna,26.376,86.24
+india,flood,2011,Purnia,26.376,86.24
+india,flood,2011,Samastipur,26.376,86.24
+india,flood,2011,Saran,26.376,86.24
+india,flood,2011,Saharsa,26.376,86.24
+india,flood,2011,Sitamarhi,26.376,86.24
+india,flood,2011,Supaul,26.376,86.24
+india,flood,2011,Vaishali,26.376,86.24
+india,flood,2011,Pashchim Champaran districts (Bihar province),26.376,86.24
+india,flood,2011,Azamgarh,26.376,86.24
+india,flood,2011,Aligarh,26.376,86.24
+india,flood,2011,Ambedkar Nagar,26.376,86.24
+india,flood,2011,Badaun,26.376,86.24
+india,flood,2011,Ballia,26.376,86.24
+india,flood,2011,Bara Banki,26.376,86.24
+india,flood,2011,Bahraich,26.376,86.24
+india,flood,2011,Bareilly,26.376,86.24
+india,flood,2011,Bijnor,26.376,86.24
+india,flood,2011,Faizabad,26.376,86.24
+india,flood,2011,Farrukhabad,26.376,86.24
+india,flood,2011,Ghazipur,26.376,86.24
+india,flood,2011,Gonda,26.376,86.24
+india,flood,2011,Gorakhpur,26.376,86.24
+india,flood,2011,Hardoi,26.376,86.24
+india,flood,2011,Jyotiba Phule Nagar,26.376,86.24
+india,flood,2011,Kannauj,26.376,86.24
+india,flood,2011,Kanpur,26.376,86.24
+india,flood,2011,Kushinagar,26.376,86.24
+india,flood,2011,Lakhimpur Kheri,26.376,86.24
+india,flood,2011,Meerut,26.376,86.24
+india,flood,2011,Muzaffarnagar,26.376,86.24
+india,flood,2011,Moradabad,26.376,86.24
+india,flood,2011,Pilibhit,26.376,86.24
+india,flood,2011,Rampur,26.376,86.24
+india,flood,2011,Shahjahanpur,26.376,86.24
+india,flood,2011,Sitapur,26.376,86.24
+india,flood,2011,Unnao districts (Uttar Pradesh province),26.376,86.24
+india,flood,2011,Uttar Pradesh,,
+india,flood,2011,Uttarakhand province,,
+india,flood,2012,Anjaw (70044),26.566,92.44
+india,flood,2012,Lohit,26.566,92.44
+india,flood,2012,Changlang,26.566,92.44
+india,flood,2012,70045,26.566,92.44
+india,flood,2012,70050,26.566,92.44
+india,flood,2012,Lower Dibang Valley,26.566,92.44
+india,flood,2012,East Siang,26.566,92.44
+india,flood,2012,Upper Siang (70051) districts (Arunachal Pradesh province),26.566,92.44
+india,flood,2012,Assam province,26.566,92.44
+india,flood,2013,Uttarakhand,32.714,76.61
+india,flood,2013,Himachal Pradesh,32.714,76.61
+india,flood,2013,Uttar Pradesh,32.714,76.61
+india,flood,2013,Bihar,32.714,76.61
+india,flood,2013,Karnataka,32.714,76.61
+india,flood,2013,Kerala,32.714,76.61
+india,flood,2013,Gujarat,32.714,76.61
+india,flood,2013,West Bengal provinces,32.714,76.61
+india,flood,2014,Assam province,,
+india,flood,2014,Jammu and Kashmir provinces,,
+india,flood,2015,Amreli,21.8734,70.76
+india,flood,2015,Rajkot,21.8734,70.76
+india,flood,2015,Surat districts (Gujarat province),21.8734,70.76
+india,flood,2015,Maharashtra province,21.8734,70.76
+india,flood,2015,Kachchh,26.2074,82.62
+india,flood,2015,Patan,26.2074,82.62
+india,flood,2015,Banas Kantha districts (Gujarat province),26.2074,82.62
+india,flood,2015,Malda,26.2074,82.62
+india,flood,2015,Jalpaiguri districts (West Bengal province),26.2074,82.62
+india,flood,2015,Jorhat,26.2074,82.62
+india,flood,2015,Dhemaji,26.2074,82.62
+india,flood,2015,Lakhimpur,26.2074,82.62
+india,flood,2015,Dhuburi,26.2074,82.62
+india,flood,2015,Darrang,26.2074,82.62
+india,flood,2015,Goalpara,26.2074,82.62
+india,flood,2015,Karbi Anglong,26.2074,82.62
+india,flood,2015,Marigaon districts (Assam province),26.2074,82.62
+india,flood,2015,Manipur,26.2074,82.62
+india,flood,2015,Orissa,26.2074,82.62
+india,flood,2015,Rajasthan,26.2074,82.62
+india,flood,2015,Madhya Pradesh provinces,26.2074,82.62
+india,flood,2015,Assam province,26.8946,93.75
+india,flood,2016,Chamoli,27.068,93.95
+india,flood,2016,Pithoragahr districts (Uttarakhand province),27.068,93.95
+india,flood,2016,Assam,27.068,93.95
+india,flood,2016,Arunachal Pradesh provinces,27.068,93.95
+india,flood,2016,Biha,,
+india,flood,2016,Uttar Pradeshr province (Varanasi,,
+india,flood,2016,Allahabad,,
+india,flood,2016,Ghazipur,,
+india,flood,2016,Ballia,,
+india,flood,2016,Banda,,
+india,flood,2016,Jalaun,,
+india,flood,2016,Ghaziabad,,
+india,flood,2016,Patna,,
+india,flood,2016,Bhagalpur,,
+india,flood,2016,Vaishali,,
+india,flood,2016,Buxar,,
+india,flood,2016,Bhojpur,,
+india,flood,2016,Sonepur,,
+india,flood,2016,Saran,,
+india,flood,2016,Begusarai,,
+india,flood,2016,Samastipur,,
+india,flood,2016,Lakhisarai,,
+india,flood,2016,Khagaria,,
+india,flood,2016,Munger,,
+india,flood,2016,Nalanda,,
+india,flood,2016,Katihar,,
+india,flood,2016,Purnea,,
+india,flood,2016,Supual,,
+india,flood,2016,Kisanganj,,
+india,flood,2016,Madhepura,,
+india,flood,2016,Gopalganj,,
+india,flood,2016,Saharsa,,
+india,flood,2016,Araria,,
+india,flood,2016,East Champaran,,
+india,flood,2016,Muzafferpur,,
+india,flood,2016,Kishanganj,,
+india,flood,2016,Supaul,,
+india,flood,2016,Darbhanga),,
+india,flood,2017,Lakhimpur,,
+india,flood,2017,Karimganj,,
+india,flood,2017,Darrang districts (Assam),,
+india,flood,2017,Nagaland,,
+india,flood,2017,Manipur,,
+india,flood,2017,Jharkhand,,
+india,flood,2005,Digras,,
+india,flood,2005,Nandgavan villages (Yavatmal district,,
+india,flood,2005,Maharashtra province),,
+india,flood,2017,Gujarat,,
+india,flood,2017,Bangaigaon,,
+india,flood,2017,Jorhat,,
+india,flood,2017,Golaghat,,
+india,flood,2017,Cachar,,
+india,flood,2017,Dhemjai,,
+india,flood,2017,Biswanath,,
+india,flood,2017,Barpeta,,
+india,flood,2017,Karbi Anglong,,
+india,flood,2017,Sonitpur,,
+india,flood,2017,Darrang,,
+india,flood,2017,Hojai (Sub Division),,
+india,flood,2017,Bhuragaon (Sub Division),,
+india,flood,2017,Majuli,,
+india,flood,2017,Nagaon,,
+india,flood,2017,Nalbari,,
+india,flood,2017,Sivasagar,,
+india,flood,2017,Morigaon,,
+india,flood,2017,Chirang,,
+india,flood,2017,Dibrugarh,,
+india,flood,2017,Dhubri,,
+india,flood,2017,Kokrajhar,,
+india,flood,2017,South Salmara,,
+india,flood,2017,Charaideo,,
+india,flood,2017,Goalpara districts (Assam),,
+india,flood,2017,Imphal West,,
+india,flood,2017,Imphal East,,
+india,flood,2017,Thoubal,,
+india,flood,2017,Bishnupur (Manipur),,
+india,flood,2017,Uttar Pradesh (Siddharthnagar,,
+india,flood,2017,Balarampur,,
+india,flood,2017,Bahraich,,
+india,flood,2017,Shravasti,,
+india,flood,2017,Maharajganj,,
+india,flood,2017,Barabanki,,
+india,flood,2017,Lakhimpur Kheri,,
+india,flood,2017,Gorakhpur,,
+india,flood,2017,Muzaffarnagar,,
+india,flood,2017,Gonda,,
+india,flood,2017,Basti,,
+india,flood,2017,Mirzapur,,
+india,flood,2017,Khiri,,
+india,flood,2017,Deoria,,
+india,flood,2017,Sitapur,,
+india,flood,2017,Bijnore,,
+india,flood,2017,Faizabad,,
+india,flood,2017,Pilibhit,,
+india,flood,2017,Farrukhabad,,
+india,flood,2017,Mau,,
+india,flood,2017,Kushinagar,,
+india,flood,2017,Badaun,,
+india,flood,2017,Ambedkar nagar,,
+india,flood,2017,Azamgarh,,
+india,flood,2017,Santkabir Nagar,,
+india,flood,2017,Ghazipur,,
+india,flood,2017,Balia),,
+india,flood,2018,Dakshina Kannada and Udupi districts,,
+india,flood,2018,Odisha state,,
+india,flood,2018,Punjab,,
+india,flood,2018,Haryana states,,
+india,flood,2020,Lakhimpur,,
+india,flood,2020,Sontipur,,
+india,flood,2020,Darrang,,
+india,flood,2020,Goalpara (Assam state); Sikkim state,,
+india,flood,2020,Jammu region,,
+india,flood,2020,Hyderabad,,
+india,flood,2020,Telangana,,
+india,flood,2020,Andhra Pradesh,,
+india,flood,2020,South Odisha states,,
+india,flood,2021,Bongaigaon,,
+india,flood,2021,Dhemaji and Dibrugarh districts (Assam state),,
+india,flood,2021,Union Territories of Jammu and Kashmir and Ladakh,,
+india,flood,2009,Ooty,11.47,77.85
+india,flood,2009,Coonoor cities (Nilgiris district,11.47,77.85
+india,flood,2009,Tamil Nadu),11.47,77.85
+india,flood,2009,Jainta Hills district (Meghalaya province),,
+india,flood,2008,Muzaffarpur,22.044,94.55
+india,flood,2008,Supaul,22.044,94.55
+india,flood,2008,Patna,22.044,94.55
+india,flood,2008,Katihar,22.044,94.55
+india,flood,2008,Nalanda,22.044,94.55
+india,flood,2008,Araria,22.044,94.55
+india,flood,2008,Pashchim Champaran,22.044,94.55
+india,flood,2008,Sheikhpura,22.044,94.55
+india,flood,2008,Saharsa,22.044,94.55
+india,flood,2008,Purnia,22.044,94.55
+india,flood,2008,Saran,22.044,94.55
+india,flood,2008,Begusarai,22.044,94.55
+india,flood,2008,Bhagalpur,22.044,94.55
+india,flood,2008,Madhepura,22.044,94.55
+india,flood,2008,Vaishali,22.044,94.55
+india,flood,2008,Khagaria districts (Bihar province),22.044,94.55
+india,flood,2008,Assam province,22.044,94.55
+india,flood,2008,Tamil Nadu,10.76,78.72
+india,flood,2008,Karnataka provinces,10.76,78.72
+india,flood,2007,Rajasthan,,
+india,flood,2007,Uttar Pradesh,,
+india,flood,2007,Madhya Pradesh,,
+india,flood,2007,Jammu and Kashmir provinces,,
+india,flood,2007,Kerala province,10.39,76.31
+india,flood,2007,Assam,27.58,95.26
+india,flood,2007,Arunachal Pradesh,27.58,95.26
+india,flood,2007,Meghalaya,27.58,95.26
+india,flood,2007,Manipur provinces,27.58,95.26
+india,flood,2007,Cuttack,20.45,86.2
+india,flood,2007,Puri,20.45,86.2
+india,flood,2007,Khordha,20.45,86.2
+india,flood,2007,Jajpur,20.45,86.2
+india,flood,2007,Jagatsinghpur districts (Orissa province),20.45,86.2
+india,flood,2007,Bihar,22.63,88.49
+india,flood,2007,Uttar Pradesh,22.63,88.49
+india,flood,2007,Assam,22.63,88.49
+india,flood,2007,Orissa,22.63,88.49
+india,flood,2007,West Bengal provinces,22.63,88.49
+india,flood,2007,Amravati,21.03,77.52
+india,flood,2007,Mumbai City,21.03,77.52
+india,flood,2007,Mumbai Suburban,21.03,77.52
+india,flood,2007,Raigarh,21.03,77.52
+india,flood,2007,Ratnagiri,21.03,77.52
+india,flood,2007,Sindhudurg,21.03,77.52
+india,flood,2007,Thane districts (Maharashtra province),21.03,77.52
+india,flood,2007,Lakhimpur,26.26,94.02
+india,flood,2007,Dhemaji,26.26,94.02
+india,flood,2007,Cachar,26.26,94.02
+india,flood,2007,Karimganj,26.26,94.02
+india,flood,2007,Hailakandi,26.26,94.02
+india,flood,2007,Darrang,26.26,94.02
+india,flood,2007,Dibrugarh districts (Assam province),26.26,94.02
+india,flood,2006,Tamil Nadu,14.13,79.93
+india,flood,2006,Andhra Pradesh provinces,14.13,79.93
+india,flood,2006,Assam,26.6,94.02
+india,flood,2006,Tripura provinces,26.6,94.02
+india,flood,2006,Adilabad,17.43,82.81
+india,flood,2006,Hyderabad,17.43,82.81
+india,flood,2006,Karimnagar,17.43,82.81
+india,flood,2006,Khammam,17.43,82.81
+india,flood,2006,Mahbubnagar,17.43,82.81
+india,flood,2006,Medak,17.43,82.81
+india,flood,2006,Nalgonda,17.43,82.81
+india,flood,2006,Nizamabad,17.43,82.81
+india,flood,2006,Rangareddi,17.43,82.81
+india,flood,2006,Warangal,17.43,82.81
+india,flood,2006,Srikakulam,17.43,82.81
+india,flood,2006,Krishna districts (Andhra Pradesh province),17.43,82.81
+india,flood,2005,Ashoknagar,,
+india,flood,2005,Chhatarpur,,
+india,flood,2005,Damoh,,
+india,flood,2005,Narsinghpur,,
+india,flood,2005,Panna,,
+india,flood,2005,Rewa,,
+india,flood,2005,Sagar,,
+india,flood,2005,Satna districts (Madhya Pradesh province),,
+india,flood,2003,Assam,,
+india,flood,2003,Bihar,,
+india,flood,2003,Tripura,,
+india,flood,2003,West Bengal provinces,,
+india,flood,2002,Kannur,,
+india,flood,2002,Kasaragod,,
+india,flood,2002,Kozhikode,,
+india,flood,2002,Malappuram,,
+india,flood,2002,Thiruvananthapuram districts (Kerala province),,
+india,flood,2002,Tehri Garhwal district (Uttaranchal province),,
+india,flood,2002,Bihar,,
+india,flood,2002,Assam,,
+india,flood,2002,Manipur provinces,,
+india,flood,2001,Pashchim Champaran,,
+india,flood,2001,Muzaffarpur,,
+india,flood,2001,Vaishali,,
+india,flood,2001,Saran districts (Bihar province),,
+india,flood,2001,Aurangabad,,
+india,flood,2001,Bhojpur,,
+india,flood,2001,Jehanabad,,
+india,flood,2001,Nalanda,,
+india,flood,2001,Patna,,
+india,flood,2001,Rohtas,,
+india,flood,2001,Sitamarhi,,
+india,flood,2001,Siwan,,
+india,flood,2001,Vaishali districts (Bihar province),,
+india,flood,2001,Marshagal,,
+india,flood,2001,Mahakalpada villages (Kendrapara district,,
+india,flood,2001,Orissa province),,
+india,flood,2001,Kakatpur,,
+india,flood,2001,Astaranga,,
+india,flood,2001,Kanas,,
+india,flood,2001,Delanga villages (Puri district,,
+india,flood,2001,Banki,,
+india,flood,2001,Kantapada villages (Cuttack district,,
+india,flood,2001,Balipatna villages (Khordha district,,
+india,flood,2001,Atharmalik villages (Angul district,,
+india,flood,2001,Jajpur,,
+india,flood,2001,Jagatsinghpur,,
+india,flood,2001,Kalahandi,,
+india,flood,2001,Koraput,,
+india,flood,2001,Bolangir,,
+india,flood,2001,Nayagarh,,
+india,flood,2001,Baleshwar,,
+india,flood,2001,Bhadrak districts (Orissa province),,
+india,flood,2001,Dhamtari,,
+india,flood,2001,Raipur,,
+india,flood,2001,Mahasamund,,
+india,flood,2001,Janjgir-Champa,,
+india,flood,2001,Raigarh districts (Chhattisgarh province),,
+india,flood,2001,Silchar city (Cachar district,,
+india,flood,2001,Assam province),,
+india,flood,2001,Patharkandi village (Karimganj district,,
+india,flood,2001,West Tripura district (Tripura province),,
+india,flood,2000,North 24 Parganas district (West Bengal province),,
+india,flood,2000,Katihar,,
+india,flood,2000,Sitamarhi districts (Bihar province),,
+india,flood,2000,Kinnaur district (Himachal Pradesh province),,
+india,flood,2000,Bankura,,
+india,flood,2000,Barddhaman,,
+india,flood,2000,Haora,,
+india,flood,2000,Hugli,,
+india,flood,2000,Maldah,,
+india,flood,2000,Nadia,,
+india,flood,2000,North 24 Parganas,,
+india,flood,2000,West Midnapore districts (West Bengal province),,
+india,flood,2000,Pithoragarh,,
+india,flood,2000,Naini Tal districts (Uttarakhand province),,
+india,flood,2000,Ahmadabad district (Gujarat province),,
+india,flood,2000,Andhra Pradesh,,
+india,flood,2000,Assam,,
+india,flood,2000,Arunachal Pradesh,,
+india,flood,2000,Madhya Pradesh,,
+india,flood,2000,Punjab,,
+india,flood,2000,Uttar Pradesh,,
+india,flood,2000,Maharashtra,,
+india,flood,2000,Rajasthan,,
+india,flood,2000,Chandigarh,,
+india,flood,2000,Kerala,,
+india,flood,2016,Bhiwandi,19.37046368,73.10086628
+india,flood,1974,Dhemaji,27.58774856,94.77483408
+india,flood,1974,Dhubri,26.10069773,90.02798848
+india,flood,1974,Jorhat,26.79628642,94.27389983
+india,flood,1974,Tinsukia,27.58449365,95.62433404
+india,flood,1990,Jammu,32.80071486,74.73195938
+india,flood,1990,Kargil district,33.88348814,76.47242882
+india,flood,1996,Darbhanga,26.11540047,86.01625194
+india,flood,1996,Kishanganj,26.29672183,87.93027863
+india,flood,1996,Saharsa,25.81718474,86.58260238
+india,flood,1996,Sitamarhi,26.59651346,85.55755515
+india,flood,1997,Ahmedabad,22.72911928,72.20432773
+india,flood,1997,Banaskanda,24.28099748,72.03809257
+india,flood,1997,Gandhi Nagar,23.20990618,72.70209791
+india,flood,1997,Kheda,22.8768383,73.02447162
+india,flood,1997,Mehsana,23.57969264,72.49688414
+india,flood,1997,Sabarkanda,23.80666439,73.03763379
+india,flood,1997,Surender Nagar,22.76841671,71.60708794
+india,flood,1997,Vadodra,22.24629292,73.24968977
+india,flood,1997,Guntur,16.29023485,80.08194333
+india,flood,2000,Cuddapah,14.4705228,78.73399035
+india,flood,2000,East Gavari,17.18512821,82.00214406
+india,flood,2000,Guntur,16.29023485,80.08194333
+india,flood,2000,Karimnagar,18.54511489,79.23560559
+india,flood,2000,Khammam,17.59082823,80.67917545
+india,flood,2000,Krishna,16.55006848,80.79256277
+india,flood,2000,Kurnool,15.52775939,77.99973082
+india,flood,2000,Mahboobnagar,16.49340442,78.14042905
+india,flood,2000,Medak,17.88492363,78.21139647
+india,flood,2000,Nalgonda,17.06194463,79.28166651
+india,flood,2000,Nellore,14.43556427,79.72017697
+india,flood,2000,Nizamabad,18.52357578,78.13906639
+india,flood,2000,Rangareddy,17.28449614,78.17276898
+india,flood,2000,Visakhapatam,17.88493739,82.68205636
+india,flood,2000,Warangal,17.94921107,79.7917581
+india,flood,2000,Wes Govari,16.88638554,81.39289921
+india,flood,2000,Banka,24.85181222,86.83365055
+india,flood,2000,Burdwan,23.42610967,87.76168736
+india,flood,2000,Bhalagpur,25.26889636,87.07777418
+india,flood,2000,Birbhum,23.95194467,87.6624877
+india,flood,2000,Dumka,24.31811548,87.26121361
+india,flood,2000,Malda,25.13513623,88.08873996
+india,flood,2000,Munger,25.20892285,86.5265508
+india,flood,2000,Murshidabad,24.16171931,88.22615944
+india,flood,2000,Sahebganj,25.00783593,87.67479833
+india,flood,2000,Sheikhpura,25.13228839,85.81502314
+india,flood,2001,Alapuzzha,9.413009259,76.44657618
+india,flood,2001,Idukki,9.874426633,77.01422266
+india,flood,2001,Kollam,8.954796002,76.86795887
+india,flood,2001,Kottayam,9.629075883,76.64813828
+india,flood,2001,Pathanamthitta,9.277143652,76.91429626
+india,flood,2001,Angul district,20.98189206,84.90308876
+india,flood,2001,Cuttack district,20.44239318,85.6982686
+india,flood,2001,Jajpur district,20.8497324,86.14624701
+india,flood,2001,Mahakalpada,20.54637395,86.60225642
+india,flood,2001,Khorda district,20.08247851,85.50483769
+india,flood,2001,Gopalganj,26.44536723,84.36768755
+india,flood,2001,Muzaffarpur,26.15305405,85.32182327
+india,flood,2001,West Champaran,27.07909842,84.33738272
+india,flood,2001,Waidhali,25.45569333,85.2158742
+india,flood,2001,East Champaran,26.62084684,84.91682914
+india,flood,2001,Saran,25.90678865,84.81556987
+india,flood,2002,Jalgaon district,20.93763583,75.49150547
+india,flood,2002,Nasik district,20.26020129,74.07947908
+india,flood,2002,Kannur,11.99266954,75.53605911
+india,flood,2002,Kasaragod,12.46079963,75.15172852
+india,flood,2002,Kozhikode,11.47972527,75.83239926
+india,flood,2002,Malappuram and Thiruvananthapuram,8.606194774,77.00426455
+india,flood,2003,Angul,20.98189206,84.90308876
+india,flood,2003,Balangir,20.58602305,83.1658041
+india,flood,2003,Baragarh,21.21540612,83.34469613
+india,flood,2003,Cuttack,20.44239318,85.6982686
+india,flood,2003,Gajapati,19.16537012,84.1542009
+india,flood,2003,Ganjam,19.62190014,84.65996467
+india,flood,2003,Jagatsinghpur,20.21756098,86.32964206
+india,flood,2003,Jajpur,20.8497324,86.14624701
+india,flood,2003,Kalahandi,19.86281434,83.10201833
+india,flood,2003,Kendrapara,20.54637395,86.60225642
+india,flood,2003,Koraput,18.8106927,82.70710115
+india,flood,2003,Nayagarh,20.20652947,84.99328054
+india,flood,2003,Rayagada,19.35435158,83.5064816
+india,flood,2003,Sonepur,20.92629488,83.81829967
+india,flood,2004,Oinam,24.54474961,93.80183996
+india,flood,2004,Sanjenbam,24.80750672,93.77595163
+india,flood,2004,Lourembam,24.80698897,93.87822529
+india,flood,2004,Kannur,11.99266954,75.53605911
+india,flood,2004,Kasargode,12.46079963,75.15172852
+india,flood,2004,Calicut,11.47972527,75.83239926
+india,flood,2004,Banka,24.85181222,86.83365055
+india,flood,2004,Bhagalpur,25.26889636,87.07777418
+india,flood,2004,Darbhanga,26.11540047,86.01625194
+india,flood,2004,Darrang,26.44847938,92.03596836
+india,flood,2004,Dhemaji,27.58774856,94.77483408
+india,flood,2004,Kamrup,26.10199199,91.42628315
+india,flood,2004,Lakhimpur,27.17536039,94.13589219
+india,flood,2004,Madhubani,26.40674188,86.21186545
+india,flood,2004,Muzzaffarpur,26.15305405,85.32182327
+india,flood,2004,Nalbri,26.37721495,91.38373673
+india,flood,2004,Sheohar,26.4848894,85.32378785
+india,flood,2004,Sitamarhi,26.59651346,85.55755515
+india,flood,2004,Sonitpur,26.78157942,92.92678872
+india,flood,2005,Khab,31.60134548,78.39655248
+india,flood,2005,Kullu,31.90629448,77.38491545
+india,flood,2005,Mandi,31.6412821,76.97763603
+india,flood,2005,Ahmedabad,22.72911928,72.20432773
+india,flood,2005,Amreli,21.42212608,71.26448769
+india,flood,2005,Anand,22.44939448,72.7899001
+india,flood,2005,Bharuch,21.78666651,72.92475605
+india,flood,2005,Gandhinagar,23.20990618,72.70209791
+india,flood,2005,Jamnagar,22.33618485,70.23238871
+india,flood,2005,Junagadh,21.25423825,70.57263302
+india,flood,2005,Kheda,22.8768383,73.02447162
+india,flood,2005,Narmada,21.71081292,73.65826656
+india,flood,2005,Navsari,20.81218482,73.10551991
+india,flood,2005,Rajkot,22.0149433,70.76149605
+india,flood,2005,Sabarkantha,23.80666439,73.03763379
+india,flood,2005,Surat,21.26454257,73.0734589
+india,flood,2005,Surendranagar,22.76841671,71.60708794
+india,flood,2005,Vadodara,22.24629292,73.24968977
+india,flood,2005,Valsad,20.41743299,73.12143584
+india,flood,2005,Damoh,23.81706054,79.52117987
+india,flood,2005,Jabalpur,23.17446788,79.94316101
+india,flood,2005,Narsinghpur,22.93719132,79.08117011
+india,flood,2005,Panna,24.42563599,80.18539623
+india,flood,2005,Rewa,24.75820098,81.58193502
+india,flood,2005,Sagar,23.85216107,78.75416046
+india,flood,2005,Maihar,24.53710426,80.82603421
+india,flood,2005,Bahraich,27.74197158,81.41210281
+india,flood,2005,Ballia,25.87788941,84.09760018
+india,flood,2005,Banda,25.47102778,80.55297227
+india,flood,2005,Barpeta.,26.33685532,91.003862
+india,flood,2005,Darbhanga,26.11540047,86.01625194
+india,flood,2005,Dehran Dun,30.46938035,77.96016451
+india,flood,2005,Dhemaji,27.58774856,94.77483408
+india,flood,2005,Dibrugarh,27.37073531,95.05456196
+india,flood,2005,Goalpara,26.04753791,90.61295409
+india,flood,2005,Jorhat,26.79628642,94.27389983
+india,flood,2005,Kanpur,26.39314172,80.20209612
+india,flood,2005,Karimganj,24.57881405,92.38127235
+india,flood,2005,Saini,25.49106049,81.46093151
+india,flood,2005,Lakhimpur,27.17536039,94.13589219
+india,flood,2005,Pallia Kalan,28.12572584,80.65733351
+india,flood,2005,Madhubani,26.40674188,86.21186545
+india,flood,2005,Muzaffarpur,26.15305405,85.32182327
+india,flood,2005,Shrawasti,27.67717134,81.81549084
+india,flood,2005,Sivasagar,27.01129084,94.82044837
+india,flood,2005,Sonitpur,26.78157942,92.92678872
+india,flood,2005,Tinsukia,27.58449365,95.62433404
+india,flood,2005,UttarkashiBadhkot,30.97799036,78.58958843
+india,flood,2005,Hyderabad,17.38481134,78.46612255
+india,flood,2005,Khammam,17.59082823,80.67917545
+india,flood,2005,Warangal,17.94921107,79.7917581
+india,flood,2005,Balaghat,21.88121765,80.35433447
+india,flood,2005,Bhadrak,20.97856004,86.61667215
+india,flood,2005,Bhandara,21.15857681,79.86785166
+india,flood,2005,Durg,21.15131311,81.35373616
+india,flood,2005,Gondia,21.12123104,80.15550227
+india,flood,2005,Jajpur,20.8497324,86.14624701
+india,flood,2005,Katni,23.70428989,80.33523763
+india,flood,2005,Nagpur,21.17740754,79.08188357
+india,flood,2005,Rajnandgaon,21.03957695,80.81251242
+india,flood,2005,Seoni,22.31738467,79.68387612
+india,flood,2005,Panchmahal,22.73440963,73.61220842
+india,flood,2005,Burdwan,23.42610967,87.76168736
+india,flood,2005,Nadia,23.47721476,88.5169246
+india,flood,2005,South 24 Parganas,22.12170362,88.41571495
+india,flood,2005,Bangalore,12.94243567,77.58724634
+india,flood,2005,Madras,13.04849576,80.23437074
+india,flood,2005,Chittoor,13.45687774,79.00283762
+india,flood,2005,Cuddalore,11.52490531,79.44715025
+india,flood,2005,Dharmapuri,12.08691954,78.18437414
+india,flood,2005,Erode,11.49473924,77.40270484
+india,flood,2005,Kanyakumari,8.304640347,77.3456335
+india,flood,2005,Karur,10.83161485,78.11639002
+india,flood,2005,Krishnagirin,12.47969627,78.02092387
+india,flood,2005,Madurai,9.909721239,77.9894937
+india,flood,2005,Mysore,12.2022547,76.4374076
+india,flood,2005,Nagapattinam,10.86120155,79.73576795
+india,flood,2005,Namakkal,11.30493486,78.12291946
+india,flood,2005,Nellore,14.43556427,79.72017697
+india,flood,2005,Perambalur,11.26097504,78.87734007
+india,flood,2005,Salem,11.66289225,78.20825551
+india,flood,2005,Srikakulam,18.57018044,83.97909711
+india,flood,2005,Tiruchirapalli,10.87461302,78.55412407
+india,flood,2005,Vellore,12.80083993,78.99738114
+india,flood,2005,Villupuram,11.96003858,79.28421145
+india,flood,2005,Visakhapatanam,17.88493739,82.68205636
+india,flood,2005,Vizianagaram,18.46318575,83.36313333
+india,flood,2006,Krishna,16.55006848,80.79256277
+india,flood,2006,Srikakulam,18.57018044,83.97909711
+india,flood,2006,Ballia,25.87788941,84.09760018
+india,flood,2006,Chandauli,25.14073489,83.25402798
+india,flood,2006,Gajapati,19.16537012,84.1542009
+india,flood,2006,Rayagda,19.35435158,83.5064816
+india,flood,2006,Nasvari,20.81218482,73.10551991
+india,flood,2006,Barmer,25.73003991,71.47894365
+india,flood,2006,Jaisalmer,27.06939213,70.90023356
+india,flood,2006,Kota,25.1275563,76.12547655
+india,flood,2006,Bahraich,27.74197158,81.41210281
+india,flood,2006,Balrampur,23.58822749,83.49431398
+india,flood,2006,Barabanki,26.91728521,81.37096984
+india,flood,2006,Lakhimpur Kheri,28.12572584,80.65733351
+india,flood,2006,Shravasti,27.67717134,81.81549084
+india,flood,2007,Cachar,24.81273134,92.85904352
+india,flood,2007,Darrang,26.44847938,92.03596836
+india,flood,2007,Dhemaji,27.58774856,94.77483408
+india,flood,2007,Dibrugarh,27.37073531,95.05456196
+india,flood,2007,Hailakandi,24.49583288,92.58956318
+india,flood,2007,Karimganj,24.57881405,92.38127235
+india,flood,2007,Lakhimpur,27.17536039,94.13589219
+india,flood,2007,Anantapur,14.47499759,77.57074427
+india,flood,2007,Bagalkot,16.21720423,75.62836499
+india,flood,2007,Belgaum,16.11782721,74.82686904
+india,flood,2007,Bijapur,18.83803101,80.76863925
+india,flood,2007,East Godavari,17.18512821,82.00214406
+india,flood,2007,Guntur,16.29023485,80.08194333
+india,flood,2007,Kodagu,12.31909015,75.79950322
+india,flood,2007,Kurnool,15.52775939,77.99973082
+india,flood,2007,Hemavathi,12.6043517,76.79069871
+india,flood,2007,Mumbaoi,18.98271372,72.83764134
+india,flood,2007,Lakshmanathirtha,12.2022547,76.4374076
+india,flood,2007,Pune,18.56986867,74.07801203
+india,flood,2007,West Godavari,16.88638554,81.39289921
+india,flood,2007,Bilaspur,22.40363486,82.06906505
+india,flood,2007,Durg,21.15131311,81.35373616
+india,flood,2007,Mahasamund,21.20328524,82.60463143
+india,flood,2007,Cuttack,20.44239318,85.6982686
+india,flood,2007,Jagatsingpur,20.21756098,86.32964206
+india,flood,2007,Jajpur,20.8497324,86.14624701
+india,flood,2007,Khordha,20.08247851,85.50483769
+india,flood,2007,Karimnagar,18.54511489,79.23560559
+india,flood,2007,Krishna,16.55006848,80.79256277
+india,flood,2007,Mahabubnagar,16.49340442,78.14042905
+india,flood,2007,Nalgonda,17.06194463,79.28166651
+india,flood,2007,Nellore,14.43556427,79.72017697
+india,flood,2007,Warangal,17.94921107,79.7917581
+india,flood,2007,Baripada,21.92736609,86.68605747
+india,flood,2007,Bhadrak,20.97856004,86.61667215
+india,flood,2007,Howrahand Hooghly,22.52426472,88.06481783
+india,flood,2007,Jagatsinghpur,20.21756098,86.32964206
+india,flood,2007,Kandhamal,20.12313957,84.03927776
+india,flood,2007,Kendrapara,20.54637395,86.60225642
+india,flood,2007,Kolkata,22.55199571,88.35157415
+india,flood,2007,South 24-Parganas,22.12170362,88.41571495
+india,flood,2008,Dhemaji,27.58774856,94.77483408
+india,flood,2008,Lakhimpu,27.17536039,94.13589219
+india,flood,2008,Sonitpur,26.78157942,92.92678872
+india,flood,2008,Jorhat,26.79628642,94.27389983
+india,flood,2008,Lakhimpur,27.17536039,94.13589219
+india,flood,2008,Araria,26.20055725,87.34540215
+india,flood,2008,Begusarai,25.49549659,86.12430036
+india,flood,2008,Bhagalpur,25.26889636,87.07777418
+india,flood,2008,Katihar,25.54555598,87.63914404
+india,flood,2008,Khagaria,25.51183096,86.59621605
+india,flood,2008,Madhepura,25.82520677,86.89026818
+india,flood,2008,Muzaffarpur,26.15305405,85.32182327
+india,flood,2008,West Champaran,27.07909842,84.33738272
+india,flood,2008,Patna,25.45569333,85.2158742
+india,flood,2008,Purnea,25.81754275,87.40090119
+india,flood,2008,Saharsa,25.81718474,86.58260238
+india,flood,2008,Saran,25.90678865,84.81556987
+india,flood,2008,Shekhpura,25.13228839,85.81502314
+india,flood,2008,Supaul,26.24745361,86.79137468
+india,flood,2008,Krishna,16.55006848,80.79256277
+india,flood,2008,West Godavari,16.88638554,81.39289921
+india,flood,2008,Kotturpuram,13.04849576,80.23437074
+india,flood,2008,Cuddalore,11.52490531,79.44715025
+india,flood,2008,KanyaKumari,8.304640347,77.3456335
+india,flood,2008,Nagapattinam,10.86120155,79.73576795
+india,flood,2008,Pudukottai,10.3416504,78.86744128
+india,flood,2008,Ramanathapuram,9.439387677,78.68104303
+india,flood,2008,Saidapet,13.13381484,80.16542215
+india,flood,2008,Tirivarur,10.67184836,79.53370082
+india,flood,2008,Thoothukudi,8.876886526,77.98879965
+india,flood,2008,Tirunelveli,8.789788196,77.52245428
+india,flood,2008,Villupuram,11.96003858,79.28421145
+india,flood,2008,Puducherry,16.71861838,82.23416181
+india,flood,2009,Darbhanga,26.11540047,86.01625194
+india,flood,2009,Madhubani,26.40674188,86.21186545
+india,flood,2009,Purnia,25.81754275,87.40090119
+india,flood,2009,Saharsa,25.81718474,86.58260238
+india,flood,2009,Ananatapur,14.47499759,77.57074427
+india,flood,2009,Bagalkote,16.21720423,75.62836499
+india,flood,2009,Belgaum,16.11782721,74.82686904
+india,flood,2009,Bellary,15.10446289,76.53014633
+india,flood,2009,Bijapur,18.83803101,80.76863925
+india,flood,2009,Davanegere,14.35224954,75.93138905
+india,flood,2009,Dharwad,15.386687,75.15621228
+india,flood,2009,Gadag,15.42694579,75.66553546
+india,flood,2009,Gulbarga,17.25750794,76.86699826
+india,flood,2009,Guntur,16.29023485,80.08194333
+india,flood,2009,Haveri,14.73531126,75.41805982
+india,flood,2009,Kharimnagar,18.54511489,79.23560559
+india,flood,2009,Khamam,17.59082823,80.67917545
+india,flood,2009,Koppal,15.55745944,76.22045344
+india,flood,2009,Krishna,16.55006848,80.79256277
+india,flood,2009,Kurnool,15.52775939,77.99973082
+india,flood,2009,Mahaboobnagar,16.49340442,78.14042905
+india,flood,2009,Nalgonda,17.06194463,79.28166651
+india,flood,2009,Raichur,16.08524285,76.8904085
+india,flood,2010,Haryana's Ambala,30.358248,76.96305073
+india,flood,2010,Kurukshetra,30.05091346,76.82975068
+india,flood,2010,Almora,29.69510172,79.48775484
+india,flood,2010,Naintial,29.31610846,79.45574999
+india,flood,2010,Chennai,13.04849576,80.23437074
+india,flood,2010,Cuddalore,11.52490531,79.44715025
+india,flood,2010,Nagapattinam,10.86120155,79.73576795
+india,flood,2010,Pudukottai,10.3416504,78.86744128
+india,flood,2010,Ramanthapuram,9.439387677,78.68104303
+india,flood,2010,Thanjavur,10.65639586,79.22342874
+india,flood,2010,Thiruvarur,10.67184836,79.53370082
+india,flood,2010,Tirunelvelli,8.789788196,77.52245428
+india,flood,2010,Tuticorin,8.758004678,78.05390661
+india,flood,2010,Villupuram,11.96003858,79.28421145
+india,flood,2011,Balrampur,23.58822749,83.49431398
+india,flood,2011,Barabanki,26.91728521,81.37096984
+india,flood,2011,Faizabad,26.63350527,82.07168993
+india,flood,2011,Demaji district,27.58774856,94.77483408
+india,flood,2011,Eastern Assam,26.10199199,91.42628315
+india,flood,2011,Angul,20.98189206,84.90308876
+india,flood,2011,Bargarh,21.21540612,83.34469613
+india,flood,2011,Bhadrak,20.97856004,86.61667215
+india,flood,2011,Subarnapur Cuttack,20.44239318,85.6982686
+india,flood,2011,Deogarh,24.32656031,86.73476158
+india,flood,2011,Dhankanal,20.82055836,85.51878477
+india,flood,2011,Jagatsinghpur,20.21756098,86.32964206
+india,flood,2011,Jajapur,20.8497324,86.14624701
+india,flood,2011,Jharsuguda,21.80337235,83.94901326
+india,flood,2011,Kendraprada,20.54637395,86.60225642
+india,flood,2011,Khurda,20.08247851,85.50483769
+india,flood,2011,Mayurbhanj,21.890497,86.40634462
+india,flood,2011,Nayagarth,20.20652947,84.99328054
+india,flood,2011,Nuapada,20.4601684,82.57037941
+india,flood,2011,Sambalpur,21.44647928,84.2741026
+india,flood,2012,Barpeta,26.33685532,91.003862
+india,flood,2012,Bongaigaon,26.34552612,90.61339899
+india,flood,2012,Chirang,26.62488181,90.67675591
+india,flood,2012,Darrang,26.44847938,92.03596836
+india,flood,2012,Dhemaji,27.58774856,94.77483408
+india,flood,2012,Dhubri,26.10069773,90.02798848
+india,flood,2012,Goalpara,26.04753791,90.61295409
+india,flood,2012,Hailakandi,24.49583288,92.58956318
+india,flood,2012,Jorhat,26.79628642,94.27389983
+india,flood,2012,Rangia,26.10199199,91.42628315
+india,flood,2012,Lakhimpur,27.17536039,94.13589219
+india,flood,2012,Morigaon,26.28548305,92.2813274
+india,flood,2012,Nalbari,26.37721495,91.38373673
+india,flood,2012,Sibasagar,27.01129084,94.82044837
+india,flood,2012,Sonitpur,26.78157942,92.92678872
+india,flood,2012,Sadiya,27.58449365,95.62433404
+india,flood,2012,Udalguri,26.73283045,92.01829013
+india,flood,2012,Bageshwarn,29.99572737,79.84641101
+india,flood,2012,Rudraprayag,30.5935937,79.09749807
+india,flood,2013,Chirang,26.62488181,90.67675591
+india,flood,2013,Dhemaji,27.58774856,94.77483408
+india,flood,2013,Golaghat,26.47903141,93.83607668
+india,flood,2013,Jorhat,26.79628642,94.27389983
+india,flood,2013,Kamrup,26.10199199,91.42628315
+india,flood,2013,Karimganj,24.57881405,92.38127235
+india,flood,2013,Lakhimpur,27.17536039,94.13589219
+india,flood,2013,Morigaon,26.28548305,92.2813274
+india,flood,2013,Sibsaga,27.01129084,94.82044837
+india,flood,2013,Tinsukia,27.58449365,95.62433404
+india,flood,2013,Bahraich,27.74197158,81.41210281
+india,flood,2013,Barabanki,26.91728521,81.37096984
+india,flood,2013,Basti,26.79008156,82.60750227
+india,flood,2013,Faizabad,26.63350527,82.07168993
+india,flood,2013,Gorakhpur,26.62470787,83.35919047
+india,flood,2013,Kushinagar,26.86454297,83.92435365
+india,flood,2013,Raebareli,26.230355,81.12496136
+india,flood,2013,Shravasti,27.67717134,81.81549084
+india,flood,2013,Sitapur,27.52320753,80.84636259
+india,flood,2013,Sultanpur,26.24672901,82.21791262
+india,flood,2013,Hopal,23.48179285,77.39185605
+india,flood,2013,Hoshangabad,22.59138404,77.98498366
+india,flood,2013,Jabalpur,23.17446788,79.94316101
+india,flood,2013,Narsinghpur,22.93719132,79.08117011
+india,flood,2013,Seoni,22.31738467,79.68387612
+india,flood,2014,Azamgarh,26.0551594,83.04095761
+india,flood,2014,Balrampur,23.58822749,83.49431398
+india,flood,2014,Barabanki,26.91728521,81.37096984
+india,flood,2014,Faizabad,26.63350527,82.07168993
+india,flood,2014,Lakhimpur Kheri,28.12572584,80.65733351
+india,flood,2014,Shravasti,27.67717134,81.81549084
+india,flood,2014,Sitapur,27.52320753,80.84636259
+india,flood,2014,Goalpara,26.04753791,90.61295409
+india,flood,2014,Boko,26.10199199,91.42628315
+india,flood,2014,Garo Hills,25.61978305,90.18615864
+india,flood,2015,Amreli,21.42212608,71.26448769
+india,flood,2015,Rajkot,22.0149433,70.76149605
+india,flood,2015,Surat,21.26454257,73.0734589
+india,flood,2005,Dangs,20.7986238,73.70614465
+india,flood,2005,Mainpuri,27.18644319,79.04400701
+india,flood,2005,Balasore,21.4888982,86.90431345
+india,flood,2005,Midnapore,22.4104231,87.26240707
+india,flood,2005,Kadapa,14.45074652,78.7743027
+india,flood,2006,Dangs,20.7986238,73.70614465
+india,flood,2006,Udaipur,24.41103686,73.71456745
+india,flood,2006,Gonda,27.08773605,82.0125259
+india,flood,2007,Kadpa,14.45074652,78.7743027
+india,flood,2007,Raipur,21.22281344,81.84979911
+india,flood,2007,Kadapa,14.45074652,78.7743027
+india,flood,2007,Balasore,21.4888982,86.90431345
+india,flood,2007,Midnapore,22.4104231,87.26240707
+india,flood,2008,Nalanda,25.22128669,85.44841103
+india,flood,2008,Karaikal,10.91349374,79.79652665
+india,flood,2009,Bidar,17.95022208,77.22350402
+india,flood,2009,Karwar,14.78756283,74.62394327
+india,flood,2009,Kadapa,14.45074652,78.7743027
+india,flood,2011,Gonda,27.08773605,82.0125259
+india,flood,2011,Basalore,21.4888982,86.90431345
+india,flood,2011,Boudh,20.64143504,84.17072091
+india,flood,2012,Nagaon,26.22552824,92.84166137
+india,flood,2013,Nagaon,26.22552824,92.84166137
+india,flood,2013,Gonda,27.08773605,82.0125259
+india,flood,2014,Gonda,27.08773605,82.0125259
+india,flood,1997,and Prakasham,15.6113679,79.50950386
+india,flood,2000,Prakasam,15.6113679,79.50950386
+india,flood,2001,Astaranga,19.86576549,85.69842138
+india,flood,2003,Puri,19.86576549,85.69842138
+india,flood,2005,Bhavnagar,21.59814824,71.92323212
+india,flood,2007,Prakasam,15.6113679,79.50950386
+india,flood,2007,Puri,19.86576549,85.69842138
+india,flood,2011,Puri,19.86576549,85.69842138
+india,flood,2014,Tura,25.45441147,89.93629654
+india,flood,1971,Tezpur sub-divisions,26.78257766,92.92733398
+india,flood,1971,Jorhat,26.79524644,94.27414916
+india,flood,1971,Dhemaji,27.5903576,94.78022274
+india,flood,1992,Allahbad,25.29988857,81.96480869
+india,flood,1992,Kanpur,26.38029305,80.32103344
+india,flood,1992,Banda,25.47120022,80.55262669
+india,flood,1993,Karamganj,24.58041329,92.37948378
+india,flood,2001,Saran,25.90619844,84.81697681
+india,flood,2001,Gopalganj,26.44506494,84.36829456
+india,flood,2001,Madhubani districts,26.40622353,86.21180273
+india,flood,2001,East Champaran,26.62073285,84.9164057
+india,flood,2007,Mumbai area,18.9855279,72.83733064
+india,flood,2007,Amrawati district,21.18929716,77.56873458
+india,flood,2011,Demaji district,27.5903576,94.78022274
+india,flood,2016,Pithoragahr districts,30.11188993,80.33363291
+india,flood,2016,Chamoli,30.49854254,79.55834796
+india,flood,2016,Bhojpur,25.47040473,84.53556133
+india,flood,2016,Muzafferpur,26.15252629,85.32246146
+india,flood,2016,Bhagalpur,25.26924572,87.0772599
+india,flood,2016,Darbhanga,26.11468367,86.01743804
+india,flood,2016,Samastipur,25.77765924,85.89603263
+india,flood,2016,Jalaun,26.09631757,79.37968371
+india,flood,2016,Saharsa,25.81692386,86.58260747
+india,flood,2016,Kishanganj,26.29536332,87.92910356
+india,flood,2016,Ghazipur,25.62472918,83.54762871
+india,flood,2016,Khagaria,25.51226224,86.5962415
+india,flood,2016,Ballia,25.87745523,84.09685781
+india,flood,2016,Banda,25.47120022,80.55262669
+india,flood,2016,Madhepura,25.82607812,86.88931311
+india,flood,2016,Nalanda,25.22128669,85.44841103
+india,flood,2016,East Champaran,26.62073285,84.9164057
+india,flood,2016,Vaishali,25.76301903,85.36202549
+india,flood,2016,Varanasi,25.39063107,82.90902975
+india,flood,2016,Patna,25.45724219,85.21433241
+india,flood,2016,Purnea,25.81612158,87.40051472
+india,flood,2016,Gopalganj,26.44506494,84.36829456
+india,flood,2016,Munger,25.21113816,86.52696012
+india,flood,2016,Saran,25.90619844,84.81697681
+india,flood,2016,Begusarai,25.49560022,86.12361437
+india,flood,2016,Supaul,26.24678872,86.79186091
+india,flood,2016,Ghaziabad,28.77845644,77.47630696
+india,flood,2016,Buxar,25.4931557,84.09350224
+india,flood,2016,Katihar,25.54515934,87.63888289
+india,flood,2016,Lakhisarai,25.15973786,86.12817375
+india,flood,2016,Allahabad,25.29988857,81.96480869
+india,flood,2016,Araria,26.20080642,87.34623316
+india,flood,2016,Golaghat,26.47876346,93.83687006
+india,flood,2016,Jorhat,26.79524644,94.27414916
+india,flood,2016,Marigaon,26.28572399,92.28019515
+india,flood,2016,Nalbari districts,26.37544176,91.38392877
+india,flood,2016,Bongaigaon,26.34628122,90.6135107
+india,flood,2016,Lakhimpur,27.1743511,94.13502058
+india,flood,2016,Darrang,26.44938205,92.0344264
+india,flood,2016,Barpeta,26.33773804,91.00368935
+india,flood,2016,Dhubri,26.10159837,90.02789028
+india,flood,2016,Goalpara,26.04803491,90.60869689
+india,flood,2016,Damoh,23.81627575,79.52052596
+india,flood,2016,Sehore,22.9947822,77.12512133
+india,flood,2016,Shajapur,23.38630639,76.55811081
+india,flood,2016,Seoni,22.31731975,79.68391717
+india,flood,2016,Bhopal,23.48194594,77.39179098
+india,flood,2016,Raisen,23.22067052,78.11335768
+india,flood,2016,Agar-Malwa  districts,23.83389366,76.0701864
+india,flood,2016,Mandla,22.66599298,80.44732944
+india,flood,2016,Satna,24.53606099,80.82548753
+india,flood,2016,Vidisha,23.89694194,77.80824361
+india,flood,2016,Sagar,23.85191907,78.7527538
+india,flood,2016,Tikamgarh,24.99308393,78.93955092
+india,flood,2016,Panna,24.42499035,80.1854626
+india,flood,2016,Rewa,24.75817049,81.58150737
+india,flood,2016,Hoshangabad,22.59133624,77.98442733
+india,flood,2016,Jabalpur,23.17428218,79.94498854
+india,flood,2016,Harda,22.23714766,77.11804883
+india,flood,2016,Chhota Udepur,22.20506236,73.8618679
+india,flood,2016,Satara,17.66775236,74.18109413
+india,flood,2016,Vadodara,22.24580687,73.2496297
+india,flood,2016,Mahad,18.11593117,73.46237793
+india,flood,2016,Valsad,20.41834827,73.12211882
+india,flood,2016,Kolhapur,16.466794,74.16729997
+india,flood,2016,Pune,18.57054718,74.07657987
+india,flood,2016,Navsari and Surat,20.81251292,73.10335846
+india,flood,2016,Navsari and Surat,21.26413834,73.07407899
+india,flood,2016,Ratnagiri,17.27267879,73.46052513
+india,flood,2016,Nashik,20.26000302,74.07783819
+india,flood,2017,Banaskantha,24.28101994,72.03944992
+india,flood,2017,Jalore,25.09505411,72.21691754
+india,flood,2017,Sabarkantha,23.80473453,73.03751883
+india,flood,2017,Sirohi,24.75842712,72.77903187
+india,flood,2017,Surat,21.26413834,73.07407899
+india,flood,2017,Navsari,20.81251292,73.10335846
+india,flood,2017,Kolkata,22.55172963,88.35233743
+india,flood,2017,Barmer,25.7301825,71.47896025
+india,flood,2017,Valsad,20.41834827,73.12211882
+india,flood,2017,Patan,23.76791761,71.80016255
+india,flood,2017,Pali,25.70869575,73.52097224
+india,flood,2017,Udaipur,24.41103686,73.71456745
+india,flood,2017,Imphal East,24.80631058,93.77619621
+india,flood,2017,Bishnupur,24.54011965,93.80276712
+india,flood,2017,Thoubal,24.53614326,93.97348943
+india,flood,2017,Imphal West,24.80769217,93.87762532
+india,flood,2017,Chenai,13.04808637,80.23495207
+india,flood,2017,Lakhimpur,27.1743511,94.13502058
+india,flood,2017,Barpeta,26.33773804,91.00368935
+india,flood,2017,Sonitpur,26.78257766,92.92733398
+india,flood,2017,Kokrajhar,26.58434301,90.19811008
+india,flood,2017,Bhuragaon,26.28572399,92.28019515
+india,flood,2017,Nagaon,26.22552824,92.84166137
+india,flood,2017,Jorhat,26.79524644,94.27414916
+india,flood,2017,Chirang,26.62701504,90.6784655
+india,flood,2017,Golaghat,26.47876346,93.83687006
+india,flood,2017,Karimganj,24.58041329,92.37948378
+india,flood,2017,Dibrugarh,27.3714173,95.05490893
+india,flood,2017,Cachar,24.81395989,92.85687296
+india,flood,2017,Sivasagar,27.01228832,94.81926657
+india,flood,2017,Dhubri,26.10159837,90.02789028
+india,flood,2017,Bangaigaon,26.34628122,90.6135107
+india,flood,2017,Karbi Anglong,26.06838073,93.14761961
+india,flood,2017,Darrang,26.44938205,92.0344264
+india,flood,2017,Goalpara districts,26.04803491,90.60869689
+india,flood,2017,Nalbari,26.37544176,91.38392877
+india,flood,2017,Dhemjai,27.5903576,94.78022274
+india,flood,2017,Darrang districts,26.44938205,92.0344264
+india,flood,2017,Araria,26.20080642,87.34623316
+india,flood,2017,Mau,26.03539667,83.50281806
+india,flood,2017,Shravasti,27.67840848,81.81582706
+india,flood,2017,Farrukhabad,27.43630498,79.45148707
+india,flood,2017,Pilibhit,28.5477796,79.95036411
+india,flood,2017,Ambedkar nagar,26.42372261,82.65982592
+india,flood,2017,Lakhimpur Kheri,28.12759651,80.65653925
+india,flood,2017,Kushinagar,26.86466249,83.92526577
+india,flood,2017,Ghazipur,25.62472918,83.54762871
+india,flood,2017,Basti,26.78989967,82.60642135
+india,flood,2017,Barabanki,26.91674239,81.37166054
+india,flood,2017,Bijnore,29.39281735,78.38678405
+india,flood,2017,Bahraich,27.74147244,81.41261918
+india,flood,2017,Balia,25.87745523,84.09685781
+india,flood,2017,Badaun,28.08645897,79.03157571
+india,flood,2017,Deoria,26.42546561,83.82737358
+india,flood,2017,Gorakhpur,26.62570471,83.35993156
+india,flood,2017,Faizabad,26.63472236,82.07053533
+india,flood,2017,Balarampur,27.48714704,82.36882358
+india,flood,2017,Muzaffarnagar,29.41772157,77.72783132
+india,flood,2017,Gonda,27.08773605,82.0125259
+india,flood,2017,Maharajganj,27.18814937,83.50078258
+india,flood,2017,Sitapur,27.52317919,80.84695757
+india,flood,2017,Siddharthnagar,27.2328088,82.86031908
+india,flood,2017,Mirzapur,24.98783267,82.61088768
+india,flood,2017,Azamgarh,26.05523836,83.04119512
+india,flood,2017,Santkabir Nagar,26.74788429,83.03009249
+india,flood,2017,Khar-Danda,19.14276434,72.88212639
+india,flood,2017,Thane,19.35998574,73.33176973
+india,flood,2018,Mangaluru,12.94637373,74.87996549
+india,flood,2018,Udalguri,26.73321037,92.01966262
+india,flood,2018,Golaghat,26.47876346,93.83687006
+india,flood,2018,Sivassagar/Charaideo,27.01228832,94.81926657
+india,flood,2018,Dhemaji,27.5903576,94.78022274
+india,flood,2018,Darrang,26.44938205,92.0344264
+india,flood,2018,Barpeta,26.33773804,91.00368935
+india,flood,2018,Thrissur,10.46560913,76.31187393
+india,flood,2018,Chengannur,9.285333948,76.58552026
+india,landslide,1979,Lahaul,32.48336537,77.5992014
+india,landslide,1979,Pangi,33.01467143,76.51266898
+india,landslide,1992,Aizawl,23.83655634,92.88807365
+india,landslide,1995,Kulla,31.90784167,77.38444878
+india,landslide,1997,Gangtok,27.29288574,88.67133148
+india,landslide,2000,Bijnor districts,29.39281735,78.38678405
+india,landslide,2000,Moradabad,28.87817856,78.78173732
+india,landslide,2000,Ghatkopar village,19.14276434,72.88212639
+india,landslide,2000,Naini Tal districts,29.39179674,79.54957776
+india,landslide,2000,Pithoragarh,30.11188993,80.33363291
+india,landslide,2001,Rudra Prayag district,30.59482498,79.09849168
+india,landslide,2001,Chamba district,32.67832209,76.33764139
+india,landslide,2001,Thiruvananthapuram district,8.606249061,77.00468825
+india,landslide,2005,Guwahati city,26.10362335,91.42709144
+india,landslide,2009,Pithoragarh district,30.11188993,80.33363291
+india,landslide,2009,Nagar slums,19.14276434,72.88212639
+india,landslide,2014,Pune district,18.57054718,74.07657987
+india,landslide,2015,Tinsukia,27.58426781,95.62551853
+india,landslide,2015,Lakhimpur,27.1743511,94.13502058
+india,landslide,2015,Kamrup,26.10362335,91.42709144
+india,landslide,2015,Barpeta,26.33773804,91.00368935
+india,landslide,2015,Bongaigaon districts,26.34628122,90.6135107
+india,landslide,2015,Jorhat,26.79524644,94.27414916
+india,landslide,2015,Nalbari,26.37544176,91.38392877
+india,landslide,2015,Sonitpur,26.78257766,92.92733398
+india,landslide,2015,Goalpara,26.04803491,90.60869689
+india,landslide,2015,Dhemaji,27.5903576,94.78022274
+india,landslide,2015,Darrang,26.44938205,92.0344264
+india,landslide,2015,Nagaon,26.22552824,92.84166137
+india,landslide,2015,Dibrugarh,27.3714173,95.05490893
+india,landslide,2017,Ganderbal district,34.28777104,75.02968379
+india,landslide,2017,Mandi district,31.6414522,76.97793445
+india,landslide,2017,Papumpare district,27.27460429,93.58822996
+india,flood,2015,Virudhunagar district,9.480564065,77.89435616
+india,flood,2015,Sonitpur,26.78257766,92.92733398
+india,flood,2015,Dhemaji districts,27.5903576,94.78022274
+india,flood,2015,Lakhimpur,27.1743511,94.13502058
+india,flood,2015,Kokrajhar,26.58434301,90.19811008
+india,flood,2015,Goalpara,26.04803491,90.60869689
+india,flood,2015,Darrang,26.44938205,92.0344264
+india,flood,2015,Karbi Anglong,26.06838073,93.14761961
+india,flood,2015,Kachchh,23.62539958,69.96716133
+india,flood,2015,Dhemaji,27.5903576,94.78022274
+india,flood,2015,Malda,25.13575204,88.08761228
+india,flood,2015,Jalpaiguri districts,26.68622685,88.76391847
+india,flood,2015,Jorhat,26.79524644,94.27414916
+india,flood,2015,Banas Kantha districts,24.28101994,72.03944992
+india,flood,2015,Dhuburi,26.10159837,90.02789028
+india,flood,2015,Marigaon districts,26.28572399,92.28019515
+india,flood,2015,Patan,23.76791761,71.80016255
+india,flood,2015,Sibsagar districts,27.01228832,94.81926657
+india,flood,2015,Cachar,24.81395989,92.85687296
+india,flood,2015,Dibrugarh,27.3714173,95.05490893
+india,flood,2015,Marigaon,26.28572399,92.28019515
+india,flood,2015,Tinsukia,27.58426781,95.62551853
+india,flood,2015,Kamrup,26.10362335,91.42709144
+india,flood,2015,Bongaigaon,26.34628122,90.6135107
+india,flood,2015,Barpeta,26.33773804,91.00368935
+india,flood,2015,Nalbari,26.37544176,91.38392877
+india,flood,2015,Nagapattinam,10.86369109,79.73608696
+india,flood,2015,Cuddalore,11.52509297,79.4452285
+india,flood,2015,Villupuram districts,11.9603251,79.28446742
+india,flood,2015,Prakasam,15.6113679,79.50950386
+india,flood,2015,Chittoor,13.45659736,79.00393766
+india,flood,2015,Thiruvallur,13.23533078,79.93251948
+india,flood,2015,Kancheepuram,12.68130607,79.93615675
+india,flood,2015,Cuddapah,14.46974226,78.73371337
+india,flood,2015,Chennai,13.04808637,80.23495207
+india,flood,2015,Nellore districts,14.43525601,79.719986
+india,flood,1960,Madras City,13.04849576,80.23437074
+india,flood,1960,Maduri,20.41743299,73.12143584
+india,flood,1968,Assam,26.35712666,92.82850571
+india,flood,1974,Nowgong,24.80209616,79.65747322
+india,flood,1979,Bihar,25.67955598,85.60447908
+india,flood,1984,Assam,26.35712666,92.82850571
+india,flood,1984,Bihar,25.67955598,85.60447908
+india,flood,1984,Ladakh,33.75977094,76.61304379
+india,flood,1985,Assam,26.35712666,92.82850571
+india,flood,1985,Bombay,18.98271372,72.83764134
+india,flood,1985,Goa,15.35869276,74.05586262
+india,flood,1985,Tamil Nadu,13.45798035,80.25398335
+india,flood,1988,Delhi,28.64798149,77.10852932
+india,flood,1988,Haryana,29.19963008,76.33311876
+india,flood,1988,Himachal Pradesh,31.92726931,77.23302517
+india,flood,1988,Jamuu and Kashmir,33.75977094,76.61304379
+india,flood,1988,Punjab,30.8418287,75.40846841
+india,flood,1990,Assam state,26.35712666,92.82850571
+india,flood,1990,Bombay,18.98271372,72.83764134
+india,flood,1990,Tami Nadu state,13.45798035,80.25398335
+india,flood,1991,Arunachal,28.03850114,94.67559092
+india,flood,1991,Assam,26.35712666,92.82850571
+india,flood,1991,Mizorem,23.31032422,92.83818554
+india,flood,1991,Tripura,23.74764472,91.74347749
+india,flood,1991,Bombay,18.98271372,72.83764134
+india,flood,1991,Meghalaya,25.5367155,91.28008112
+india,flood,1991,Bihar,25.67955598,85.60447908
+india,flood,1991,Haryana,29.19963008,76.33311876
+india,flood,1991,Himachal Pradesh,31.92726931,77.23302517
+india,flood,1992,Jammu,32.80071486,74.73195938
+india,flood,1992,Vamanapuram,8.606194774,77.00426455
+india,flood,1992,Tamil Nadu,13.45798035,80.25398335
+india,flood,1993,Assam,26.35712666,92.82850571
+india,flood,1993,Chandigarh,30.73556308,76.76785868
+india,flood,1993,Haryana,29.19963008,76.33311876
+india,flood,1993,Himachal Pradesh,31.92726931,77.23302517
+india,flood,1993,Jammu and Kashmir,33.75977094,76.61304379
+india,flood,1993,Punjab,30.8418287,75.40846841
+india,flood,1993,Rajasthan,26.58324787,73.84787426
+india,flood,1994,New Delhi,28.64798149,77.10852932
+india,flood,1995,Bihar,25.67955598,85.60447908
+india,flood,1995,Haryana,29.19963008,76.33311876
+india,flood,1995,Himachal Pradesh,31.92726931,77.23302517
+india,flood,1995,Jammu and Kasmir,33.75977094,76.61304379
+india,flood,1995,Punjab,30.8418287,75.40846841
+india,flood,1995,Rajasthan,26.58324787,73.84787426
+india,flood,1995,Sikkim state,27.57054347,88.47183367
+india,flood,1996,Arunachal Pradesh,28.03850114,94.67559092
+india,flood,1996,Assam,26.35712666,92.82850571
+india,flood,1996,Jammu and Kashmir state,33.75977094,76.61304379
+india,flood,1996,Bihar,25.67955598,85.60447908
+india,flood,1996,Haryana,29.19963008,76.33311876
+india,flood,1996,Rajasthan,26.58324787,73.84787426
+india,flood,1996,Tamil Nadu,13.45798035,80.25398335
+india,flood,1997,Chandigarh,30.73556308,76.76785868
+india,flood,1997,Himachal Pradesh,31.92726931,77.23302517
+india,flood,1997,Chirgaon,25.51025837,78.94690433
+india,flood,1998,Hyderabad,17.38481134,78.46612255
+india,flood,1999,Arunachal Pradesh,28.03850114,94.67559092
+india,flood,1999,Assam,26.35712666,92.82850571
+india,flood,1999,Bihar,25.67955598,85.60447908
+india,flood,1999,Punjab,30.8418287,75.40846841
+india,flood,1999,Tripura,23.74764472,91.74347749
+india,flood,2000,Arunachal Pradesh,28.03850114,94.67559092
+india,flood,2000,Assam,26.35712666,92.82850571
+india,flood,2000,Bihar,25.67955598,85.60447908
+india,flood,2000,Himachal Pradesh,31.92726931,77.23302517
+india,flood,2000,Punjab,30.8418287,75.40846841
+india,flood,2000,Josidih,24.32656031,86.73476158
+india,flood,2001,Assam state,26.35712666,92.82850571
+india,flood,2001,Tripura State,23.74764472,91.74347749
+india,flood,2001,Chhattisgarh,21.26458489,82.03531186
+india,flood,2001,Orissa state Chayyisgarh state,13.45798035,80.25398335
+india,flood,2002,Arunachal Pradesh,28.03850114,94.67559092
+india,flood,2002,Assam,26.35712666,92.82850571
+india,flood,2002,Bihar,25.67955598,85.60447908
+india,flood,2002,Himachal Pradesh,31.92726931,77.23302517
+india,flood,2002,Meghalaya,25.5367155,91.28008112
+india,flood,2002,Tripura,23.74764472,91.74347749
+india,flood,2002,Manipur,24.73927565,93.88226661
+india,flood,2002,Tehri district,30.46064407,78.23402875
+india,flood,2002,Balaghat,21.88121765,80.35433447
+india,flood,2002,Bharuch,21.78666651,72.92475605
+india,flood,2002,Sadarpada,20.08247851,85.50483769
+india,flood,2002,Tamil Nadu,13.45798035,80.25398335
+india,flood,2003,Assam,26.35712666,92.82850571
+india,flood,2003,Bihar,25.67955598,85.60447908
+india,flood,2003,Tripura,23.74764472,91.74347749
+india,flood,2003,Natkharana,12.94243567,77.58724634
+india,flood,2003,Banni,25.51183096,86.59621605
+india,flood,2003,Kulu,31.90629448,77.38491545
+india,flood,2003,Kullu,31.90629448,77.38491545
+india,flood,2004,Ulto,30.18481858,75.03006915
+india,flood,2004,Haryana,29.19963008,76.33311876
+india,flood,2004,Punjab,30.8418287,75.40846841
+india,flood,2004,Rajasthan,26.58324787,73.84787426
+india,flood,2004,Uttaranchal,30.15643883,79.1981016
+india,flood,2004,Himachal Pradesh,31.92726931,77.23302517
+india,flood,2004,Arunachal Pradesh,28.03850114,94.67559092
+india,flood,2004,Goalpara district,26.04753791,90.61295409
+india,flood,2004,Meghalaya,25.5367155,91.28008112
+india,flood,2005,Mokokchung district,26.4768902,94.53191356
+india,flood,2005,Bilaspur,22.40363486,82.06906505
+india,flood,2005,Kharo Shimla,18.98271372,72.83764134
+india,flood,2005,Chattarpur,28.64798149,77.10852932
+india,flood,2005,Sahra,27.06939213,70.90023356
+india,flood,2005,Haryana,29.19963008,76.33311876
+india,flood,2005,Himachacl Pradesh,31.92726931,77.23302517
+india,flood,2005,Jammu and Kashmir,33.75977094,76.61304379
+india,flood,2005,Punjab,30.8418287,75.40846841
+india,flood,2005,Birbhum district,23.95194467,87.6624877
+india,flood,2005,Changlang,27.37089093,96.34488201
+india,flood,2005,Chhattisgarh,21.26458489,82.03531186
+india,flood,2005,Digras,20.07992527,77.86396875
+india,flood,2005,Nandgavan,27.60077411,77.62178983
+india,flood,2005,Goa,15.35869276,74.05586262
+india,flood,2005,Himachal Pradesh,31.92726931,77.23302517
+india,flood,2005,Jammu and Kasmir,33.75977094,76.61304379
+india,flood,2005,Azamgarh area,26.0551594,83.04095761
+india,flood,2005,Uttaranchal,30.15643883,79.1981016
+india,flood,2005,Karaikal,16.71861838,82.23416181
+india,flood,2005,Tamil Nadu,13.45798035,80.25398335
+india,flood,2006,Rajasthan,26.58324787,73.84787426
+india,flood,2006,Hyderabad,17.38481134,78.46612255
+india,flood,2006,Assam,26.35712666,92.82850571
+india,flood,2006,Tripura,23.74764472,91.74347749
+india,flood,2006,Jammu and Kasmir,33.75977094,76.61304379
+india,flood,2006,Chhattisgarh,21.26458489,82.03531186
+india,flood,2006,Jammu and Kashmir,33.75977094,76.61304379
+india,flood,2006,Tamil Nadu,13.45798035,80.25398335
+india,flood,2007,Kashmir,33.75977094,76.61304379
+india,flood,2007,Rajasthan,26.58324787,73.84787426
+india,flood,2007,Thrissir,10.46468482,76.31350397
+india,flood,2007,Assam,26.35712666,92.82850571
+india,flood,2007,Bihar,25.67955598,85.60447908
+india,flood,2007,Arunachal Pradesh,28.03850114,94.67559092
+india,flood,2007,Manipur,24.73927565,93.88226661
+india,flood,2007,Meghalaya,25.5367155,91.28008112
+india,flood,2007,Amarpur,24.85181222,86.83365055
+india,flood,2007,Himachal Pradesh,31.92726931,77.23302517
+india,flood,2007,Gadag,15.42694579,75.66553546
+india,flood,2007,Tamil Nadu,13.45798035,80.25398335
+india,flood,2008,Tamil Nadu,13.45798035,80.25398335
+india,flood,2008,Arunachal Pradesh,28.03850114,94.67559092
+india,flood,2008,Bihar,25.67955598,85.60447908
+india,flood,2008,Goa,15.35869276,74.05586262
+india,flood,2008,Haryana,29.19963008,76.33311876
+india,flood,2008,Jharkhand,23.65444084,85.55791494
+india,flood,2008,Punjab,30.8418287,75.40846841
+india,flood,2008,Rajasthan,26.58324787,73.84787426
+india,flood,2008,Uttarakhand,30.15643883,79.1981016
+india,flood,2008,Assam,26.35712666,92.82850571
+india,flood,2008,Bihar state,25.67955598,85.60447908
+india,flood,2008,Assam state,26.35712666,92.82850571
+india,flood,2008,Northern Bihar state,31.92726931,77.23302517
+india,flood,2008,Khammam,17.59082823,80.67917545
+india,flood,2008,Guntar,31.60134548,78.39655248
+india,flood,2008,Himachal Pradesh,31.92726931,77.23302517
+india,flood,2009,Delhi,28.64798149,77.10852932
+india,flood,2009,Kannada,24.0309839,74.68134067
+india,flood,2009,Jainta Hills district,25.37090996,92.37992578
+india,flood,2009,Coonoor,11.31990052,76.75887216
+india,flood,2010,Assam,26.35712666,92.82850571
+india,flood,2010,Punjab,30.8418287,75.40846841
+india,flood,2010,New Delhi,28.64798149,77.10852932
+india,flood,2010,Cholglamsar,33.75977094,76.61304379
+india,flood,2010,Lakhimpur,27.17536039,94.13589219
+india,flood,2010,Haryana,29.19963008,76.33311876
+india,flood,2010,Bihar state,25.67955598,85.60447908
+india,flood,2011,Uttarakhand,30.15643883,79.1981016
+india,flood,2011,Rajasthan,26.58324787,73.84787426
+india,flood,2011,Meghalaya,25.5367155,91.28008112
+india,flood,2012,Arunachal Pradesh,28.03850114,94.67559092
+india,flood,2012,Uttarakhand,30.15643883,79.1981016
+india,flood,2012,Rajasthan state,26.58324787,73.84787426
+india,flood,2012,Island  Majuli state,26.35712666,92.82850571
+india,flood,2012,Sikkim,27.57054347,88.47183367
+india,flood,2013,Bihar,25.67955598,85.60447908
+india,flood,2013,Himachal Pradesh,31.92726931,77.23302517
+india,flood,2013,Uttarakhand,30.15643883,79.1981016
+india,flood,2013,Assam,26.35712666,92.82850571
+india,flood,2014,Assam state,26.35712666,92.82850571
+india,flood,2014,Himachal Pradesh,31.92726931,77.23302517
+india,flood,2014,Uttarakhand,30.15643883,79.1981016
+india,flood,2014,Assam.,26.35712666,92.82850571
+india,flood,2014,Bihar,25.67955598,85.60447908
+india,flood,2015,Kashmir,33.75977094,76.61304379
+india,flood,2015,Kalimpong,27.03379993,88.63001852
+india,flood,1961,Uttar Pradesh,26.92542523,80.56098215
+india,flood,1970,Gujarat,22.6903222,71.5884337
+india,flood,1970,Orissa,20.50542802,84.41805896
+india,flood,1971,Uttar Pradesh,26.92542523,80.56098215
+india,flood,1979,Uttar Pradesh,26.92542523,80.56098215
+india,flood,1979,West Bengal,23.81595215,87.98089998
+india,flood,1984,Uttar Pradesh,26.92542523,80.56098215
+india,flood,1984,West Bengal,23.81595215,87.98089998
+india,flood,1985,Karnataka,14.7051803,76.16643556
+india,flood,1985,Kerala,10.45089774,76.4057486
+india,flood,1987,Andhra Pradesh,15.71260766,79.92713851
+india,flood,1987,Uttar Pradesh,26.92542523,80.56098215
+india,flood,1989,Andhra Pradesh,15.71260766,79.92713851
+india,flood,1989,Gujarat,22.6903222,71.5884337
+india,flood,1989,Maharashtra,19.44975928,76.10822143
+india,flood,1991,Kerala state,10.45089774,76.4057486
+india,flood,1991,Gujarat,22.6903222,71.5884337
+india,flood,1991,Kerala,10.45089774,76.4057486
+india,flood,1991,Andhra Pradesh,15.71260766,79.92713851
+india,flood,1991,Madhya Pradesh,23.54151345,78.28963287
+india,flood,1991,Maharashtra,19.44975928,76.10822143
+india,flood,1991,Orissa,20.50542802,84.41805896
+india,flood,1991,Uttar Pradesh,26.92542523,80.56098215
+india,flood,1991,West Bengal state,23.81595215,87.98089998
+india,flood,1991,Karnataka,14.7051803,76.16643556
+india,flood,1992,Orissa state,20.50542802,84.41805896
+india,flood,1992,Madhya Pradesh,23.54151345,78.28963287
+india,flood,1992,Uttar Pradesh,26.92542523,80.56098215
+india,flood,1992,Andhra Pradesh,15.71260766,79.92713851
+india,flood,1992,Karnataka,14.7051803,76.16643556
+india,flood,1992,Kerala,10.45089774,76.4057486
+india,flood,1993,Gujarat,22.6903222,71.5884337
+india,flood,1993,Madhya Pradesh,23.54151345,78.28963287
+india,flood,1993,Uttar Pradesh,26.92542523,80.56098215
+india,flood,1993,Karnataka state,14.7051803,76.16643556
+india,flood,1995,Maharashtra,19.44975928,76.10822143
+india,flood,1995,Uttar Pradesh,26.92542523,80.56098215
+india,flood,1995,West Bengal,23.81595215,87.98089998
+india,flood,1995,Andhra Pradesh,15.71260766,79.92713851
+india,flood,1996,West Bengal,23.81595215,87.98089998
+india,flood,1996,Uttar Pradesh,26.92542523,80.56098215
+india,flood,1996,Gujarat,22.6903222,71.5884337
+india,flood,1996,Kerala,10.45089774,76.4057486
+india,flood,1996,Andhra Pradesh,15.71260766,79.92713851
+india,flood,1996,Karnataka,14.7051803,76.16643556
+india,flood,1997,West Bengal,23.81595215,87.98089998
+india,flood,1998,Gujarat,22.6903222,71.5884337
+india,flood,1998,Maharashtra,19.44975928,76.10822143
+india,flood,1998,Andhra Pradesh,15.71260766,79.92713851
+india,flood,1999,Gujarat,22.6903222,71.5884337
+india,flood,1999,Karnataka,14.7051803,76.16643556
+india,flood,1999,Kerala,10.45089774,76.4057486
+india,flood,1999,West Bengal,23.81595215,87.98089998
+india,flood,2000,Andhra Pradesh,15.71260766,79.92713851
+india,flood,2000,Gujarat,22.6903222,71.5884337
+india,flood,2000,Kerala,10.45089774,76.4057486
+india,flood,2000,Madhya Pradesh,23.54151345,78.28963287
+india,flood,2000,Uttar Pradesh,26.92542523,80.56098215
+india,flood,2000,West Bengal,23.81595215,87.98089998
+india,flood,2001,Madhya Pradesh state,23.54151345,78.28963287
+india,flood,2002,Gujarat,22.6903222,71.5884337
+india,flood,2002,Kerala,10.45089774,76.4057486
+india,flood,2002,Madhya Pradesh,23.54151345,78.28963287
+india,flood,2002,Maharashrta,19.44975928,76.10822143
+india,flood,2003,West Bengal,23.81595215,87.98089998
+india,flood,2003,Uttar Pradesh,26.92542523,80.56098215
+india,flood,2004,Gujarat state,22.6903222,71.5884337
+india,flood,2004,Gujarat,22.6903222,71.5884337
+india,flood,2004,Maharashtra,19.44975928,76.10822143
+india,flood,2004,Uttar Pradesh,26.92542523,80.56098215
+india,flood,2004,Bengal,23.81595215,87.98089998
+india,flood,2005,Riva,26.92542523,80.56098215
+india,flood,2005,Andhra Pradesh,15.71260766,79.92713851
+india,flood,2005,Andhra Pradresh,15.71260766,79.92713851
+india,flood,2005,Karnataka,14.7051803,76.16643556
+india,flood,2005,Gujarat,22.6903222,71.5884337
+india,flood,2005,Madhya Pradesh,23.54151345,78.28963287
+india,flood,2005,Maharashtra,19.44975928,76.10822143
+india,flood,2005,Orissa,20.50542802,84.41805896
+india,flood,2005,Uttar Pradesh,26.92542523,80.56098215
+india,flood,2005,West Bengal,23.81595215,87.98089998
+india,flood,2006,Madhya Prasdesh,23.54151345,78.28963287
+india,flood,2006,Maharashtra,19.44975928,76.10822143
+india,flood,2006,Kerala state,10.45089774,76.4057486
+india,flood,2006,Andhra Pradesh,15.71260766,79.92713851
+india,flood,2006,Gujarat,22.6903222,71.5884337
+india,flood,2006,Karnataka,14.7051803,76.16643556
+india,flood,2006,Madhya Pradesh,23.54151345,78.28963287
+india,flood,2006,Orissa,20.50542802,84.41805896
+india,flood,2007,Madhya Pradesh,23.54151345,78.28963287
+india,flood,2007,Uttar Pradesh,26.92542523,80.56098215
+india,flood,2007,Gujarat,22.6903222,71.5884337
+india,flood,2007,Orissa,20.50542802,84.41805896
+india,flood,2007,West Bengal,23.81595215,87.98089998
+india,flood,2007,Kerala state,10.45089774,76.4057486
+india,flood,2007,Andhra Pradesh,15.71260766,79.92713851
+india,flood,2008,Karnataka,14.7051803,76.16643556
+india,flood,2008,Gujarat,22.6903222,71.5884337
+india,flood,2008,Kerala,10.45089774,76.4057486
+india,flood,2008,Madhya Pradesh,23.54151345,78.28963287
+india,flood,2008,Maharastra,19.44975928,76.10822143
+india,flood,2008,Orissa,20.50542802,84.41805896
+india,flood,2008,Uttar Pradesh,26.92542523,80.56098215
+india,flood,2008,West Bengal,23.81595215,87.98089998
+india,flood,2008,Mafya Pradesh,23.54151345,78.28963287
+india,flood,2008,Utter Pradesh,26.92542523,80.56098215
+india,flood,2009,Maharashtra state,19.44975928,76.10822143
+india,flood,2010,Andhra Pradesh,15.71260766,79.92713851
+india,flood,2010,Kerala,10.45089774,76.4057486
+india,flood,2010,Uttar Pradesh,26.92542523,80.56098215
+india,flood,2011,Uttar pradesh,26.92542523,80.56098215
+india,flood,2011,West Bengal,23.81595215,87.98089998
+india,flood,2011,Orissa state,20.50542802,84.41805896
+india,flood,2012,Uttar Pradesh,26.92542523,80.56098215
+india,flood,2013,Gujarat,22.6903222,71.5884337
+india,flood,2013,Karnataka,14.7051803,76.16643556
+india,flood,2013,Kerala,10.45089774,76.4057486
+india,flood,2013,Uttar Pradesh,26.92542523,80.56098215
+india,flood,2013,West Bengal,23.81595215,87.98089998
+india,flood,2013,Uttar Prasdesh,26.92542523,80.56098215
+india,flood,2013,Andhra Pradesh,15.71260766,79.92713851
+india,flood,2013,Orissa,20.50542802,84.41805896
+india,flood,2013,Bengale Occidental,23.81595215,87.98089998
+india,flood,2014,Orissa state,20.50542802,84.41805896
+india,flood,2014,Odisha state,20.50542802,84.41805896
+india,flood,2015,Maharashtra,19.44975928,76.10822143
+india,flood,2003,Kutch,23.62539958,69.96716133
+india,flood,2004,South and West Tripura,23.8764389,91.39718144
+india,flood,2005,Yangthang,27.34711035,88.17392386
+india,flood,2005,Balasore district,21.4888982,86.90431345
+india,flood,2007,Udaipur,24.41103686,73.71456745
+india,flood,2007,Sonamura,23.8764389,91.39718144
+india,flood,1964,Punjab,30.84146482,75.40878951
+india,flood,1964,Bihar,25.67965826,85.6048398
+india,flood,1964,Assam,26.35676035,92.82876881
+india,flood,1964,Andhra Pradesh,15.71260766,79.92713851
+india,flood,1966,Manipur,24.73897499,93.88254078
+india,flood,1966,Assam,26.35676035,92.82876881
+india,flood,1968,Gujarat -,22.6903222,71.5884337
+india,flood,1968,1,26.58342294,73.84797344
+india,flood,1968,West Bengal,23.81595215,87.98089998
+india,flood,1968,Assam,26.35676035,92.82876881
+india,flood,1971,North Lakhimpur,28.12759651,80.65653925
+india,flood,1975,Bihar,25.67965826,85.6048398
+india,flood,1977,Ganges region,30.15644742,79.19760744
+india,flood,1977,Tamil Nadu,11.00747266,78.40167065
+india,flood,1978,West Bengal,23.81595215,87.98089998
+india,flood,1979,Assam,26.35676035,92.82876881
+india,flood,1979,Tamil Nadu,11.00747266,78.40167065
+india,flood,1980,Assam,26.35676035,92.82876881
+india,flood,1980,Gujarat,22.6903222,71.5884337
+india,flood,1980,Bihar,25.67965826,85.6048398
+india,flood,1980,Haryana,29.20004038,76.33282351
+india,flood,1980,Kerala,10.45089774,76.4057486
+india,flood,1980,Uttar Pradesh,26.92542523,80.56098215
+india,flood,1980,Orissa,20.50542802,84.41805896
+india,flood,1983,Central Sikkim,27.57153573,88.4728724
+india,flood,1983,Upper Assama,26.35676035,92.82876881
+india,flood,1983,Tamil Nadu,11.00747266,78.40167065
+india,flood,1984,W Bengal,23.81595215,87.98089998
+india,flood,1984,Orissa,20.50542802,84.41805896
+india,flood,1985,Uttar Pradesh,26.92542523,80.56098215
+india,flood,1985,Punjab,30.84146482,75.40878951
+india,flood,1985,West Bengal,23.81595215,87.98089998
+india,flood,1985,Bihar,25.67965826,85.6048398
+india,flood,1986,Andhra Pradesh,15.71260766,79.92713851
+india,flood,1987,Bihar,25.67965826,85.6048398
+india,flood,1987,West Bengal,23.81595215,87.98089998
+india,flood,1987,Assam,26.35676035,92.82876881
+india,flood,1988,Bihar,25.67965826,85.6048398
+india,flood,1988,West Bengal,23.81595215,87.98089998
+india,flood,1988,Assam,26.35676035,92.82876881
+india,flood,1988,Uttar Pradesh,26.92542523,80.56098215
+india,flood,1988,Arunachal Pradesh,28.03900639,94.67669495
+india,flood,1989,Arunachal Pradesh,28.03900639,94.67669495
+india,flood,1989,Manipur,24.73897499,93.88254078
+india,flood,1989,Assam,26.35676035,92.82876881
+india,flood,1989,Mizorem,23.30680933,92.83619313
+india,flood,1993,Tripura,23.74450253,91.74176515
+india,flood,1993,Himachal Pradesh,31.92721256,77.23308096
+india,flood,1994,Punjab,30.84146482,75.40878951
+india,flood,1994,Assam,26.35676035,92.82876881
+india,flood,1994,Uttar Pradesh,26.92542523,80.56098215
+india,flood,1994,Arunachal Pradesh,28.03900639,94.67669495
+india,flood,1994,Gujarat states,22.6903222,71.5884337
+india,flood,1994,Jammu and Kashmir,33.75942968,76.61263777
+india,flood,1994,Goa,15.35968207,74.05739562
+india,flood,1994,Kerala,10.45089774,76.4057486
+india,flood,1994,Himachal,31.92721256,77.23308096
+india,flood,1997,West,28.64651897,77.10897953
+india,flood,1997,Coastal districts of West Bengal,23.81595215,87.98089998
+india,flood,1997,Gujarat,22.6903222,71.5884337
+india,flood,1997,Kerala,10.45089774,76.4057486
+india,flood,1997,Jammu and Kashmir,33.75942968,76.61263777
+india,flood,1997,Assam,26.35676035,92.82876881
+india,flood,1997,Arunachal Pradesh,28.03900639,94.67669495
+india,flood,1997,Karnataka,14.7051803,76.16643556
+india,flood,1997,Himachal Pradesh,31.92721256,77.23308096
+india,flood,1997,Sikkim,27.57153573,88.4728724
+india,flood,1997,Punjab,30.84146482,75.40878951
+india,flood,1997,Rajasthan,26.58342294,73.84797344
+india,flood,1997,Uttar Pradesh,26.92542523,80.56098215
+india,flood,1997,Andhra Pradesh,15.71260766,79.92713851
+india,flood,1997,Orissa,20.50542802,84.41805896
+india,flood,1997,Bihar,25.67965826,85.6048398
+india,flood,1997,West Bengal states,23.81595215,87.98089998
+india,flood,1997,Madyha Pradesh,23.54151345,78.28963287
+india,flood,1997,Maharashtra,19.44975928,76.10822143
+india,flood,1998,West Bengal states,23.81595215,87.98089998
+india,flood,1998,Kerala,10.45089774,76.4057486
+india,flood,1998,Meghalaya,25.53572746,91.2783037
+india,flood,1998,Punjab,30.84146482,75.40878951
+india,flood,1998,Uttar Pradesh,26.92542523,80.56098215
+india,flood,1998,Arunachal,28.03900639,94.67669495
+india,flood,1998,Assam,26.35676035,92.82876881
+india,flood,1998,Bihar,25.67965826,85.6048398
+india,flood,1998,Sikkim,27.57153573,88.4728724
+india,flood,1999,Uttar Pradesh,26.92542523,80.56098215
+india,flood,1999,Bihar,25.67965826,85.6048398
+india,flood,1999,Delhi,28.64651897,77.10897953
+india,flood,1999,Madhya Prasdeh,23.54151345,78.28963287
+india,flood,2000,Arunachal Pradesh,28.03900639,94.67669495
+india,flood,2001,Maharashtra,19.44975928,76.10822143
+india,flood,2001,Kerala,10.45089774,76.4057486
+india,flood,2001,New Delhi,28.64651897,77.10897953
+india,flood,2001,Bihar state,25.67965826,85.6048398
+india,flood,2001,Uttar Pradesh state,26.92542523,80.56098215
+india,flood,2006,Assam,26.35676035,92.82876881
+india,flood,2006,Tripura states,23.74450253,91.74176515
+india,flood,2009,Kerala,10.45089774,76.4057486
+india,flood,2009,Assam,26.35676035,92.82876881
+india,flood,2009,West Bengal,23.81595215,87.98089998
+india,flood,2009,Orissa,20.50542802,84.41805896
+india,flood,2009,Gujarat,22.6903222,71.5884337
+india,flood,2009,Bihar,25.67965826,85.6048398
+india,flood,2009,Karnataka states,14.7051803,76.16643556
+india,flood,2011,western parts Meghalaya,25.53572746,91.2783037
+india,flood,2012,Rajasthan state,26.58342294,73.84797344
+india,flood,2014,Jammu region. almost all 10 districts affected,33.75942968,76.61263777
+india,flood,2016,Arunachal Pradesh,28.03900639,94.67669495
+india,flood,2016,Nagaland provinces,26.06702015,94.47030166
+india,flood,2016,Assam,26.35676035,92.82876881
+india,flood,2016,Arunachal Pradesh provinces,28.03900639,94.67669495
+india,flood,2016,Raigad,21.86730329,83.38134339
+india,flood,2016,Telangana,17.79483995,79.05945705
+india,flood,2016,Andhra Pradesh province,15.71260766,79.92713851
+india,flood,2017,Gujarat,22.6903222,71.5884337
+india,flood,2017,Manipur,24.73897499,93.88254078
+india,flood,2017,Jharkhand,23.65453582,85.55763148
+india,flood,2017,Nagaland,26.06702015,94.47030166
+india,flood,2017,Uttar Pradesh,26.92542523,80.56098215
+india,flood,2017,West Bengal,23.81595215,87.98089998
+india,flood,2018,Tripura state,23.74450253,91.74176515
+india,flood,2018,Gujarat,22.6903222,71.5884337
+india,flood,2018,Assam,26.35676035,92.82876881
+india,flood,2018,Maharashtra,19.44975928,76.10822143
+india,flood,2018,Odisha state,20.50542802,84.41805896
+india,flood,2018,Rajasthan,26.58342294,73.84797344
+india,flood,2018,Uttar Pradesh,26.92542523,80.56098215
+india,flood,2018,West Bengal,23.81595215,87.98089998
+india,flood,2018,Haryana states,29.20004038,76.33282351
+india,flood,2018,Punjab,30.84146482,75.40878951
+india,landslide,1968,Bengal,23.81595215,87.98089998
+india,landslide,1968,Bihar,25.67965826,85.6048398
+india,landslide,1979,Uttar Pradesh,26.92542523,80.56098215
+india,landslide,1980,Uttar Pradesh,26.92542523,80.56098215
+india,landslide,1983,Sikkim,27.57153573,88.4728724
+india,landslide,1986,Himachal Pradesh,31.92721256,77.23308096
+india,landslide,1986,Uttar Pradesh,26.92542523,80.56098215
+india,landslide,1986,Jammu and Kashmir State,33.75942968,76.61263777
+india,landslide,1988,Pendjab states,30.84146482,75.40878951
+india,landslide,1988,Haryana,29.20004038,76.33282351
+india,landslide,1988,Uttar Pradesh,26.92542523,80.56098215
+india,landslide,1988,Himachal Pradesh,31.92721256,77.23308096
+india,landslide,1988,Ladakh,33.75942968,76.61263777
+india,landslide,1990,Sikkim,27.57153573,88.4728724
+india,landslide,1993,Bombay,18.9855279,72.83733064
+india,landslide,1995,Mizoram State,23.30680933,92.83619313
+india,landslide,1996,Maharashtra,19.44975928,76.10822143
+india,landslide,1996,Andhra Pradesh,15.71260766,79.92713851
+india,landslide,1996,Karnataka,14.7051803,76.16643556
+india,landslide,1997,Darjeeling Hills  Level 1 = West Bengal,23.81595215,87.98089998
+india,landslide,1998,Sikkim,27.57153573,88.4728724
+india,landslide,1998,Uttar Pradesh state,26.92542523,80.56098215
+india,landslide,1998,Pithoragrah district,30.11188993,80.33363291
+india,landslide,1998,Mansuna village,26.92542523,80.56098215
+india,landslide,1998,Himachal Pradesh,31.92721256,77.23308096
+india,landslide,1998,Assam,26.35676035,92.82876881
+india,landslide,2000,Uttarakhand province,30.15644742,79.19760744
+india,landslide,2003,Jammu and Kashmir province,33.75942968,76.61263777
+india,landslide,2005,Jammu and Kashmir province,33.75942968,76.61263777
+india,landslide,2008,Jammu and Kashmir province,33.75942968,76.61263777
+india,landslide,2010,Jammu and Kashmir province,33.75942968,76.61263777
+india,landslide,2016,Uttarakhand province,30.15644742,79.19760744
+india,landslide,2016,Siachen glacier,33.75942968,76.61263777
+india,flood,2015,Arunachal Pradesh,28.03900639,94.67669495
+india,flood,2015,Uttar Pradesh,26.92542523,80.56098215
+india,flood,2015,Haryana,29.20004038,76.33282351
+india,flood,2015,Punjab,30.84146482,75.40878951
+india,flood,2015,Rajasthan,26.58342294,73.84797344
+india,flood,2015,Himachal Pradesh provinces,31.92721256,77.23308096
+india,flood,2015,Jammu and Kashmir,33.75942968,76.61263777
+india,flood,2015,Uttarakhand,30.15644742,79.19760744
+india,flood,2015,Arunachal Pradesh province _x000D_,28.03900639,94.67669495
+india,flood,2015,Madhya Pradesh provinces,23.54151345,78.28963287
+india,flood,2015,Manipur,24.73897499,93.88254078
+india,flood,2015,Orissa,20.50542802,84.41805896
+india,flood,2015,Assam province,26.35676035,92.82876881
+india,flood,2015,Puducherry province,11.88265788,78.86498023

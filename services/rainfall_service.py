@@ -9,12 +9,22 @@ except ImportError:
     xr = None
 
 
-def load_chirps_subset(region: str, file_path: str, strict_bbox: tuple, base_dir: str = ".") -> tuple:
+ARCHIVE_START = "2018-08-01"
+ARCHIVE_END = "2018-08-30"
+
+
+def load_chirps_subset(
+    region: str,
+    file_path: str,
+    strict_bbox: tuple,
+    base_dir: str = ".",
+    start_date: str | None = None,
+    end_date: str | None = None,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, list[str]]:
     """
     Load clipped Aug-2018 CHIRPS rainfall subset for the target region.
-    Caches the small regional slice (~200 KB) to outputs/{region}_chirps_cache_v2.npz
-    so subsequent runs avoid parsing the 1.2 GB global NetCDF file.
-    Returns (rain_array [T, H, W], lat [H], lon [W]).
+    Optionally slices to [start_date, end_date] within 2018-08-01..2018-08-30.
+    Returns (rain_array [T, H, W], lat [H], lon [W], date_labels [T]).
     """
     cache_dir = Path(base_dir) / "outputs"
     cache_dir.mkdir(parents=True, exist_ok=True)
@@ -22,32 +32,42 @@ def load_chirps_subset(region: str, file_path: str, strict_bbox: tuple, base_dir
 
     if cache_path.exists():
         data = np.load(cache_path, allow_pickle=False)
-        return data["precip"], data["lat"], data["lon"]
+        precip = data["precip"]
+        lat = data["lat"]
+        lon = data["lon"]
+    else:
+        min_lat, max_lat, min_lon, max_lon = strict_bbox
+        pad = 0.25
+        full_nc_path = os.path.join(base_dir, file_path) if not os.path.isabs(file_path) else file_path
 
-    min_lat, max_lat, min_lon, max_lon = strict_bbox
-    pad = 0.25
+        if xr is None or not os.path.exists(full_nc_path):
+            raise FileNotFoundError(f"CHIRPS NetCDF dataset not found: {full_nc_path}")
 
-    full_nc_path = os.path.join(base_dir, file_path) if not os.path.isabs(file_path) else file_path
-    if xr is None or not os.path.exists(full_nc_path):
-        # Synthetic monsoon fallback if NetCDF unavailable
-        lat = np.linspace(min_lat, max_lat, 20, dtype=np.float32)
-        lon = np.linspace(min_lon, max_lon, 20, dtype=np.float32)
-        t_len = 30
-        precip = np.full((t_len, len(lat), len(lon)), 28.0, dtype=np.float32)
-        return precip, lat, lon
+        with xr.open_dataset(full_nc_path) as ds:
+            rain = ds.sel(
+                time=slice(ARCHIVE_START, ARCHIVE_END),
+                latitude=slice(min_lat - pad, max_lat + pad),
+                longitude=slice(min_lon - pad, max_lon + pad),
+            )
+            precip = np.nan_to_num(rain["precip"].values, nan=0.0).astype(np.float32)
+            lat = rain.latitude.values.astype(np.float32)
+            lon = rain.longitude.values.astype(np.float32)
 
-    with xr.open_dataset(full_nc_path) as ds:
-        rain = ds.sel(
-            time=slice("2018-08-01", "2018-08-30"),
-            latitude=slice(min_lat - pad, max_lat + pad),
-            longitude=slice(min_lon - pad, max_lon + pad),
-        )
-        precip = np.nan_to_num(rain["precip"].values, nan=0.0).astype(np.float32)
-        lat = rain.latitude.values.astype(np.float32)
-        lon = rain.longitude.values.astype(np.float32)
+        np.savez_compressed(cache_path, precip=precip, lat=lat, lon=lon)
 
-    np.savez_compressed(cache_path, precip=precip, lat=lat, lon=lon)
-    return precip, lat, lon
+    t_len = precip.shape[0]
+    all_dates = [f"2018-08-{d + 1:02d}" for d in range(t_len)]
+
+    i0 = 0
+    i1 = t_len
+    if start_date and start_date in all_dates:
+        i0 = all_dates.index(start_date)
+    if end_date and end_date in all_dates:
+        i1 = all_dates.index(end_date) + 1
+    if i1 <= i0:
+        i1 = min(t_len, i0 + 1)
+
+    return precip[i0:i1], lat, lon, all_dates[i0:i1]
 
 
 def map_rainfall_series_to_grid(

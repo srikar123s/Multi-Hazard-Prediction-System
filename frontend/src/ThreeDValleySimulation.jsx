@@ -1,29 +1,21 @@
 import { useEffect, useMemo, useState } from 'react';
 import createPlotlyComponent from 'react-plotly.js/factory';
 import Plotly from 'plotly.js-dist-min';
-import {
-  Activity,
-  AlertTriangle,
-  Droplets,
-  Mountain,
-  Pause,
-  Play,
-  RotateCcw,
-} from 'lucide-react';
+import { Pause, Play, RotateCcw } from 'lucide-react';
 
 const Plot = createPlotlyComponent(Plotly);
 
 const OVERLAY_META = {
-  probability: { label: 'Hazard Probability (608)', colorscale: 'YlOrRd' },
-  flood: { label: 'Flood Risk (602)', colorscale: 'YlGnBu' },
-  landslide: { label: 'Landslide Stress (604)', colorscale: 'YlOrBr' },
-  risk: { label: 'Composite Hazard (606)', colorscale: 'Hot' },
-  elevation: { label: 'Natural Terrain Relief', colorscale: 'Earth' },
+  probability: { label: 'Combined Danger Score', colorscale: 'YlOrRd' },
+  flood: { label: 'Flood Risk Index', colorscale: 'Blues' },
+  landslide: { label: 'Landslide Susceptibility', colorscale: 'YlOrBr' },
+  risk: { label: 'Composite Hazard Index', colorscale: 'YlOrRd' },
+  elevation: { label: 'Terrain Elevation (m)', colorscale: 'Earth' },
 };
 
 const CAMERAS = {
   iso: { eye: { x: 1.55, y: -1.55, z: 1.05 } },
-  valley: { eye: { x: 0.95, y: -1.95, z: 0.55 } },
+  valley: { eye: { x: 0.95, y: -1.95, z: 0.58 } },
   top: { eye: { x: 0.01, y: -0.01, z: 2.35 } },
 };
 
@@ -41,39 +33,39 @@ export default function ThreeDValleySimulation({
   activeLayer,
   onChangeLayer,
   selectedCell,
+  simpleView,
 }) {
-  const [simProgress, setSimProgress] = useState(1.0); // 0 -> 1 storm timeline
-  const [isPlaying, setIsPlaying] = useState(true);
-  const [zScale, setZScale] = useState(1.4);
-  const [surgeMultiplier, setSurgeMultiplier] = useState(1.0);
-  const [showFloodWater, setShowFloodWater] = useState(true);
-  const [showLandslideBursts, setShowLandslideBursts] = useState(true);
+  const [simProgress, setSimProgress] = useState(1.0);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [zScale, setZScale] = useState(1.3);
+  const [showFloodOverlay, setShowFloodOverlay] = useState(true);
+  const [showSlideMarkers, setShowSlideMarkers] = useState(true);
   const [cameraKey, setCameraKey] = useState('iso');
+  const [cameraNonce, setCameraNonce] = useState(0);
   const [localOverlay, setLocalOverlay] = useState('sync');
 
   const effectiveOverlay =
     localOverlay === 'sync' ? mapLayerKey(activeLayer) : localOverlay;
   const overlayMeta = OVERLAY_META[effectiveOverlay] || OVERLAY_META.probability;
 
-  // Smooth single-pass storm progression that rests cleanly at 100% peak
   useEffect(() => {
     if (!isPlaying) return undefined;
     const timer = setInterval(() => {
       setSimProgress((prev) => {
-        const next = prev + 0.05;
+        const next = prev + 0.06;
         if (next >= 1.0) {
           setIsPlaying(false);
           return 1.0;
         }
         return next;
       });
-    }, 160);
+    }, 170);
     return () => clearInterval(timer);
   }, [isPlaying]);
 
-  const { traces, simSummary } = useMemo(() => {
+  const { traces, summary } = useMemo(() => {
     if (!surface3d || !surface3d.elevation) {
-      return { traces: null, simSummary: null };
+      return { traces: null, summary: null };
     }
 
     const size = surface3d.size;
@@ -83,7 +75,6 @@ export default function ThreeDValleySimulation({
     const compMat = surface3d.composite || surface3d.probability;
     const probMat = surface3d.probability;
     const slopeMat = surface3d.slope_norm;
-    const flowMat = surface3d.flow_norm;
 
     const sourceField =
       effectiveOverlay === 'flood'
@@ -95,159 +86,125 @@ export default function ThreeDValleySimulation({
         : probMat;
 
     const elevRange = Math.max(100, surface3d.elev_max - surface3d.elev_min);
-    const wave = Math.min(1.0, Math.max(0.05, simProgress));
+    const wave = Math.min(1.0, Math.max(0.1, simProgress));
 
-    // Temporal color surface + rising flood water + active landslide markers
     const surfaceColor = [];
-    const waterZ = [];
+    const floodX = [];
+    const floodY = [];
+    const floodZ = [];
     const slideX = [];
     const slideY = [];
     const slideZ = [];
-    const slideText = [];
-
-    let floodedNodes = 0;
-    let slideZones = 0;
-    let peakActive = 0;
 
     for (let r = 0; r < size; r++) {
       const cRow = [];
-      const wRow = [];
       for (let c = 0; c < size; c++) {
         const e = elevMat[r][c];
         if (e === null || e === undefined) {
           cRow.push(null);
-          wRow.push(null);
           continue;
         }
 
-        const fVal = Math.min(1, (floodMat[r][c] || 0) * surgeMultiplier * (0.25 + 0.75 * wave));
-        const lVal = Math.min(1, (landMat[r][c] || 0) * surgeMultiplier * (0.15 + 0.85 * Math.pow(wave, 1.15)));
-        const rawVal = sourceField[r][c] || 0;
-        const dynamicVal =
+        const fVal = (floodMat[r][c] || 0) * wave;
+        const lVal = (landMat[r][c] || 0) * wave;
+        const val =
           effectiveOverlay === 'elevation'
             ? e
-            : Math.min(1, rawVal * surgeMultiplier * (0.2 + 0.8 * wave));
+            : Math.min(1, (sourceField[r][c] || 0) * wave);
 
-        if (effectiveOverlay !== 'elevation' && dynamicVal > peakActive) {
-          peakActive = dynamicVal;
-        }
-        cRow.push(dynamicVal);
+        cRow.push(val);
 
-        // Dynamic rising floodwater sheet in valleys & high-flow channels
-        const flowBoost = flowMat ? flowMat[r][c] || 0 : 0.3;
-        if (showFloodWater && (fVal >= 0.34 || (fVal >= 0.22 && flowBoost >= 0.45))) {
-          const depth = (0.015 + 0.045 * fVal) * elevRange;
-          wRow.push(e + depth);
-          floodedNodes += 1;
-        } else {
-          wRow.push(null);
+        if (showFloodOverlay && fVal >= 0.45 && (r + c) % 2 === 0) {
+          floodX.push(surface3d.x_km[c]);
+          floodY.push(surface3d.y_km[r]);
+          floodZ.push(e + elevRange * 0.012);
         }
 
-        // Dynamic landslide burst points on steep high-stress slopes
         const sNorm = slopeMat ? slopeMat[r][c] || 0 : 0.2;
-        if (showLandslideBursts && lVal >= 0.48 && sNorm >= 0.18 && (r + c) % 2 === 0) {
+        if (showSlideMarkers && lVal >= 0.48 && sNorm >= 0.18 && (r + c) % 2 === 1) {
           slideX.push(surface3d.x_km[c]);
           slideY.push(surface3d.y_km[r]);
-          slideZ.push(e + elevRange * 0.025);
-          slideText.push(`Landslide Stress: ${lVal.toFixed(2)}<br>Elev: ${Math.round(e)}m`);
-          slideZones += 1;
+          slideZ.push(e + elevRange * 0.018);
         }
       }
       surfaceColor.push(cRow);
-      waterZ.push(wRow);
     }
 
-    const builtTraces = [
+    const built = [
       {
         type: 'surface',
-        name: 'Terrain',
+        name: 'Terrain Surface',
         x: surface3d.x_km,
         y: surface3d.y_km,
         z: elevMat,
         surfacecolor: surfaceColor,
         colorscale: overlayMeta.colorscale,
+        reversescale: effectiveOverlay === 'flood',
         cmin: effectiveOverlay === 'elevation' ? surface3d.elev_min : 0,
         cmax: effectiveOverlay === 'elevation' ? surface3d.elev_max : 1,
-        showscale: true,
         colorbar: {
-          title: { text: overlayMeta.label, font: { color: '#9ca3af', size: 10 } },
-          tickfont: { color: '#9ca3af', size: 10 },
-          thickness: 12,
-          len: 0.68,
+          title: { text: overlayMeta.label, font: { color: '#23332f', size: 11 } },
+          tickfont: { color: '#64748b', size: 10 },
+          thickness: 14,
+          len: 0.72,
         },
-        lighting: { ambient: 0.65, diffuse: 0.78, specular: 0.22, roughness: 0.7 },
+        lighting: { ambient: 0.7, diffuse: 0.75, specular: 0.15, roughness: 0.75 },
         hovertemplate:
-          'East: %{x} km<br>North: %{y} km<br>Elev: %{z} m<br>Value: %{surfacecolor:.3f}<extra></extra>',
+          'East: %{x} km<br>North: %{y} km<br>Elevation: %{z} m<br>Value: %{surfacecolor:.3f}<extra></extra>',
       },
     ];
 
-    if (showFloodWater && floodedNodes > 0) {
-      builtTraces.push({
-        type: 'surface',
-        name: 'Floodwater Surge',
-        x: surface3d.x_km,
-        y: surface3d.y_km,
-        z: waterZ,
-        surfacecolor: waterZ.map((row) => row.map((v) => (v === null ? null : 1))),
-        colorscale: [
-          [0, 'rgba(56, 189, 248, 0.72)'],
-          [1, 'rgba(45, 212, 191, 0.85)'],
-        ],
-        showscale: false,
-        opacity: 0.72,
-        hoverinfo: 'skip',
+    if (showFloodOverlay && floodX.length > 0) {
+      built.push({
+        type: 'scatter3d',
+        mode: 'markers',
+        name: simpleView ? 'High Flood Risk Areas' : 'Elevated Flood Index (≥0.45)',
+        x: floodX,
+        y: floodY,
+        z: floodZ,
+        marker: { size: 3.5, color: '#438bb8', opacity: 0.85 },
       });
     }
 
-    if (showLandslideBursts && slideX.length > 0) {
-      builtTraces.push({
+    if (showSlideMarkers && slideX.length > 0) {
+      built.push({
         type: 'scatter3d',
         mode: 'markers',
-        name: 'Active Landslide Zones',
+        name: simpleView ? 'High Landslide Risk Slopes' : 'Elevated Landslide Susceptibility (≥0.48)',
         x: slideX,
         y: slideY,
         z: slideZ,
-        text: slideText,
-        hovertemplate: '%{text}<extra></extra>',
-        marker: {
-          size: 4.5,
-          color: '#f43f5e',
-          opacity: 0.9,
-          line: { color: '#fde047', width: 1 },
-        },
+        marker: { size: 4, color: '#ea580c', opacity: 0.9 },
       });
     }
 
-    // Highlight selected GIS node in 3D space if present
     if (selectedCell && Number.isFinite(selectedCell.elev)) {
       const midX = surface3d.x_km[Math.floor(size / 2)];
       const midY = surface3d.y_km[Math.floor(size / 2)];
-      builtTraces.push({
+      built.push({
         type: 'scatter3d',
         mode: 'markers+text',
-        name: `Node #${selectedCell.cell_id}`,
+        name: `Selected Area #${selectedCell.cell_id}`,
         x: [midX],
         y: [midY],
         z: [selectedCell.elev + elevRange * 0.08],
-        text: [`Node #${selectedCell.cell_id}`],
+        text: [`#${selectedCell.cell_id}`],
         textposition: 'top center',
-        textfont: { color: '#2dd4bf', size: 11 },
-        marker: { size: 6, color: '#2dd4bf', symbol: 'diamond' },
+        marker: { size: 6, color: '#285c4d', symbol: 'diamond' },
       });
     }
 
     return {
-      traces: builtTraces,
-      simSummary: {
-        floodedNodes,
-        slideZones,
-        peakActive,
-        phaseLabel:
+      traces: built,
+      summary: {
+        floodCount: floodX.length,
+        slideCount: slideX.length,
+        phase:
           wave < 0.35
-            ? 'Initial Saturation'
-            : wave < 0.72
-            ? 'Downhill Graph Propagation'
-            : 'Peak Multi-Hazard Surge',
+            ? 'Early Rainfall'
+            : wave < 0.75
+            ? 'Water Flowing Downhill'
+            : 'Peak Simulation State',
       },
     };
   }, [
@@ -255,32 +212,27 @@ export default function ThreeDValleySimulation({
     effectiveOverlay,
     overlayMeta,
     simProgress,
-    surgeMultiplier,
-    showFloodWater,
-    showLandslideBursts,
+    showFloodOverlay,
+    showSlideMarkers,
     selectedCell,
+    simpleView,
   ]);
 
   if (!surface3d || !traces) {
     return (
-      <div className="panel-scroll">
-        <div className="card-box">
-          <h3>3D Real-DEM Multi-Hazard Simulation</h3>
-          <p style={{ color: 'var(--text-secondary)', fontSize: '0.84rem' }}>
-            Run a simulation to stream the regional DEM elevation matrix and animated 3D flood/landslide layers.
-          </p>
-        </div>
+      <div className="card">
+        <h3 className="section-heading">3D Terrain View</h3>
+        <p className="section-desc">Loading real elevation terrain for the selected region...</p>
       </div>
     );
   }
 
   return (
-    <div className="panel-scroll" style={{ padding: 12, gap: 10 }}>
-      {/* Unified 3D Simulation Control Strip */}
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
       <div
-        className="card-box"
+        className="card"
         style={{
-          padding: '10px 14px',
+          padding: '12px 16px',
           display: 'flex',
           flexWrap: 'wrap',
           alignItems: 'center',
@@ -288,37 +240,33 @@ export default function ThreeDValleySimulation({
           gap: 12,
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <button
-            className="primary-run-btn"
-            style={{ padding: '6px 12px' }}
+            className="btn-primary"
             onClick={() => {
-              if (!isPlaying && simProgress >= 0.99) {
-                setSimProgress(0.1);
-              }
+              if (!isPlaying && simProgress >= 0.99) setSimProgress(0.1);
               setIsPlaying((p) => !p);
             }}
           >
             {isPlaying ? <Pause size={14} /> : <Play size={14} />}
-            {isPlaying ? 'Pause' : 'Simulate'}
+            {isPlaying ? 'Pause' : 'Play Timeline'}
           </button>
           <button
-            className="mini-btn"
-            style={{ padding: '6px 9px', display: 'inline-flex', alignItems: 'center', gap: 4 }}
+            className="btn-secondary"
             onClick={() => {
               setSimProgress(0.1);
               setIsPlaying(true);
             }}
           >
-            <RotateCcw size={13} /> Replay
+            <RotateCcw size={13} /> Restart
           </button>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 185 }}>
-            <span style={{ fontSize: '0.73rem', color: 'var(--text-secondary)' }}>Storm Time</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 7, marginLeft: 4 }}>
+            <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>Step</span>
             <input
               type="range"
-              min="0.08"
+              min="0.1"
               max="1.0"
-              step="0.02"
+              step="0.05"
               value={simProgress}
               onChange={(e) => {
                 setIsPlaying(false);
@@ -326,24 +274,22 @@ export default function ThreeDValleySimulation({
               }}
               style={{ width: 95 }}
             />
-            <span className="mono" style={{ fontSize: '0.73rem', color: 'var(--accent-teal)' }}>
+            <span className="mono" style={{ fontSize: '0.78rem', fontWeight: 600 }}>
               {Math.round(simProgress * 100)}%
             </span>
           </div>
         </div>
 
-        {/* Synchronized Overlay Buttons */}
-        <div className="seg-control">
+        <div className="region-select-group">
           {[
-            { id: 'probability', label: 'Prob', icon: Activity },
-            { id: 'flood', label: 'Flood', icon: Droplets },
-            { id: 'landslide', label: 'Slide', icon: Mountain },
-            { id: 'risk', label: 'Composite', icon: AlertTriangle },
-            { id: 'elevation', label: 'Relief', icon: Mountain },
+            { id: 'probability', label: simpleView ? 'Combined Risk' : 'Probability' },
+            { id: 'flood', label: 'Flood' },
+            { id: 'landslide', label: 'Landslide' },
+            { id: 'elevation', label: 'Elevation' },
           ].map((btn) => (
             <button
               key={btn.id}
-              className={`seg-btn ${effectiveOverlay === btn.id ? 'active' : ''}`}
+              className={`seg-pill ${effectiveOverlay === btn.id ? 'active' : ''}`}
               onClick={() => {
                 if (btn.id === 'elevation') {
                   setLocalOverlay('elevation');
@@ -358,99 +304,64 @@ export default function ThreeDValleySimulation({
           ))}
         </div>
 
-        {/* Camera & Physics Controls */}
-        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10, fontSize: '0.73rem' }}>
-          <div className="seg-control">
-            {[
-              { id: 'iso', label: 'Iso' },
-              { id: 'valley', label: 'Valley' },
-              { id: 'top', label: 'Top' },
-            ].map((cam) => (
-              <button
-                key={cam.id}
-                className={`seg-btn ${cameraKey === cam.id ? 'active' : ''}`}
-                onClick={() => setCameraKey(cam.id)}
-              >
-                {cam.label}
-              </button>
-            ))}
-          </div>
-
-          <label style={{ display: 'inline-flex', alignItems: 'center', gap: 5, color: 'var(--text-secondary)' }}>
-            Z <input type="range" min="0.6" max="2.6" step="0.1" value={zScale} onChange={(e) => setZScale(Number(e.target.value))} style={{ width: 65 }} />
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10, fontSize: '0.78rem' }}>
+          <button
+            className="btn-secondary"
+            onClick={() => {
+              setCameraKey('iso');
+              setCameraNonce((n) => n + 1);
+            }}
+          >
+            Reset Camera
+          </button>
+          <label style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+            Height <input type="range" min="0.6" max="2.4" step="0.1" value={zScale} onChange={(e) => setZScale(Number(e.target.value))} style={{ width: 65 }} />
             <span className="mono">{zScale.toFixed(1)}×</span>
           </label>
-
-          <label style={{ display: 'inline-flex', alignItems: 'center', gap: 5, color: 'var(--text-secondary)' }}>
-            Surge <input type="range" min="0.5" max="2.0" step="0.1" value={surgeMultiplier} onChange={(e) => setSurgeMultiplier(Number(e.target.value))} style={{ width: 65 }} />
-            <span className="mono">{surgeMultiplier.toFixed(1)}×</span>
+          <label style={{ display: 'inline-flex', alignItems: 'center', gap: 4, cursor: 'pointer' }}>
+            <input type="checkbox" checked={showFloodOverlay} onChange={(e) => setShowFloodOverlay(e.target.checked)} />
+            Flood Markers
           </label>
-
-          <label style={{ display: 'inline-flex', alignItems: 'center', gap: 4, cursor: 'pointer', color: 'var(--text-secondary)' }}>
-            <input type="checkbox" checked={showFloodWater} onChange={(e) => setShowFloodWater(e.target.checked)} />
-            Flood Plane
-          </label>
-          <label style={{ display: 'inline-flex', alignItems: 'center', gap: 4, cursor: 'pointer', color: 'var(--text-secondary)' }}>
-            <input type="checkbox" checked={showLandslideBursts} onChange={(e) => setShowLandslideBursts(e.target.checked)} />
-            Slide Bursts
+          <label style={{ display: 'inline-flex', alignItems: 'center', gap: 4, cursor: 'pointer' }}>
+            <input type="checkbox" checked={showSlideMarkers} onChange={(e) => setShowSlideMarkers(e.target.checked)} />
+            Landslide Markers
           </label>
         </div>
       </div>
 
-      {/* Live 3D Simulation Telemetry Strip */}
-      <div
-        style={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          padding: '6px 12px',
-          borderRadius: 8,
-          background: 'var(--bg-elevated)',
-          border: '1px solid var(--border-hairline)',
-          fontSize: '0.74rem',
-          color: 'var(--text-secondary)',
-        }}
-      >
+      <div className="card-soft-blue" style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: 12, fontSize: '0.82rem' }}>
         <span>
-          Phase: <strong style={{ color: 'var(--accent-teal)' }}>{simSummary?.phaseLabel}</strong> ·{' '}
-          {regionName} DEM (<span className="mono">{Math.round(surface3d.elev_min)}m – {Math.round(surface3d.elev_max)}m</span>)
+          <strong>{regionName} Real DEM Terrain</strong> · Elevation:{' '}
+          <span className="mono">{Math.round(surface3d.elev_min)}m – {Math.round(surface3d.elev_max)}m</span> · Stage:{' '}
+          <strong>{summary?.phase}</strong>
         </span>
-        <div style={{ display: 'flex', gap: 16 }} className="mono">
-          <span>Inundated Valley Mesh: <strong style={{ color: '#38bdf8' }}>{simSummary?.floodedNodes}</strong></span>
-          <span>Active Slide Bursts: <strong style={{ color: '#f43f5e' }}>{simSummary?.slideZones}</strong></span>
-          <span>Graph Nodes: <strong>{stats?.grid?.graphNodes?.toLocaleString()}</strong></span>
-        </div>
+        <span className="mono">
+          Flood markers: {summary?.floodCount} · Landslide markers: {summary?.slideCount} · Graph nodes: {stats?.grid?.graphNodes?.toLocaleString()}
+        </span>
       </div>
 
-      {/* 3D WebGL Viewport */}
-      <div className="card-box" style={{ flex: 1, minHeight: 470, padding: 4, position: 'relative' }}>
+      <div className="card" style={{ padding: 8, height: 540 }}>
         <Plot
           data={traces}
           layout={{
             autosize: true,
-            uirevision: `${regionName}-${cameraKey}`,
-            paper_bgcolor: '#0c1018',
-            plot_bgcolor: '#0c1018',
+            uirevision: `${regionName}-${cameraKey}-${cameraNonce}`,
+            paper_bgcolor: '#ffffff',
+            plot_bgcolor: '#f6f8f5',
             margin: { l: 0, r: 0, t: 0, b: 0 },
             showlegend: true,
-            legend: {
-              x: 0.01,
-              y: 0.99,
-              bgcolor: 'rgba(16, 20, 30, 0.78)',
-              font: { color: '#d1d5db', size: 10 },
-            },
+            legend: { x: 0.01, y: 0.99, bgcolor: 'rgba(255,255,255,0.9)', font: { color: '#23332f', size: 11 } },
             scene: {
-              xaxis: { title: { text: 'East (km)', font: { color: '#9ca3af', size: 10 } }, gridcolor: '#1f2937', color: '#9ca3af' },
-              yaxis: { title: { text: 'North (km)', font: { color: '#9ca3af', size: 10 } }, gridcolor: '#1f2937', color: '#9ca3af' },
-              zaxis: { title: { text: 'Elev (m)', font: { color: '#9ca3af', size: 10 } }, gridcolor: '#1f2937', color: '#9ca3af' },
+              xaxis: { title: { text: 'East (km)', font: { color: '#64748b', size: 11 } }, gridcolor: '#dce5df', color: '#64748b' },
+              yaxis: { title: { text: 'North (km)', font: { color: '#64748b', size: 11 } }, gridcolor: '#dce5df', color: '#64748b' },
+              zaxis: { title: { text: 'Elevation (m)', font: { color: '#64748b', size: 11 } }, gridcolor: '#dce5df', color: '#64748b' },
               aspectmode: 'manual',
               aspectratio: { x: 1.35, y: 1.25, z: 0.42 * zScale },
               camera: CAMERAS[cameraKey] || CAMERAS.iso,
             },
           }}
           useResizeHandler
-          style={{ width: '100%', height: '100%', minHeight: 465 }}
+          style={{ width: '100%', height: '520px' }}
           config={{ displaylogo: false, responsive: true }}
         />
       </div>

@@ -226,3 +226,66 @@ def run_temporal_simulation(
     state["theta"] = float(np.clip(state["theta"] - 0.05 * err, 0.20, 0.55))
 
     return state, timeline
+
+
+_ML_ARTIFACT_CACHE = {"loaded": False, "artifact": None}
+
+
+def get_ml_artifact():
+    if _ML_ARTIFACT_CACHE["loaded"]:
+        return _ML_ARTIFACT_CACHE["artifact"]
+    _ML_ARTIFACT_CACHE["loaded"] = True
+    try:
+        import pickle
+        from pathlib import Path
+        model_path = Path(__file__).resolve().parent.parent / "ml_models" / "ml_risk_model.pkl"
+        if model_path.exists():
+            with open(model_path, "rb") as f:
+                _ML_ARTIFACT_CACHE["artifact"] = pickle.load(f)
+    except Exception:
+        _ML_ARTIFACT_CACHE["artifact"] = None
+    return _ML_ARTIFACT_CACHE["artifact"]
+
+
+def predict_ml_batch(
+    flood_prob: np.ndarray,
+    landslide_prob: np.ndarray,
+    composite_risk: np.ndarray,
+    rain_annual_mm: np.ndarray,
+    rain_monsoon_mm: np.ndarray,
+) -> np.ndarray | None:
+    """Fast vectorized XGBoost/CalibratedClassifierCV batch inference (<25 ms)."""
+    artifact = get_ml_artifact()
+    if artifact is None:
+        return None
+    try:
+        import pandas as pd
+        model = artifact["model"]
+        scaler = artifact["scaler"]
+        cols = artifact["feature_cols"]
+
+        rain_ann = np.maximum(rain_annual_mm, 1.0)
+        rain_mon = np.maximum(rain_monsoon_mm, 0.0)
+        data = {
+            "flood_probability": flood_prob,
+            "landslide_stress": landslide_prob,
+            "composite_risk": composite_risk,
+            "rain_annual_mm": rain_ann,
+            "rain_monsoon_mm": rain_mon,
+            "rain_variability_cv": np.full_like(flood_prob, 0.22),
+            "flood_x_landslide": flood_prob * landslide_prob,
+            "flood_plus_landslide": flood_prob + landslide_prob,
+            "max_hazard": np.maximum(flood_prob, landslide_prob),
+            "hazard_disagreement": np.abs(flood_prob - landslide_prob),
+            "flood_x_rain_annual": flood_prob * rain_ann,
+            "landslide_x_rain_monsoon": landslide_prob * rain_mon,
+            "rain_intensity_ratio": rain_mon / (rain_ann + 1e-6),
+            "flood_probability_log": np.log1p(flood_prob),
+            "landslide_stress_log": np.log1p(landslide_prob),
+        }
+        df = pd.DataFrame({c: data.get(c, np.zeros_like(flood_prob)) for c in cols})
+        scaled = scaler.transform(df)
+        probs = model.predict_proba(scaled)[:, 1].astype(np.float32)
+        return np.clip(probs, 0.0, 1.0)
+    except Exception:
+        return None

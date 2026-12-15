@@ -4,9 +4,11 @@ Implements Indian Patent Application No. 202641065384 A1.
 """
 
 import argparse
+from datetime import datetime, timezone
 import json
 import os
 import time
+import uuid
 from pathlib import Path
 
 import numpy as np
@@ -24,6 +26,7 @@ from services.hazard_service import (
     compute_flood_index,
     compute_saturation,
     compute_landslide_stress,
+    predict_ml_batch,
 )
 from services.memory_service import update_memory
 from services.refinement_service import adaptive_refine_and_reevaluate
@@ -123,6 +126,46 @@ def build_3d_terrain_surface(
     }
 
 
+def _area_km2_stats(grid: dict, prob: np.ndarray, sat: np.ndarray) -> dict:
+    cell_areas = (grid["res_m"] / 1000.0) ** 2
+    high_mask = prob >= 0.50
+    ext_mask = prob >= 0.75
+    return {
+        "totalAreaKm2": round(float(np.sum(cell_areas)), 1),
+        "highRiskAreaKm2": round(float(np.sum(cell_areas[high_mask])), 1),
+        "extremeRiskAreaKm2": round(float(np.sum(cell_areas[ext_mask])), 1),
+        "meanSaturation": round(float(np.mean(sat)), 2),
+    }
+
+
+def _extract_flow_corridors(grid: dict, graph: dict, state: dict, max_edges: int = 280) -> list[dict]:
+    """Extract top hydrological flow edges for interactive 'How Water Flows' visualization."""
+    src = graph["src"]
+    dst = graph["dst"]
+    if len(src) == 0:
+        return []
+    # Score edges by upstream flood/accumulation + elevation drop
+    score = state["flood_index"][src] * np.maximum(grid["elevation"][src] - grid["elevation"][dst], 1.0)
+    k = min(max_edges, len(score))
+    top_idx = np.argpartition(score, -k)[-k:]
+    lon = grid["lon"]
+    lat = grid["lat"]
+    elev = grid["elevation"]
+    return [
+        {
+            "from_id": int(src[i]),
+            "to_id": int(dst[i]),
+            "lat1": round(float(lat[src[i]]), 4),
+            "lon1": round(float(lon[src[i]]), 4),
+            "lat2": round(float(lat[dst[i]]), 4),
+            "lon2": round(float(lon[dst[i]]), 4),
+            "drop_m": round(float(elev[src[i]] - elev[dst[i]]), 1),
+            "flow": round(float(state["flood_index"][src[i]]), 2),
+        }
+        for i in top_idx
+    ]
+
+
 def _run_scenario_variant(
     base_grid: dict,
     base_graph: dict,
@@ -136,6 +179,7 @@ def _run_scenario_variant(
     Simulate an individual rainfall scenario (Normal / Heavy / Extreme) and
     perform scenario-specific dynamic adaptive refinement (Claim 9 & [0126]-[0127]).
     """
+    t0 = time.perf_counter()
     scaled_rain = base_state["last_rain"] * float(rain_factor)
     mem_s = update_memory(base_state["memory"] * float(rain_factor) * 0.7, scaled_rain, decay=0.72)
 
@@ -180,7 +224,9 @@ def _run_scenario_variant(
         max_cells_per_pass=350,
     )
 
-    # Map scenario probability back to base_grid centroids for direct difference maps
+    area_stats = _area_km2_stats(scen_grid, scen_state["probability"], scen_state["saturation"])
+    elapsed_ms = round((time.perf_counter() - t0) * 1000, 1)
+
     tree = cKDTree(np.column_stack((scen_grid["cx"], scen_grid["cy"])))
     return scen_state, {
         "tree": tree,
@@ -189,8 +235,12 @@ def _run_scenario_variant(
         "mean_prob": float(np.mean(scen_state["probability"])),
         "p95_prob": float(np.percentile(scen_state["probability"], 95)),
         "max_prob": float(np.max(scen_state["probability"])),
+        "mean_flood": float(np.mean(scen_state["flood_prob"])),
+        "mean_landslide": float(np.mean(scen_state["landslide_prob"])),
         "total_cells": int(len(scen_grid["cell_id"])),
         "risk_counts": categorize_risk(scen_state["probability"]),
+        "compute_ms": elapsed_ms,
+        **area_stats,
     }
 
 
@@ -217,6 +267,9 @@ def build_compact_geojson(
     lat_max = np.round(lat_max, 4)
 
     prob = state["probability"]
+    phys_p = state.get("physics_probability", prob)
+    ml_p = state.get("ml_score")
+    hybrid_w = state.get("hybrid_weight", "100% Physics")
     flood_p = state["flood_prob"]
     land_p = state["landslide_prob"]
     comp = state["composite_risk"]
@@ -270,6 +323,9 @@ def build_compact_geojson(
                 "flood": round(float(flood_p[i]), 4),
                 "landslide": round(float(land_p[i]), 4),
                 "risk": round(float(comp[i]), 4),
+                "physics_score": round(float(phys_p[i]), 4),
+                "ml_score": round(float(ml_p[i]), 4) if ml_p is not None else None,
+                "hybrid_weight": hybrid_w,
                 "hybrid_risk_score": round(p_val, 4),
                 "probability": round(p_val, 4),
                 "hazard_index": round(float(h_idx[i]), 4),
@@ -391,6 +447,9 @@ def run_digital_twin(
     max_depth: int = 2,
     skip_plots: bool = True,
     base_dir: str | Path = BASE_DIR,
+    start_date: str | None = None,
+    end_date: str | None = None,
+    force_refresh: bool = False,
 ) -> dict:
     """
     Execute the complete end-to-end Digital Twin pipeline in seconds.
@@ -430,21 +489,35 @@ def run_digital_twin(
     t0 = time.perf_counter()
     rainfall_meta = {"mode": mode}
     if mode == "historical":
-        precip_3d, r_lat, r_lon = load_chirps_subset(
-            region, cfg["rainfall"], cfg["strict_bbox"], str(base_path)
+        precip_3d, r_lat, r_lon, date_labels = load_chirps_subset(
+            region,
+            cfg["rainfall"],
+            cfg["strict_bbox"],
+            str(base_path),
+            start_date=start_date,
+            end_date=end_date,
         )
         rain_steps = map_rainfall_series_to_grid(
             precip_3d, r_lat, r_lon, base_grid["lon"], base_grid["lat"]
         )
         rainfall_meta.update({
-            "source": "CHIRPS v2.0 (Aug 2018)",
+            "provider": "CHIRPS v2.0",
+            "source": "CHIRPS v2.0 (Aug 2018 Archive)",
+            "data_type": "Satellite-gauge historical rainfall archive",
+            "freshness": "historical",
+            "start_date": date_labels[0] if date_labels else "2018-08-01",
+            "end_date": date_labels[-1] if date_labels else "2018-08-30",
             "steps": int(rain_steps.shape[0]),
-            "mean_total_mm": float(np.mean(np.sum(rain_steps, axis=0))),
-            "max_total_mm": float(np.max(np.sum(rain_steps, axis=0))),
+            "mean_total_mm": round(float(np.mean(np.sum(rain_steps, axis=0))), 2),
+            "max_total_mm": round(float(np.max(np.sum(rain_steps, axis=0))), 2),
         })
     elif mode == "live":
         rain_steps, live_soil, live_meta = fetch_live_rainfall_grid(
-            region, cfg["strict_bbox"], base_grid["lon"], base_grid["lat"]
+            region,
+            cfg["strict_bbox"],
+            base_grid["lon"],
+            base_grid["lat"],
+            force_refresh=force_refresh,
         )
         rainfall_meta.update(live_meta)
         effective_init_sat = float(np.mean(live_soil))
@@ -455,11 +528,14 @@ def run_digital_twin(
         orographic = 1.0 + 0.15 * np.clip(base_grid["slope"] / 40.0, 0.0, 1.0)
         rain_steps = np.tile((daily_mm * orographic).astype(np.float32), (steps, 1))
         rainfall_meta.update({
-            "source": "Interactive Dynamic Twin Input",
+            "provider": "User Scenario",
+            "source": "Hypothetical What-If Input",
+            "data_type": "User-defined hypothetical scenario",
+            "freshness": "scenario",
             "steps": steps,
             "daily_input_mm": daily_mm,
-            "mean_total_mm": float(daily_mm * steps),
-            "max_total_mm": float(np.max(np.sum(rain_steps, axis=0))),
+            "mean_total_mm": round(float(daily_mm * steps), 2),
+            "max_total_mm": round(float(np.max(np.sum(rain_steps, axis=0))), 2),
         })
         effective_init_sat = initial_saturation
     timings["rainfall_ms"] = round((time.perf_counter() - t0) * 1000, 1)
@@ -539,9 +615,35 @@ def run_digital_twin(
     }
     timings["scenario_ms"] = round((time.perf_counter() - t0) * 1000, 1)
 
-    # 8. Predictive Output Generation & Serialization
-    write_progress(94, "Building GeoJSON, 3D DEM surface & distributions...", base_path)
+    # 8. ML Hybrid Blending (when XGBoost runtime is available and moisture > 0)
+    write_progress(92, "Computing calibrated hybrid ML + Physics scores...", base_path)
     t0 = time.perf_counter()
+    refined_state["physics_probability"] = refined_state["probability"].copy()
+    ml_scores = predict_ml_batch(
+        refined_state["flood_prob"],
+        refined_state["landslide_prob"],
+        refined_state["composite_risk"],
+        refined_state["memory"] * 12.0,
+        refined_state["memory"] * 8.0,
+    )
+    ml_active = ml_scores is not None
+    if ml_active:
+        # Gate ML by moisture so dry 0mm baseline remains 0.0
+        moisture_gate = (1.0 - np.exp(-np.maximum(refined_state["memory"], 0.0) / 24.0)).astype(np.float32)
+        gated_ml = (ml_scores * moisture_gate).astype(np.float32)
+        refined_state["ml_score"] = gated_ml
+        refined_state["hybrid_weight"] = "70% Physics / 30% XGBoost"
+        refined_state["probability"] = np.clip(
+            0.70 * refined_state["physics_probability"] + 0.30 * gated_ml,
+            0.0,
+            1.0,
+        ).astype(np.float32)
+    else:
+        refined_state["ml_score"] = None
+        refined_state["hybrid_weight"] = "100% Physics"
+
+    # 9. Predictive Output Generation & Serialization
+    write_progress(95, "Building GeoJSON, 3D DEM surface & distributions...", base_path)
     geojson_data = build_compact_geojson(
         refined_grid, refined_state, scenario_probs, terrain_bundle["crs"]
     )
@@ -568,13 +670,28 @@ def run_digital_twin(
     total_ms = round((time.perf_counter() - t_start) * 1000, 1)
     timings["total_ms"] = total_ms
 
+    sim_id = str(uuid.uuid4())[:12]
+    sim_timestamp = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
+    primary_area = _area_km2_stats(refined_grid, prob_arr, refined_state["saturation"])
+    flow_corridors = _extract_flow_corridors(refined_grid, refined_graph, refined_state)
+
     stats_payload = {
+        "simId": sim_id,
+        "simTimestamp": sim_timestamp,
+        "terrainVersion": "SRTM-30m-UTM-v2",
+        "modelVersion": "AdaptiveTerrainGraph-Hybrid-2.0" if ml_active else "AdaptiveTerrainGraph-Physics-2.0",
+        "operatingMode": "Hybrid Physics + XGBoost (CalibratedClassifierCV)" if ml_active else "Physics-Based Adaptive Terrain Graph",
+        "mlActive": ml_active,
+        "mlMeanScore": round(float(np.mean(ml_scores)), 4) if ml_active else None,
         "region": region,
         "regionName": cfg["name"],
         "mode": mode,
+        "baseResM": float(cfg["base_res_m"]),
+        "refineThreshold": float(refine_threshold),
         "executionMs": total_ms,
         "timings": timings,
         "rainfall": rainfall_meta,
+        "area": primary_area,
         "grid": {
             "baseCells": int(n_base),
             "refinedCells": int(len(refined_grid["cell_id"])),
@@ -610,25 +727,40 @@ def run_digital_twin(
                 "meanProb": round(scen_n_meta["mean_prob"], 4),
                 "p95Prob": round(scen_n_meta["p95_prob"], 4),
                 "maxProb": round(scen_n_meta["max_prob"], 4),
+                "meanFlood": round(scen_n_meta["mean_flood"], 4),
+                "meanLandslide": round(scen_n_meta["mean_landslide"], 4),
                 "totalCells": scen_n_meta["total_cells"],
                 "levels": scen_n_meta["refine_info"]["level_breakdown"],
                 "riskCounts": scen_n_meta["risk_counts"],
+                "highRiskAreaKm2": scen_n_meta["highRiskAreaKm2"],
+                "meanSaturation": scen_n_meta["meanSaturation"],
+                "computeMs": scen_n_meta["compute_ms"],
             },
             "heavy": {
                 "meanProb": round(scen_h_meta["mean_prob"], 4),
                 "p95Prob": round(scen_h_meta["p95_prob"], 4),
                 "maxProb": round(scen_h_meta["max_prob"], 4),
+                "meanFlood": round(scen_h_meta["mean_flood"], 4),
+                "meanLandslide": round(scen_h_meta["mean_landslide"], 4),
                 "totalCells": scen_h_meta["total_cells"],
                 "levels": scen_h_meta["refine_info"]["level_breakdown"],
                 "riskCounts": scen_h_meta["risk_counts"],
+                "highRiskAreaKm2": scen_h_meta["highRiskAreaKm2"],
+                "meanSaturation": scen_h_meta["meanSaturation"],
+                "computeMs": scen_h_meta["compute_ms"],
             },
             "extreme": {
                 "meanProb": round(scen_e_meta["mean_prob"], 4),
                 "p95Prob": round(scen_e_meta["p95_prob"], 4),
                 "maxProb": round(scen_e_meta["max_prob"], 4),
+                "meanFlood": round(scen_e_meta["mean_flood"], 4),
+                "meanLandslide": round(scen_e_meta["mean_landslide"], 4),
                 "totalCells": scen_e_meta["total_cells"],
                 "levels": scen_e_meta["refine_info"]["level_breakdown"],
                 "riskCounts": scen_e_meta["risk_counts"],
+                "highRiskAreaKm2": scen_e_meta["highRiskAreaKm2"],
+                "meanSaturation": scen_e_meta["meanSaturation"],
+                "computeMs": scen_e_meta["compute_ms"],
             },
         },
         "distribution": distribution,
@@ -642,6 +774,7 @@ def run_digital_twin(
             {
                 "stats": stats_payload,
                 "surface3d": surface_3d,
+                "flowCorridors": flow_corridors,
                 "plots": plots,
             },
             f,
@@ -657,7 +790,13 @@ def run_digital_twin(
         "inline_geojson": geojson_data,
         "stats": stats_payload,
         "surface3d": surface_3d,
+        "flowCorridors": flow_corridors,
         "plots": plots,
+        "_runtime": {
+            "grid": refined_grid,
+            "graph": refined_graph,
+            "state": refined_state,
+        },
     }
 
 

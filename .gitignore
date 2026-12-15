@@ -1,21 +1,50 @@
-# Virtual environment
+# Python & Virtual Environments
 .venv/
 venv/
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
 
-# Large DEM/data files
+# Node / Frontend Build & Dependencies (Vercel builds frontend/dist automatically)
+node_modules/
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Vercel & Environment Secrets
+.vercel/
+.env
+.env.*
+!.env.example
+
+# Large Raw Geospatial & Climate Datasets (several GBs - excluded from Git)
 *.tif
 *.tiff
 *.npy
+*.nc
+data/*
+!data/finalss_india_flood_landslide.csv
 
-# Output/generated files
+# Generated Runtime Outputs (keep only compact ~20MB pre-clipped .npz terrain/rainfall caches)
+outputs/*
+!outputs/*_fast_raster_v2.npz
+!outputs/*_chirps_cache_v2.npz
 output/
-outputs/
 results/
 generated/
 
-# Python cache
-__pycache__/
-*.pyc
-
-# Optional: ignore whole data folder
-data/
+# Scratch, Profiling, Training & Legacy Non-Runtime Files
+profile_output.txt
+bounds.txt
+check_bounds.py
+d.py
+n.py
+refactor_*.py
+_generate_geojson_preview.py
+train_ml_model.py
+docs/
+tests/
+*.log
+.DS_Store
+Thumbs.db

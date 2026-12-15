@@ -1,232 +1,132 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import L from 'leaflet';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   MapContainer,
   TileLayer,
   CircleMarker,
   Popup,
-  useMap,
 } from 'react-leaflet';
 import createPlotlyComponent from 'react-plotly.js/factory';
 import Plotly from 'plotly.js-dist-min';
 import {
-  AlertTriangle,
-  BarChart3,
-  CheckCircle2,
+  Activity,
+  AlertCircle,
+  BookOpen,
+  Calendar,
   CloudRain,
+  Compass,
+  Download,
+  Droplets,
+  Eye,
+  FlaskConical,
   GitBranch,
+  HelpCircle,
+  Home,
   Layers,
   Map as MapIcon,
   Mountain,
-  Play,
-  Radio,
   RefreshCw,
   Sliders,
-  Zap,
+  Sparkles,
+  ZoomIn,
 } from 'lucide-react';
 import './App.css';
+import {
+  FlowCorridorsLayer,
+  HazardGeoJsonLayer,
+  MapController,
+} from './MapComponents';
+import { BASEMAPS } from './mapUtils';
 import ThreeDValleySimulation from './ThreeDValleySimulation';
 
 const Plot = createPlotlyComponent(Plotly);
 
 const REGIONS = [
-  { id: 'uttarakhand', name: 'Uttarakhand', center: [30.05, 79.2], zoom: 8 },
-  { id: 'western_ghats', name: 'Western Ghats', center: [14.0, 75.8], zoom: 7 },
-  { id: 'assam', name: 'Assam', center: [26.3, 92.8], zoom: 7 },
+  { id: 'uttarakhand', name: 'Uttarakhand', center: [30.0, 79.25], zoom: 7 },
+  { id: 'western_ghats', name: 'Western Ghats', center: [14.75, 75.9], zoom: 6 },
+  { id: 'assam', name: 'Assam', center: [26.4, 93.0], zoom: 7 },
 ];
 
-const MODES = [
-  { id: 'historical', name: 'Historical', desc: 'CHIRPS Aug 2018 Monsoon' },
-  { id: 'live', name: 'Live', desc: 'Open-Meteo Past 5d + 48h Forecast' },
-  { id: 'dynamic', name: 'Dynamic', desc: 'Interactive Rainfall Twin' },
+const NAV_ITEMS = [
+  { id: 'overview', label: 'Overview', icon: Home },
+  { id: 'live', label: 'Live Conditions', icon: CloudRain },
+  { id: 'maps', label: 'Risk Maps', icon: MapIcon },
+  { id: '3d', label: '3D Terrain', icon: Mountain },
+  { id: 'flow', label: 'How Water Flows', icon: Droplets },
+  { id: 'refine', label: 'Smart Terrain Detail', icon: ZoomIn },
+  { id: 'scenarios', label: 'Scenario Lab', icon: Sliders },
+  { id: 'historical', label: 'Historical Events', icon: Calendar },
+  { id: 'research', label: 'Research & Validation', icon: FlaskConical },
+  { id: 'about', label: 'About & Help', icon: HelpCircle },
 ];
 
-const LAYERS = [
-  { id: 'probability', name: 'Hazard Probability (608)', color: '#f43f5e' },
-  { id: 'flood', name: 'Flood Risk Map (602)', color: '#38bdf8' },
-  { id: 'landslide', name: 'Landslide Stress (604)', color: '#f59e0b' },
-  { id: 'risk', name: 'Composite Hazard (606)', color: '#2dd4bf' },
-  { id: 'normal_prob', name: 'Scenario: Normal (702)', color: '#10b981' },
-  { id: 'heavy_prob', name: 'Scenario: Heavy (704)', color: '#fbbf24' },
-  { id: 'extreme_prob', name: 'Scenario: Extreme (706)', color: '#f43f5e' },
-  { id: 'diff_extreme', name: 'Difference (Extreme − Normal)', color: '#a78bfa' },
-];
-
-const BASEMAPS = [
-  {
-    id: 'dark_osm',
-    name: 'Basalt Map',
-    url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-    attribution: '&copy; OpenStreetMap contributors',
-    className: 'dark-osm-tiles',
-  },
-  {
-    id: 'satellite',
-    name: 'Satellite',
-    url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-    attribution: '&copy; Esri World Imagery',
-    className: '',
-  },
-  {
-    id: 'topo',
-    name: 'Topographic',
-    url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',
-    attribution: '&copy; Esri World Topo',
-    className: '',
-  },
-];
-
-function getSeverityColor(val, layerId) {
-  if (layerId === 'diff_extreme') {
-    const t = Math.max(0, Math.min(1, (val ?? 0) / 0.6));
-    if (t < 0.25) return '#1e293b';
-    if (t < 0.5) return '#0284c7';
-    if (t < 0.75) return '#f59e0b';
-    return '#f43f5e';
-  }
-
-  const v = Math.max(0, Math.min(1, Number(val) || 0));
-  if (layerId === 'flood') {
-    if (v < 0.2) return '#0f2738';
-    if (v < 0.45) return '#0284c7';
-    if (v < 0.7) return '#38bdf8';
-    return '#2dd4bf';
-  }
-  if (layerId === 'landslide') {
-    if (v < 0.2) return '#1f2937';
-    if (v < 0.45) return '#b45309';
-    if (v < 0.7) return '#f59e0b';
-    return '#fde047';
-  }
-  // Harmonious cartographic severity scale: Emerald -> Warm Gold -> Terracotta -> Coral
-  if (v < 0.25) return '#10b981';
-  if (v < 0.50) return '#fbbf24';
-  if (v < 0.75) return '#f97316';
-  return '#f43f5e';
+function getLayerCatalog(simpleView) {
+  return [
+    {
+      id: 'probability',
+      name: simpleView ? 'Combined Danger Level' : 'Calibrated Hazard Probability (608)',
+      desc: simpleView
+        ? 'See areas that may be affected by flooding, landslides or both.'
+        : 'Logistic-calibrated composite flood & landslide hazard probability.',
+    },
+    {
+      id: 'flood',
+      name: simpleView ? 'Flood Risk' : 'Flood Susceptibility Index (602)',
+      desc: simpleView
+        ? 'See where rainwater collects in valleys and rivers.'
+        : 'Normalized hydrological accumulation from upstream graph flow.',
+    },
+    {
+      id: 'landslide',
+      name: simpleView ? 'Landslide Risk' : 'Landslide Susceptibility (604)',
+      desc: simpleView
+        ? 'See where wet and steep slopes may become unstable.'
+        : 'Slope-saturation-resistance instability estimate.',
+    },
+    {
+      id: 'risk',
+      name: simpleView ? 'Weighted Risk Score' : 'Composite Hazard Index (606)',
+      desc: simpleView
+        ? 'Blended score combining 55% flood and 45% landslide factors.'
+        : 'Weighted multi-hazard combination with joint interaction term.',
+    },
+  ];
 }
 
-function MapResizeAndViewport({ region }) {
-  const map = useMap();
-
-  useEffect(() => {
-    const container = map.getContainer();
-    const ro = new ResizeObserver(() => {
-      map.invalidateSize({ animate: false });
-    });
-    ro.observe(container);
-    return () => ro.disconnect();
-  }, [map]);
-
-  useEffect(() => {
-    const target = REGIONS.find((r) => r.id === region);
-    if (target) {
-      map.setView(target.center, target.zoom, { animate: true });
-    }
-  }, [region, map]);
-
-  return null;
-}
-
-function HazardGeoJsonLayer({
-  data,
-  activeLayer,
-  showAdaptiveMesh,
-  onSelectCell,
-  regionKey,
-}) {
-  const map = useMap();
-  const layerRef = useRef(null);
-  const canvasRef = useRef(null);
-  const lastFittedKey = useRef('');
-
-  useEffect(() => {
-    if (!canvasRef.current) {
-      canvasRef.current = L.canvas({ padding: 0.5 });
-    }
-
-    if (layerRef.current) {
-      map.removeLayer(layerRef.current);
-      layerRef.current = null;
-    }
-
-    if (!data?.features?.length) return;
-
-    const sorted = {
-      type: 'FeatureCollection',
-      features: [...data.features].sort(
-        (a, b) => (a.properties?.level ?? 0) - (b.properties?.level ?? 0)
-      ),
-    };
-
-    const geoLayer = L.geoJSON(sorted, {
-      renderer: canvasRef.current,
-      style: (feature) => {
-        const props = feature.properties || {};
-        const val = props[activeLayer] ?? props.probability ?? 0;
-        const level = props.level ?? 0;
-        const isRefined = showAdaptiveMesh && level > 0;
-        return {
-          fillColor: getSeverityColor(val, activeLayer),
-          fillOpacity:
-            activeLayer === 'diff_extreme'
-              ? 0.74
-              : 0.62 + Math.min(0.28, (val || 0) * 0.28),
-          color: isRefined
-            ? level >= 2
-              ? '#f3f4f6'
-              : '#2dd4bf'
-            : 'rgba(9, 11, 16, 0.25)',
-          weight: isRefined ? (level >= 2 ? 1.15 : 0.8) : 0.3,
-        };
-      },
-      onEachFeature: (feature, layer) => {
-        layer.on('click', () => {
-          onSelectCell(feature.properties);
-        });
-      },
-    });
-
-    geoLayer.addTo(map);
-    layerRef.current = geoLayer;
-    map.invalidateSize({ animate: false });
-
-    if (lastFittedKey.current !== regionKey) {
-      const bounds = geoLayer.getBounds();
-      if (bounds.isValid()) {
-        map.fitBounds(bounds, { padding: [24, 24], maxZoom: 9 });
-        lastFittedKey.current = regionKey;
-      }
-    }
-
-    return () => {
-      if (layerRef.current) {
-        map.removeLayer(layerRef.current);
-        layerRef.current = null;
-      }
-    };
-  }, [map, data, activeLayer, showAdaptiveMesh, onSelectCell, regionKey]);
-
-  return null;
+function downloadTextFile(filename, content, mime = 'application/json') {
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
 }
 
 export default function App() {
-  const [region, setRegion] = useState('uttarakhand');
-  const [mode, setMode] = useState('historical');
-  const [activeTab, setActiveTab] = useState('map');
-  const [activeLayer, setActiveLayer] = useState('probability');
-  const [basemap, setBasemap] = useState('dark_osm');
+  const [activeNav, setActiveNav] = useState('overview');
+  const [simpleView, setSimpleView] = useState(true);
 
-  // Dynamic Digital Twin Inputs
+  const [region, setRegion] = useState('uttarakhand');
+  const [mode, setMode] = useState('live');
+  const [activeLayer, setActiveLayer] = useState('probability');
+  const [basemap, setBasemap] = useState('topo');
+  const [sideBySide, setSideBySide] = useState(false);
+
+  // What-If / Scenario parameters
   const [rainInput, setRainInput] = useState(140);
   const [durationDays, setDurationDays] = useState(7);
   const [initialSat, setInitialSat] = useState(0.15);
   const [refineThresh, setRefineThresh] = useState(0.48);
 
-  // Shared Map & 3D Overlays
+  // Historical Replay dates (CHIRPS Aug 2018)
+  const [histStart, setHistStart] = useState('2018-08-01');
+  const [histEnd, setHistEnd] = useState('2018-08-30');
+
+  // Map filters & overlays
   const [minProbCutoff, setMinProbCutoff] = useState(0.0);
   const [showAdaptiveMesh, setShowAdaptiveMesh] = useState(true);
-  const [showHistoricalEvents, setShowHistoricalEvents] = useState(false);
-  const [showLiveStations, setShowLiveStations] = useState(true);
+  const [showHistoricalEvents, setShowHistoricalEvents] = useState(true);
+  const [resetMapToken, setResetMapToken] = useState(0);
 
   // Simulation State
   const [loading, setLoading] = useState(false);
@@ -235,81 +135,192 @@ export default function App() {
   const [geoData, setGeoData] = useState(null);
   const [stats, setStats] = useState(null);
   const [surface3d, setSurface3d] = useState(null);
+  const [flowCorridors, setFlowCorridors] = useState([]);
   const [plots, setPlots] = useState(null);
-  const [events, setEvents] = useState([]);
-  const [selectedCell, setSelectedCell] = useState(null);
   const [plotsLoading, setPlotsLoading] = useState(false);
+  const [eventsData, setEventsData] = useState({ count: 0, total_dataset_rows: 0, events: [] });
+  const [mlStatus, setMlStatus] = useState(null);
+  const [selectedCell, setSelectedCell] = useState(null);
+  const [nodeNeighbors, setNodeNeighbors] = useState(null);
 
-  const pollTimer = useRef(null);
+  // Race condition protection
+  const abortRef = useRef(null);
+  const reqSeqRef = useRef(0);
+  const pollRef = useRef(null);
 
   const stopPolling = () => {
-    if (pollTimer.current) {
-      clearInterval(pollTimer.current);
-      pollTimer.current = null;
+    if (pollRef.current) {
+      clearInterval(pollRef.current);
+      pollRef.current = null;
     }
   };
 
-  const runSimulation = async (
-    overrideRegion = region,
-    overrideMode = mode,
-    overrideRain = rainInput
-  ) => {
-    setLoading(true);
-    setError('');
-    setSelectedCell(null);
-    setProgress({ progress: 8, status: 'Starting engine...' });
-
-    stopPolling();
-    pollTimer.current = setInterval(async () => {
-      try {
-        const res = await fetch('/api/progress');
-        if (res.ok) setProgress(await res.json());
-      } catch {
-        // ignore transient poll errors
+  const runSimulation = useCallback(
+    async ({
+      targetRegion = region,
+      targetMode = mode,
+      targetRain = rainInput,
+      targetDuration = durationDays,
+      targetSat = initialSat,
+      targetThresh = refineThresh,
+      targetStart = histStart,
+      targetEnd = histEnd,
+      forceRefresh = false,
+    } = {}) => {
+      if (abortRef.current) {
+        abortRef.current.abort();
       }
-    }, 250);
+      const controller = new AbortController();
+      abortRef.current = controller;
+      const mySeq = ++reqSeqRef.current;
 
-    try {
-      const resp = await fetch('/api/simulate', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          region: overrideRegion,
-          mode: overrideMode,
-          rainfall: overrideRain,
-          duration_days: durationDays,
-          initial_saturation: initialSat,
-          refine_threshold: refineThresh,
-          max_depth: 2,
-          generate_plots: false,
-        }),
-      });
+      setLoading(true);
+      setError('');
+      setSelectedCell(null);
+      setNodeNeighbors(null);
+      setProgress({ progress: 10, status: 'Running terrain graph simulation...' });
 
-      if (!resp.ok) {
-        const errBody = await resp.json().catch(() => ({}));
-        throw new Error(errBody.detail || `Server error ${resp.status}`);
-      }
-
-      const data = await resp.json();
-      setGeoData(data.inline_geojson);
-      setStats(data.stats);
-      setSurface3d(data.surface3d);
-      setPlots(data.plots || null);
-      setProgress({
-        progress: 100,
-        status: data.cacheHit
-          ? 'Loaded from cache'
-          : `Completed in ${(data.stats.executionMs / 1000).toFixed(2)}s`,
-      });
-    } catch (err) {
-      setError(err.message || 'Simulation failed');
-    } finally {
       stopPolling();
-      setLoading(false);
-    }
+      pollRef.current = setInterval(async () => {
+        try {
+          const r = await fetch('/api/progress');
+          if (r.ok && reqSeqRef.current === mySeq) {
+            setProgress(await r.json());
+          }
+        } catch {
+          // ignore transient poll errors
+        }
+      }, 280);
+
+      try {
+        const resp = await fetch('/api/simulate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: controller.signal,
+          body: JSON.stringify({
+            region: targetRegion,
+            mode: targetMode,
+            rainfall: targetRain,
+            duration_days: targetDuration,
+            initial_saturation: targetSat,
+            refine_threshold: targetThresh,
+            max_depth: 2,
+            start_date: targetMode === 'historical' ? targetStart : null,
+            end_date: targetMode === 'historical' ? targetEnd : null,
+            generate_plots: false,
+            force_refresh: forceRefresh,
+          }),
+        });
+
+        if (!resp.ok) {
+          const body = await resp.json().catch(() => ({}));
+          throw new Error(body.detail || `Backend returned HTTP ${resp.status}`);
+        }
+
+        const data = await resp.json();
+        if (reqSeqRef.current !== mySeq) return; // stale response discarded
+
+        setGeoData(data.inline_geojson);
+        setStats(data.stats);
+        setSurface3d(data.surface3d);
+        setFlowCorridors(data.flowCorridors || []);
+        setPlots(data.plots || null);
+        setProgress({
+          progress: 100,
+          status: `Simulation complete (${(data.stats.executionMs / 1000).toFixed(2)}s)`,
+        });
+      } catch (err) {
+        if (err.name === 'AbortError') return;
+        if (reqSeqRef.current !== mySeq) return;
+        setError(err.message || 'Simulation request failed');
+      } finally {
+        if (reqSeqRef.current === mySeq) {
+          stopPolling();
+          setLoading(false);
+        }
+      }
+    },
+    [region, mode, rainInput, durationDays, initialSat, refineThresh, histStart, histEnd]
+  );
+
+  // Load historical disaster events & ML status when region changes
+  useEffect(() => {
+    fetch(`/api/events/${region}`)
+      .then((r) => (r.ok ? r.json() : { count: 0, total_dataset_rows: 0, events: [] }))
+      .then((d) => setEventsData(d))
+      .catch(() => setEventsData({ count: 0, total_dataset_rows: 0, events: [] }));
+  }, [region]);
+
+  useEffect(() => {
+    fetch('/api/ml-status')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => setMlStatus(d))
+      .catch(() => setMlStatus(null));
+
+    runSimulation({ targetRegion: 'uttarakhand', targetMode: 'live' });
+    return () => {
+      stopPolling();
+      if (abortRef.current) abortRef.current.abort();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Fetch upstream/downstream graph neighbors when a cell is clicked
+  const handleSelectCell = useCallback(
+    async (props) => {
+      setSelectedCell(props);
+      if (!stats?.simId || props?.cell_id === undefined) return;
+      try {
+        const res = await fetch(
+          `/api/graph-neighbors?sim_id=${encodeURIComponent(stats.simId)}&cell_id=${props.cell_id}`
+        );
+        if (res.ok) {
+          setNodeNeighbors(await res.json());
+        }
+      } catch {
+        setNodeNeighbors(null);
+      }
+    },
+    [stats?.simId]
+  );
+
+  const handleRegionChange = (newRegion) => {
+    setRegion(newRegion);
+    runSimulation({ targetRegion: newRegion, targetMode: mode });
   };
 
-  const handleGeneratePlots = async () => {
+  const handleModeSwitch = (newMode) => {
+    setMode(newMode);
+    runSimulation({ targetRegion: region, targetMode: newMode });
+  };
+
+  const handleExportCsv = () => {
+    if (!geoData?.features?.length) return;
+    const headers = [
+      'cell_id', 'level', 'res_m', 'elev', 'slope', 'resistance',
+      'memory', 'saturation', 'flood', 'landslide', 'risk', 'probability', 'risk_level',
+    ];
+    const rows = geoData.features.map((f) =>
+      headers.map((h) => f.properties?.[h] ?? '').join(',')
+    );
+    downloadTextFile(
+      `${region}_${mode}_cells.csv`,
+      [headers.join(','), ...rows].join('\n'),
+      'text/csv'
+    );
+  };
+
+  const handleExportGeoJson = () => {
+    if (!geoData) return;
+    downloadTextFile(`${region}_${mode}.geojson`, JSON.stringify(geoData));
+  };
+
+  const handleExportMetadata = () => {
+    if (!stats) return;
+    downloadTextFile(`${region}_${mode}_metadata.json`, JSON.stringify(stats, null, 2));
+  };
+
+  const handleExportPlots = async () => {
     setPlotsLoading(true);
     try {
       const resp = await fetch('/api/generate-plots', {
@@ -322,6 +333,8 @@ export default function App() {
           duration_days: durationDays,
           initial_saturation: initialSat,
           refine_threshold: refineThresh,
+          start_date: mode === 'historical' ? histStart : null,
+          end_date: mode === 'historical' ? histEnd : null,
           generate_plots: true,
           force_refresh: true,
         }),
@@ -335,20 +348,6 @@ export default function App() {
     }
   };
 
-  useEffect(() => {
-    if (!showHistoricalEvents) return;
-    fetch(`/api/events/${region}`)
-      .then((r) => (r.ok ? r.json() : { events: [] }))
-      .then((d) => setEvents(d.events || []))
-      .catch(() => setEvents([]));
-  }, [region, showHistoricalEvents]);
-
-  useEffect(() => {
-    runSimulation('uttarakhand', 'historical');
-    return () => stopPolling();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
   const filteredGeoJson = useMemo(() => {
     if (!geoData?.features) return null;
     if (minProbCutoff <= 0) return geoData;
@@ -361,675 +360,961 @@ export default function App() {
   }, [geoData, minProbCutoff]);
 
   const activeRegionObj = REGIONS.find((r) => r.id === region) || REGIONS[0];
-  const activeLayerMeta = LAYERS.find((l) => l.id === activeLayer) || LAYERS[0];
   const activeBasemap = BASEMAPS.find((b) => b.id === basemap) || BASEMAPS[0];
-  const liveStations = mode === 'live' && showLiveStations ? stats?.rainfall?.stations || [] : [];
+  const layerCatalog = getLayerCatalog(simpleView);
+  const activeLayerMeta = layerCatalog.find((l) => l.id === activeLayer) || layerCatalog[0];
+
+  // Live Data Status Badge (Section 6)
+  const freshness = stats?.rainfall?.freshness;
+  const statusClass =
+    error
+      ? 'failed'
+      : mode !== 'live'
+      ? 'neutral'
+      : freshness === 'fresh'
+      ? 'fresh'
+      : freshness === 'cached'
+      ? 'cached'
+      : 'failed';
+
+  const statusText =
+    error
+      ? 'API Error'
+      : mode === 'live'
+      ? freshness === 'fresh'
+        ? 'Live Data: Fresh'
+        : 'Live Data: Cached'
+      : mode === 'historical'
+      ? 'Historical Archive'
+      : 'What-If Scenario';
 
   return (
-    <div className="app-frame">
-      {/* UNIFIED TOP BAR */}
-      <header className="unified-header">
-        <div className="header-left">
-          <div className="brand-mark">
-            <div className="brand-icon">
-              <GitBranch size={17} />
+    <div className="studio-shell">
+      {/* HEADER */}
+      <header className="studio-header">
+        <div className="header-top-row">
+          <div className="brand-area">
+            <div className="brand-emblem">
+              <GitBranch size={19} />
             </div>
             <div>
-              <span className="brand-name">TerraTwin Studio</span>
-              <span className="brand-tag">Adaptive Terrain Graph · IN202641065384 A1</span>
+              <h1 className="brand-title">TerrainTwin Studio</h1>
+              <p className="brand-subtitle">
+                {simpleView
+                  ? 'Understand rainfall, flooding and landslide risk through a living digital model of the landscape.'
+                  : 'Adaptive Terrain Graph Digital Twin · Patent Application IN202641065384 A1 (VIT)'}
+              </p>
             </div>
           </div>
 
-          <div className="header-divider" />
-
-          {/* Region Switcher */}
-          <div className="seg-control">
-            {REGIONS.map((r) => (
-              <button
-                key={r.id}
-                className={`seg-btn ${region === r.id ? 'active' : ''}`}
-                onClick={() => {
-                  setRegion(r.id);
-                  runSimulation(r.id, mode);
-                }}
-              >
-                {r.name}
-              </button>
-            ))}
-          </div>
-
-          {/* Mode Switcher */}
-          <div className="seg-control">
-            {MODES.map((m) => (
-              <button
-                key={m.id}
-                className={`seg-btn ${mode === m.id ? 'active' : ''}`}
-                title={m.desc}
-                onClick={() => {
-                  setMode(m.id);
-                  runSimulation(region, m.id);
-                }}
-              >
-                {m.name}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="header-right">
-          {stats && (
-            <>
-              <span className="status-pill ok">
-                <Zap size={12} />
-                {(stats.executionMs / 1000).toFixed(2)}s · {stats.grid.refinedCells.toLocaleString()} units
-              </span>
-
-              {stats.earlyWarning?.triggered ? (
+          <div className="header-controls">
+            {/* Region Switcher */}
+            <div className="region-select-group" role="group" aria-label="Choose region">
+              {REGIONS.map((r) => (
                 <button
-                  className="status-pill alert"
-                  onClick={() => {
-                    setMinProbCutoff(0.75);
-                    setActiveLayer('probability');
-                    setActiveTab('map');
-                  }}
-                  title="Click to isolate extreme-risk units on map"
+                  key={r.id}
+                  className={`seg-pill ${region === r.id ? 'active' : ''}`}
+                  onClick={() => handleRegionChange(r.id)}
                 >
-                  <AlertTriangle size={12} />
-                  {stats.earlyWarning.extremeCells.toLocaleString()} Extreme Alert
-                </button>
-              ) : (
-                <span className="status-pill">
-                  <CheckCircle2 size={12} color="#10b981" />
-                  Nominal ({stats.rainfall?.source})
-                </span>
-              )}
-            </>
-          )}
-
-          <button
-            className="primary-run-btn"
-            onClick={() => runSimulation(region, mode)}
-            disabled={loading}
-          >
-            {loading ? <RefreshCw size={14} className="spin" /> : <Play size={14} />}
-            {loading ? 'Running...' : 'Run Twin'}
-          </button>
-        </div>
-      </header>
-
-      {/* CONNECTED WORKSPACE SPLIT */}
-      <div className="workspace-split">
-        {/* LEFT PRECISION CONTROL DOCK */}
-        <aside className="control-dock">
-          {/* Dynamic or Live Stream Block */}
-          <div className="dock-block">
-            <div className="dock-title">
-              <span>{mode === 'live' ? 'Live Open-Meteo Stream' : mode === 'dynamic' ? 'Dynamic Twin Inputs' : 'Historical Monsoon Stream'}</span>
-              {mode === 'live' ? <Radio size={13} color="#10b981" /> : <CloudRain size={13} />}
-            </div>
-
-            {mode === 'live' && stats?.rainfall && (
-              <div className="live-telemetry-box">
-                <div style={{ display: 'flex', justifyContent: 'space-between', color: '#6ee7b7', fontWeight: 600 }}>
-                  <span>{stats.rainfall.source}</span>
-                  <span className="mono">{stats.rainfall.synced_utc?.slice(11)}</span>
-                </div>
-                <div style={{ fontSize: '0.69rem', color: 'var(--text-secondary)' }}>
-                  Window: {stats.rainfall.window} ({stats.rainfall.stations?.length || 9} spatial stations)
-                </div>
-                <div className="live-grid">
-                  <div className="live-stat">
-                    <span>Mean / Max Rain</span>
-                    <strong>{stats.rainfall.mean_total_mm} / {stats.rainfall.max_total_mm} mm</strong>
-                  </div>
-                  <div className="live-stat">
-                    <span>Live Soil Moisture</span>
-                    <strong>{((stats.rainfall.mean_soil_moisture || 0) * 100).toFixed(1)}%</strong>
-                  </div>
-                  <div className="live-stat">
-                    <span>Mean Temp</span>
-                    <strong>{stats.rainfall.mean_temp_c}°C</strong>
-                  </div>
-                  <div className="live-stat">
-                    <span>Peak Risk P</span>
-                    <strong>{stats.probRange?.max?.toFixed(3)}</strong>
-                  </div>
-                </div>
-                <label className="check-row" style={{ marginTop: 3 }}>
-                  <span>Show 9 Live Stations on Map</span>
-                  <input
-                    type="checkbox"
-                    checked={showLiveStations}
-                    onChange={(e) => setShowLiveStations(e.target.checked)}
-                  />
-                </label>
-              </div>
-            )}
-
-            {mode === 'historical' && stats?.rainfall && (
-              <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
-                Source: <strong style={{ color: 'var(--text-primary)' }}>{stats.rainfall.source}</strong>
-                <br />
-                Mean cumulative: <span className="mono">{stats.rainfall.mean_total_mm?.toFixed(0)} mm</span> · Peak:{' '}
-                <span className="mono">{stats.rainfall.max_total_mm?.toFixed(0)} mm</span>
-              </div>
-            )}
-
-            {mode === 'dynamic' && (
-              <>
-                <div className="preset-row">
-                  <button
-                    className="mini-btn"
-                    onClick={() => {
-                      setRainInput(25);
-                      runSimulation(region, 'dynamic', 25);
-                    }}
-                  >
-                    Light 25mm
-                  </button>
-                  <button
-                    className="mini-btn"
-                    onClick={() => {
-                      setRainInput(140);
-                      runSimulation(region, 'dynamic', 140);
-                    }}
-                  >
-                    Heavy 140mm
-                  </button>
-                  <button
-                    className="mini-btn"
-                    onClick={() => {
-                      setRainInput(300);
-                      runSimulation(region, 'dynamic', 300);
-                    }}
-                  >
-                    Storm 300mm
-                  </button>
-                </div>
-
-                <div className="slider-group">
-                  <div className="slider-meta">
-                    <span>Rainfall Intensity</span>
-                    <strong>{rainInput} mm/day</strong>
-                  </div>
-                  <input
-                    type="range"
-                    min="0"
-                    max="400"
-                    step="5"
-                    value={rainInput}
-                    onChange={(e) => setRainInput(Number(e.target.value))}
-                  />
-                </div>
-
-                <div className="slider-group">
-                  <div className="slider-meta">
-                    <span>Duration</span>
-                    <strong>{durationDays} days</strong>
-                  </div>
-                  <input
-                    type="range"
-                    min="1"
-                    max="21"
-                    step="1"
-                    value={durationDays}
-                    onChange={(e) => setDurationDays(Number(e.target.value))}
-                  />
-                </div>
-
-                <div className="slider-group">
-                  <div className="slider-meta">
-                    <span>Antecedent Soil Moisture</span>
-                    <strong>{Math.round(initialSat * 100)}%</strong>
-                  </div>
-                  <input
-                    type="range"
-                    min="0"
-                    max="0.8"
-                    step="0.05"
-                    value={initialSat}
-                    onChange={(e) => setInitialSat(Number(e.target.value))}
-                  />
-                </div>
-              </>
-            )}
-
-            <div className="slider-group">
-              <div className="slider-meta">
-                <span>Refinement Threshold (Tₕ)</span>
-                <strong>{refineThresh.toFixed(2)}</strong>
-              </div>
-              <input
-                type="range"
-                min="0.25"
-                max="0.75"
-                step="0.02"
-                value={refineThresh}
-                onChange={(e) => setRefineThresh(Number(e.target.value))}
-              />
-            </div>
-
-            {loading && (
-              <div style={{ fontSize: '0.72rem', color: 'var(--accent-teal)' }}>
-                {progress.status} ({progress.progress}%)
-              </div>
-            )}
-            {error && (
-              <div style={{ fontSize: '0.73rem', color: '#fda4af' }}>{error}</div>
-            )}
-          </div>
-
-          {/* Synchronized Hazard Layers */}
-          <div className="dock-block">
-            <div className="dock-title">
-              <span>Synchronized Hazard Layer</span>
-              <Layers size={13} />
-            </div>
-            <div className="layer-stack">
-              {LAYERS.map((l) => (
-                <button
-                  key={l.id}
-                  className={`layer-btn ${activeLayer === l.id ? 'active' : ''}`}
-                  onClick={() => setActiveLayer(l.id)}
-                >
-                  <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <span className="layer-swatch" style={{ background: l.color }} />
-                    {l.name}
-                  </span>
+                  {r.name}
                 </button>
               ))}
             </div>
-          </div>
 
-          {/* Spatial Mesh & Overlay Controls */}
-          <div className="dock-block">
-            <div className="dock-title">
-              <span>Adaptive Mesh & Overlays</span>
-              <Sliders size={13} />
+            {/* Mode Switcher */}
+            <div className="region-select-group" role="group" aria-label="Operating mode">
+              <button
+                className={`seg-pill ${mode === 'live' ? 'active' : ''}`}
+                onClick={() => handleModeSwitch('live')}
+              >
+                Live
+              </button>
+              <button
+                className={`seg-pill ${mode === 'historical' ? 'active' : ''}`}
+                onClick={() => handleModeSwitch('historical')}
+              >
+                Historical
+              </button>
+              <button
+                className={`seg-pill ${mode === 'dynamic' ? 'active' : ''}`}
+                onClick={() => handleModeSwitch('dynamic')}
+              >
+                What-If
+              </button>
             </div>
-            <div className="slider-group">
-              <div className="slider-meta">
-                <span>Min Probability Cutoff</span>
-                <strong>{minProbCutoff.toFixed(2)}</strong>
+
+            {/* Live Status Indicator */}
+            <span className={`status-chip ${statusClass}`}>
+              <span className={`dot ${statusClass}`} />
+              {statusText}
+            </span>
+
+            {/* Simple vs Technical Toggle */}
+            <button
+              className="btn-secondary"
+              onClick={() => setSimpleView((v) => !v)}
+              title="Switch between easy-to-read Simple View and Technical Researcher View"
+            >
+              <Eye size={14} />
+              {simpleView ? 'Simple View' : 'Technical View'}
+            </button>
+          </div>
+        </div>
+
+        {/* Section Navigation */}
+        <nav className="nav-strip" aria-label="Main sections">
+          {NAV_ITEMS.map((item) => {
+            const Icon = item.icon;
+            return (
+              <button
+                key={item.id}
+                className={`nav-tab ${activeNav === item.id ? 'active' : ''}`}
+                onClick={() => setActiveNav(item.id)}
+              >
+                <Icon size={14} />
+                {item.label}
+              </button>
+            );
+          })}
+        </nav>
+      </header>
+
+      {/* MAIN CONTENT */}
+      <main className="studio-main">
+        {loading && (
+          <div className="progress-banner">
+            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+              <span>{progress.status}</span>
+              <span className="mono">{progress.progress}%</span>
+            </div>
+            <div className="progress-track">
+              <div className="progress-fill" style={{ width: `${progress.progress}%` }} />
+            </div>
+          </div>
+        )}
+
+        {error && (
+          <div className="error-banner" role="alert">
+            <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <AlertCircle size={18} />
+              <strong>Unable to complete request:</strong> {error}
+            </span>
+            <button
+              className="btn-secondary"
+              onClick={() => runSimulation({ forceRefresh: true })}
+            >
+              <RefreshCw size={14} /> Retry
+            </button>
+          </div>
+        )}
+
+        {/* 1. OVERVIEW (HOME) */}
+        {activeNav === 'overview' && (
+          <>
+            <div className="card-soft-blue" style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 14 }}>
+              <div>
+                <h2 className="section-heading">
+                  {activeRegionObj.name} — Living Landscape Overview
+                </h2>
+                <p className="section-desc">
+                  {simpleView
+                    ? 'We divide the land into grid squares, connect higher ground to lower ground, track how wet the soil is, and zoom in on risky areas.'
+                    : `Simulation ID ${stats?.simId || '—'} · Mode: ${mode.toUpperCase()} · Source: ${stats?.rainfall?.source || '—'}`}
+                </p>
               </div>
-              <input
-                type="range"
-                min="0"
-                max="0.75"
-                step="0.05"
-                value={minProbCutoff}
-                onChange={(e) => setMinProbCutoff(Number(e.target.value))}
-              />
-            </div>
-            <label className="check-row">
-              <span>Highlight L1 / L2 Quadtree Mesh</span>
-              <input
-                type="checkbox"
-                checked={showAdaptiveMesh}
-                onChange={(e) => setShowAdaptiveMesh(e.target.checked)}
-              />
-            </label>
-            <label className="check-row">
-              <span>Overlay Historical Disasters</span>
-              <input
-                type="checkbox"
-                checked={showHistoricalEvents}
-                onChange={(e) => setShowHistoricalEvents(e.target.checked)}
-              />
-            </label>
-          </div>
-        </aside>
-
-        {/* RIGHT STAGE COLUMN */}
-        <section className="stage-column">
-          <div className="subnav-bar">
-            <div className="tab-group">
-              <button
-                className={`view-tab ${activeTab === 'map' ? 'active' : ''}`}
-                onClick={() => setActiveTab('map')}
-              >
-                <MapIcon size={14} /> 2D Multi-Hazard GIS
-              </button>
-              <button
-                className={`view-tab ${activeTab === '3d' ? 'active' : ''}`}
-                onClick={() => setActiveTab('3d')}
-              >
-                <Mountain size={14} /> 3D Animated Terrain
-              </button>
-              <button
-                className={`view-tab ${activeTab === 'scenarios' ? 'active' : ''}`}
-                onClick={() => setActiveTab('scenarios')}
-              >
-                <CloudRain size={14} /> Scenario Lab (Fig. 7)
-              </button>
-              <button
-                className={`view-tab ${activeTab === 'analytics' ? 'active' : ''}`}
-                onClick={() => setActiveTab('analytics')}
-              >
-                <BarChart3 size={14} /> Distributions & Telemetry
-              </button>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                <button className="btn-primary" onClick={() => setActiveNav('maps')}>
+                  <MapIcon size={14} /> View Risk Maps
+                </button>
+                <button className="btn-secondary" onClick={() => setActiveNav('3d')}>
+                  <Mountain size={14} /> Explore 3D Terrain
+                </button>
+                <button className="btn-secondary" onClick={() => setActiveNav('scenarios')}>
+                  <Sliders size={14} /> Simulate Heavy Rain
+                </button>
+                <button
+                  className="btn-secondary"
+                  onClick={() => runSimulation({ targetMode: 'live', forceRefresh: true })}
+                >
+                  <RefreshCw size={14} className={loading ? 'spin' : ''} /> Check Live Conditions
+                </button>
+              </div>
             </div>
 
             {stats && (
-              <div className="inline-metrics">
-                <span>
-                  Graph: <strong>{stats.grid.graphEdges.toLocaleString()}</strong> edges
-                </span>
-                <span>
-                  Mesh:{' '}
-                  <strong>
-                    {Object.entries(stats.grid.refinement.level_breakdown)
-                      .map(([k, v]) => `${k}:${v}`)
-                      .join(' · ')}
-                  </strong>
-                </span>
-                <span>
-                  Max Flood/Slide:{' '}
-                  <strong>
-                    {stats.floodRange.max.toFixed(2)}/{stats.stressRange.max.toFixed(2)}
-                  </strong>
-                </span>
+              <div className="kpi-row">
+                <div className="kpi-box">
+                  <div className="kpi-label">
+                    {simpleView ? 'Recent & Forecast Rain' : 'Precipitation Input'}
+                  </div>
+                  <div className="kpi-val mono">
+                    {stats.rainfall?.mean_total_mm ?? 0} mm
+                  </div>
+                  <div className="kpi-help">
+                    {mode === 'live'
+                      ? `Open-Meteo (${stats.rainfall?.window})`
+                      : stats.rainfall?.source}
+                  </div>
+                </div>
+
+                <div className="kpi-box">
+                  <div className="kpi-label">
+                    {simpleView ? 'Overall Modeled Danger' : 'Peak Hazard Score'}
+                  </div>
+                  <div className="kpi-val mono" style={{ color: stats.earlyWarning?.triggered ? 'var(--risk-high)' : 'var(--forest-green)' }}>
+                    {(stats.probRange?.max * 100).toFixed(0)}% Peak
+                  </div>
+                  <div className="kpi-help">
+                    {stats.overallProbability?.high + stats.overallProbability?.extreme} elevated/high areas ({stats.area?.highRiskAreaKm2} km²)
+                  </div>
+                </div>
+
+                <div className="kpi-box">
+                  <div className="kpi-label">
+                    {simpleView ? 'Smart Terrain Detail' : 'Adaptive Mesh Units'}
+                  </div>
+                  <div className="kpi-val mono">
+                    {stats.grid.refinedCells.toLocaleString()} areas
+                  </div>
+                  <div className="kpi-help">
+                    Started with {stats.grid.baseCells.toLocaleString()} coarse squares
+                  </div>
+                </div>
+
+                <div className="kpi-box">
+                  <div className="kpi-label">
+                    {simpleView ? 'Update Speed' : 'Execution Time'}
+                  </div>
+                  <div className="kpi-val mono">
+                    {(stats.executionMs / 1000).toFixed(2)}s
+                  </div>
+                  <div className="kpi-help">
+                    {simpleView
+                      ? 'Real-time terrain graph physics'
+                      : `${stats.grid.graphEdges.toLocaleString()} directed flow edges`}
+                  </div>
+                </div>
               </div>
             )}
-          </div>
 
-          <div className="stage-viewport">
-            {activeTab === 'map' && (
-              <div className="map-canvas-wrap">
-                <MapContainer
-                  center={activeRegionObj.center}
-                  zoom={activeRegionObj.zoom}
-                  preferCanvas={true}
-                  zoomControl={true}
-                >
-                  <MapResizeAndViewport region={region} />
-                  <TileLayer
-                    key={activeBasemap.id}
-                    attribution={activeBasemap.attribution}
-                    url={activeBasemap.url}
-                    className={activeBasemap.className}
-                  />
+            <div className="map-layout">
+              <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                <h3 className="section-heading" style={{ fontSize: '0.96rem' }}>
+                  Quick Layer Selector
+                </h3>
+                {layerCatalog.map((l) => (
+                  <button
+                    key={l.id}
+                    className={activeLayer === l.id ? 'btn-primary' : 'btn-secondary'}
+                    style={{ justifyContent: 'flex-start', textAlign: 'left' }}
+                    onClick={() => setActiveLayer(l.id)}
+                  >
+                    <Layers size={14} /> {l.name}
+                  </button>
+                ))}
+                <p className="section-desc" style={{ fontSize: '0.78rem', marginTop: 4 }}>
+                  {activeLayerMeta.desc}
+                </p>
+                <div className="card-sand" style={{ padding: 12, fontSize: '0.76rem' }}>
+                  <strong>Research Note:</strong> This tool is a university research prototype. Predicted risk shows where terrain and rain patterns align—it is not an official government warning.
+                </div>
+              </div>
+
+              <div className="map-frame">
+                <MapContainer center={activeRegionObj.center} zoom={activeRegionObj.zoom} minZoom={5} preferCanvas={true}>
+                  <MapController regionObj={activeRegionObj} resetToken={resetMapToken} />
+                  <TileLayer url={activeBasemap.url} attribution={activeBasemap.attribution} />
                   {filteredGeoJson && (
                     <HazardGeoJsonLayer
                       data={filteredGeoJson}
                       activeLayer={activeLayer}
                       showAdaptiveMesh={showAdaptiveMesh}
-                      onSelectCell={setSelectedCell}
-                      regionKey={`${region}-${mode}-${stats?.executionMs}`}
+                      onSelectCell={handleSelectCell}
+                      regionKey={`${region}-${mode}-${stats?.simId}`}
                     />
                   )}
-                  {liveStations.map((st) => (
-                    <CircleMarker
-                      key={`st-${st.id}`}
-                      center={[st.lat, st.lon]}
-                      radius={6}
-                      pathOptions={{
-                        color: '#090b10',
-                        weight: 1.5,
-                        fillColor: '#2dd4bf',
-                        fillOpacity: 0.95,
-                      }}
-                    >
-                      <Popup>
-                        <div style={{ color: '#0f172a', fontSize: '0.78rem' }}>
-                          <strong>Open-Meteo Station #{st.id}</strong><br />
-                          Rain (5d+48h): {st.total_mm} mm<br />
-                          Soil Moisture: {(st.soil_moisture * 100).toFixed(1)}%<br />
-                          Temp: {st.temp_c}°C
-                        </div>
-                      </Popup>
-                    </CircleMarker>
-                  ))}
-                  {showHistoricalEvents &&
-                    events.map((ev, idx) => (
-                      <CircleMarker
-                        key={`ev-${ev.lat}-${ev.lon}-${idx}`}
-                        center={[ev.lat, ev.lon]}
-                        radius={4.5}
-                        pathOptions={{
-                          color: '#ffffff',
-                          weight: 1,
-                          fillColor: ev.type.includes('landslide') ? '#f59e0b' : '#38bdf8',
-                          fillOpacity: 0.9,
-                        }}
-                      >
-                        <Popup>
-                          <div style={{ color: '#0f172a', fontSize: '0.78rem' }}>
-                            <strong>{ev.location}</strong> ({ev.year})<br />
-                            Event: {ev.type}
-                          </div>
-                        </Popup>
-                      </CircleMarker>
-                    ))}
                 </MapContainer>
-
-                {/* Basemap & Quick Layer HUD */}
-                <div className="map-float-top">
-                  <div className="glass-pill-bar">
-                    {BASEMAPS.map((b) => (
-                      <button
-                        key={b.id}
-                        className={`seg-btn ${basemap === b.id ? 'active' : ''}`}
-                        onClick={() => setBasemap(b.id)}
-                      >
-                        {b.name}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Floating Patent Severity Legend (610) */}
-                <div className="legend-card">
-                  <div style={{ fontSize: '0.76rem', fontWeight: 600 }}>
-                    {activeLayerMeta.name}
-                  </div>
+                <div className="map-legend">
+                  <div style={{ fontSize: '0.78rem', fontWeight: 700 }}>{activeLayerMeta.name}</div>
                   <div
-                    className="legend-bar"
-                    style={{
-                      background:
-                        activeLayer === 'flood'
-                          ? 'linear-gradient(90deg, #0f2738, #0284c7, #38bdf8, #2dd4bf)'
-                          : activeLayer === 'landslide'
-                          ? 'linear-gradient(90deg, #1f2937, #b45309, #f59e0b, #fde047)'
-                          : activeLayer === 'diff_extreme'
-                          ? 'linear-gradient(90deg, #1e293b, #0284c7, #f59e0b, #f43f5e)'
-                          : 'linear-gradient(90deg, #10b981, #fbbf24, #f97316, #f43f5e)',
-                    }}
+                    className="legend-gradient"
+                    style={{ background: 'linear-gradient(90deg, #22c55e, #eab308, #f97316, #dc2626)' }}
                   />
-                  <div className="legend-labels">
-                    <span>0.0 Low</span>
-                    <span>0.25</span>
-                    <span>0.50 High</span>
-                    <span>0.75+ Ext</span>
+                  <div className="legend-ticks">
+                    <span>Low</span><span>Moderate</span><span>Elevated</span><span>High</span>
                   </div>
-                  {showAdaptiveMesh && (
-                    <div style={{ fontSize: '0.67rem', color: 'var(--text-muted)', marginTop: 5 }}>
-                      Teal border = L1 refined · White border = L2 ultra-fine
-                    </div>
-                  )}
                 </div>
+              </div>
+            </div>
+          </>
+        )}
 
-                {/* Node Tuple Inspector */}
-                {selectedCell && (
-                  <div className="inspector-panel">
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <div>
-                        <div style={{ fontSize: '0.82rem', fontWeight: 700 }}>
-                          Node #{selectedCell.cell_id} · Level {selectedCell.level}
-                        </div>
-                        <div style={{ fontSize: '0.69rem', color: 'var(--text-muted)' }}>
-                          Spatial Unit: {selectedCell.res_m} m × {selectedCell.res_m} m
-                        </div>
-                      </div>
-                      <button
-                        onClick={() => setSelectedCell(null)}
-                        style={{
-                          background: 'transparent',
-                          border: 'none',
-                          color: 'var(--text-secondary)',
-                          cursor: 'pointer',
-                          fontSize: '0.95rem',
-                        }}
-                      >
-                        ✕
-                      </button>
+        {/* 2. LIVE CONDITIONS */}
+        {activeNav === 'live' && (
+          <>
+            <div className="card" style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+              <div>
+                <h2 className="section-heading">Live Environmental Conditions — {activeRegionObj.name}</h2>
+                <p className="section-desc">
+                  Real weather-model analysis and 48-hour forecast fetched directly from Open-Meteo across 9 regional coordinates.
+                </p>
+              </div>
+              <button
+                className="btn-primary"
+                onClick={() => {
+                  setMode('live');
+                  runSimulation({ targetRegion: region, targetMode: 'live', forceRefresh: true });
+                }}
+                disabled={loading}
+              >
+                <RefreshCw size={14} className={loading ? 'spin' : ''} /> Refresh Live Data
+              </button>
+            </div>
+
+            {mode !== 'live' ? (
+              <div className="card-sand">
+                You are currently viewing <strong>{mode.toUpperCase()}</strong> mode. Click <strong>Refresh Live Data</strong> above or select <strong>Live</strong> in the header to load real-time Open-Meteo conditions.
+              </div>
+            ) : stats?.rainfall && (
+              <>
+                <div className="kpi-row">
+                  <div className="kpi-box">
+                    <div className="kpi-label">Latest Hourly Rain</div>
+                    <div className="kpi-val mono">{stats.rainfall.latest_rainfall_mm} mm/h</div>
+                    <div className="kpi-help">7-day window mean: {stats.rainfall.mean_total_mm} mm</div>
+                  </div>
+                  <div className="kpi-box">
+                    <div className="kpi-label">Estimated Soil Wetness</div>
+                    <div className="kpi-val mono">{((stats.rainfall.mean_soil_moisture || 0) * 100).toFixed(1)}%</div>
+                    <div className="kpi-help">Open-Meteo 0–7 cm volumetric model</div>
+                  </div>
+                  <div className="kpi-box">
+                    <div className="kpi-label">Model Sampling Points</div>
+                    <div className="kpi-val mono">
+                      {stats.rainfall.locations_ok} / {(stats.rainfall.locations_ok || 0) + (stats.rainfall.locations_failed || 0)}
                     </div>
-
-                    <div className="inspector-cells">
-                      <div className="inspector-cell">
-                        <span>Elevation (eᵢ)</span>
-                        <strong>{selectedCell.elev} m</strong>
-                      </div>
-                      <div className="inspector-cell">
-                        <span>Slope (sᵢ)</span>
-                        <strong>{selectedCell.slope}°</strong>
-                      </div>
-                      <div className="inspector-cell">
-                        <span>Rain Memory (Mᵢ)</span>
-                        <strong>{selectedCell.memory}</strong>
-                      </div>
-                      <div className="inspector-cell">
-                        <span>Resistance (Rₜₑᵣᵣ)</span>
-                        <strong>{selectedCell.resistance}</strong>
-                      </div>
-                      <div className="inspector-cell">
-                        <span>Flood Risk</span>
-                        <strong style={{ color: '#38bdf8' }}>{selectedCell.flood}</strong>
-                      </div>
-                      <div className="inspector-cell">
-                        <span>Landslide Stress</span>
-                        <strong style={{ color: '#f59e0b' }}>{selectedCell.landslide}</strong>
-                      </div>
-                      <div className="inspector-cell">
-                        <span>Hazard Prob</span>
-                        <strong style={{ color: '#f43f5e' }}>{selectedCell.probability}</strong>
-                      </div>
-                      <div className="inspector-cell">
-                        <span>Severity</span>
-                        <strong style={{ textTransform: 'uppercase' }}>{selectedCell.risk_level}</strong>
-                      </div>
+                    <div className="kpi-help">Gridded weather-model points (Temp: {stats.rainfall.mean_temp_c}°C)</div>
+                  </div>
+                  <div className="kpi-box">
+                    <div className="kpi-label">Data Freshness</div>
+                    <div className="kpi-val" style={{ fontSize: '1rem' }}>
+                      {stats.rainfall.freshness === 'fresh' ? 'Fresh (Connected)' : 'Cached'}
                     </div>
-
-                    <div style={{ marginTop: 9, display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.7rem', color: 'var(--text-secondary)' }}>
-                      <span className="mono">
-                        N:{selectedCell.normal_prob} · H:{selectedCell.heavy_prob} · E:{selectedCell.extreme_prob}
-                      </span>
-                      <button
-                        className="mini-btn"
-                        onClick={() => setActiveTab('3d')}
-                      >
-                        View in 3D →
-                      </button>
+                    <div className="kpi-help mono" style={{ fontSize: '0.7rem' }}>
+                      Synced: {stats.rainfall.synced_utc}
                     </div>
                   </div>
-                )}
-              </div>
-            )}
-
-            {activeTab === '3d' && (
-              <ThreeDValleySimulation
-                surface3d={surface3d}
-                regionName={stats?.regionName || activeRegionObj.name}
-                stats={stats}
-                activeLayer={activeLayer}
-                onChangeLayer={setActiveLayer}
-                selectedCell={selectedCell}
-              />
-            )}
-
-            {activeTab === 'scenarios' && stats?.scenarios && (
-              <div className="panel-scroll">
-                <div className="grid-3">
-                  {[
-                    { key: 'normal', title: 'Normal Rainfall (702)', accent: '#10b981' },
-                    { key: 'heavy', title: 'Heavy Rainfall (704)', accent: '#fbbf24' },
-                    { key: 'extreme', title: 'Extreme Monsoon (706)', accent: '#f43f5e' },
-                  ].map((sc) => {
-                    const data = stats.scenarios[sc.key];
-                    return (
-                      <div key={sc.key} className="card-box">
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                          <strong style={{ fontSize: '0.86rem' }}>{sc.title}</strong>
-                          <span className="mono" style={{ color: sc.accent, fontSize: '0.8rem', fontWeight: 700 }}>
-                            Mean P: {data.meanProb.toFixed(3)}
-                          </span>
-                        </div>
-                        <div style={{ marginTop: 8, fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
-                          P95: <span className="mono">{data.p95Prob.toFixed(3)}</span> · Max:{' '}
-                          <span className="mono">{data.maxProb.toFixed(3)}</span>
-                        </div>
-                        <div style={{ marginTop: 5, fontSize: '0.74rem', color: 'var(--text-primary)' }}>
-                          Dynamic Mesh: <span className="mono">{data.totalCells.toLocaleString()}</span> units (
-                          {Object.entries(data.levels)
-                            .map(([k, v]) => `${k}:${v}`)
-                            .join(', ')}
-                          )
-                        </div>
-                        <div style={{ marginTop: 8, display: 'flex', gap: 8, fontSize: '0.7rem' }} className="mono">
-                          <span>L:{data.riskCounts.low}</span>
-                          <span>M:{data.riskCounts.medium}</span>
-                          <span style={{ color: '#f59e0b' }}>H:{data.riskCounts.high}</span>
-                          <span style={{ color: '#f43f5e' }}>E:{data.riskCounts.extreme}</span>
-                        </div>
-                        <button
-                          className="mini-btn"
-                          style={{ marginTop: 11, width: '100%', padding: '7px' }}
-                          onClick={() => {
-                            setActiveLayer(`${sc.key}_prob`);
-                            setActiveTab('map');
-                          }}
-                        >
-                          Inspect Scenario on GIS Map
-                        </button>
-                      </div>
-                    );
-                  })}
                 </div>
 
                 <div className="grid-2">
-                  <div className="card-box">
-                    <h3>Scenario Risk Escalation (High & Extreme Units)</h3>
+                  <div className="card">
+                    <h3>7-Day Rainfall Trend (Past 5 Days + 48h Forecast)</h3>
+                    {stats.rainfall.daily_series && (
+                      <Plot
+                        data={[
+                          {
+                            type: 'bar',
+                            x: stats.rainfall.daily_series.map((d) => d.label),
+                            y: stats.rainfall.daily_series.map((d) => d.mm),
+                            marker: { color: '#438bb8' },
+                          },
+                        ]}
+                        layout={{
+                          paper_bgcolor: 'transparent',
+                          plot_bgcolor: 'transparent',
+                          margin: { l: 45, r: 15, t: 10, b: 40 },
+                          yaxis: { title: 'Rainfall (mm/day)' },
+                        }}
+                        useResizeHandler
+                        style={{ width: '100%', height: 280 }}
+                        config={{ displaylogo: false, responsive: true }}
+                      />
+                    )}
+                  </div>
+
+                  <div className="card">
+                    <h3>Live Verification Metadata &amp; Provenance</h3>
+                    <table className="data-table">
+                      <tbody>
+                        <tr><td>Provider</td><td className="mono">{stats.rainfall.provider}</td></tr>
+                        <tr><td>Data Type</td><td>{stats.rainfall.data_type}</td></tr>
+                        <tr><td>Data Timestamp</td><td className="mono">{stats.rainfall.data_timestamp}</td></tr>
+                        <tr><td>Retrieval Timestamp</td><td className="mono">{stats.rainfall.synced_utc}</td></tr>
+                        <tr><td>Next Scheduled Refresh</td><td className="mono">{stats.rainfall.next_refresh_utc}</td></tr>
+                        <tr><td>Cache Status</td><td className="mono">{stats.rainfall.cache_status}</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </>
+            )}
+          </>
+        )}
+
+        {/* 3. RISK MAPS */}
+        {activeNav === 'maps' && (
+          <>
+            <div className="card" style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
+              <div>
+                <h2 className="section-heading">Interactive Risk Maps — {activeRegionObj.name}</h2>
+                <p className="section-desc">{activeLayerMeta.desc}</p>
+              </div>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                <button className="btn-secondary" onClick={() => setSideBySide((s) => !s)}>
+                  {sideBySide ? 'Single Map View' : 'Compare Flood vs Landslide'}
+                </button>
+                <button className="btn-secondary" onClick={() => setResetMapToken((t) => t + 1)}>
+                  <Compass size={14} /> Reset Map View
+                </button>
+                <button className="btn-secondary" onClick={handleExportGeoJson}>
+                  <Download size={14} /> GeoJSON
+                </button>
+                <button className="btn-secondary" onClick={handleExportCsv}>
+                  <Download size={14} /> CSV
+                </button>
+                <button className="btn-secondary" onClick={handleExportMetadata}>
+                  <Download size={14} /> Metadata
+                </button>
+              </div>
+            </div>
+
+            {stats && stats.overallProbability?.high + stats.overallProbability?.extreme === 0 && (
+              <div className="card-soft-blue">
+                <strong>No high-risk areas detected:</strong> Under current {mode} conditions ({stats.rainfall?.mean_total_mm} mm), the model has not identified elevated or high-risk zones in {activeRegionObj.name}.
+              </div>
+            )}
+
+            <div className="map-layout">
+              <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                <strong style={{ fontSize: '0.86rem' }}>Map Layers</strong>
+                {layerCatalog.map((l) => (
+                  <button
+                    key={l.id}
+                    className={activeLayer === l.id ? 'btn-primary' : 'btn-secondary'}
+                    style={{ justifyContent: 'flex-start' }}
+                    onClick={() => {
+                      setSideBySide(false);
+                      setActiveLayer(l.id);
+                    }}
+                  >
+                    {l.name}
+                  </button>
+                ))}
+
+                <div className="slider-field" style={{ marginTop: 6 }}>
+                  <div className="slider-head">
+                    <span>{simpleView ? 'Hide Low-Risk Areas Below' : 'Min Probability Filter'}</span>
+                    <strong>{minProbCutoff.toFixed(2)}</strong>
+                  </div>
+                  <input
+                    type="range"
+                    min="0"
+                    max="0.75"
+                    step="0.05"
+                    value={minProbCutoff}
+                    onChange={(e) => setMinProbCutoff(Number(e.target.value))}
+                  />
+                </div>
+
+                <label style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.82rem', cursor: 'pointer' }}>
+                  <span>{simpleView ? 'Show Smart Zoomed Boxes' : 'Highlight Refined L1/L2 Mesh'}</span>
+                  <input type="checkbox" checked={showAdaptiveMesh} onChange={(e) => setShowAdaptiveMesh(e.target.checked)} />
+                </label>
+
+                <label style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.82rem', cursor: 'pointer' }}>
+                  <span>Show Recorded Past Disasters</span>
+                  <input type="checkbox" checked={showHistoricalEvents} onChange={(e) => setShowHistoricalEvents(e.target.checked)} />
+                </label>
+
+                <strong style={{ fontSize: '0.82rem', marginTop: 6 }}>Basemap Style</strong>
+                <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                  {BASEMAPS.map((b) => (
+                    <button
+                      key={b.id}
+                      className={basemap === b.id ? 'btn-primary' : 'btn-secondary'}
+                      style={{ padding: '5px 9px', fontSize: '0.75rem' }}
+                      onClick={() => setBasemap(b.id)}
+                    >
+                      {b.name}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {sideBySide ? (
+                <div className="grid-2">
+                  {['flood', 'landslide'].map((layerKey) => (
+                    <div key={layerKey} className="map-frame">
+                      <MapContainer center={activeRegionObj.center} zoom={activeRegionObj.zoom} minZoom={5} preferCanvas={true}>
+                        <MapController regionObj={activeRegionObj} resetToken={resetMapToken} />
+                        <TileLayer url={activeBasemap.url} attribution={activeBasemap.attribution} />
+                        {filteredGeoJson && (
+                          <HazardGeoJsonLayer
+                            data={filteredGeoJson}
+                            activeLayer={layerKey}
+                            showAdaptiveMesh={showAdaptiveMesh}
+                            onSelectCell={handleSelectCell}
+                            regionKey={`${region}-${mode}-${layerKey}-${stats?.simId}`}
+                          />
+                        )}
+                      </MapContainer>
+                      <div className="map-legend">
+                        <strong style={{ fontSize: '0.78rem' }}>
+                          {layerKey === 'flood' ? 'Flood Risk Map' : 'Landslide Risk Map'}
+                        </strong>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="map-frame">
+                  <MapContainer center={activeRegionObj.center} zoom={activeRegionObj.zoom} minZoom={5} preferCanvas={true}>
+                    <MapController regionObj={activeRegionObj} resetToken={resetMapToken} />
+                    <TileLayer url={activeBasemap.url} attribution={activeBasemap.attribution} />
+                    {filteredGeoJson && (
+                      <HazardGeoJsonLayer
+                        data={filteredGeoJson}
+                        activeLayer={activeLayer}
+                        showAdaptiveMesh={showAdaptiveMesh}
+                        onSelectCell={handleSelectCell}
+                        regionKey={`${region}-${mode}-${stats?.simId}`}
+                      />
+                    )}
+                    {showHistoricalEvents &&
+                      eventsData.events.map((ev, idx) => (
+                        <CircleMarker
+                          key={`${ev.lat}-${ev.lon}-${idx}`}
+                          center={[ev.lat, ev.lon]}
+                          radius={4.5}
+                          pathOptions={{
+                            color: '#23332f',
+                            weight: 1,
+                            fillColor: ev.type.includes('landslide') ? '#ea580c' : '#438bb8',
+                            fillOpacity: 0.9,
+                          }}
+                        >
+                          <Popup>
+                            <strong>Recorded Event: {ev.location}</strong> ({ev.year})<br />
+                            Type: {ev.type}
+                          </Popup>
+                        </CircleMarker>
+                      ))}
+                  </MapContainer>
+
+                  <div className="map-legend">
+                    <div style={{ fontSize: '0.78rem', fontWeight: 700 }}>{activeLayerMeta.name}</div>
+                    <div
+                      className="legend-gradient"
+                      style={{ background: 'linear-gradient(90deg, #22c55e, #eab308, #f97316, #dc2626)' }}
+                    />
+                    <div className="legend-ticks">
+                      <span>Low</span><span>Moderate</span><span>Elevated</span><span>High</span>
+                    </div>
+                  </div>
+
+                  {selectedCell && (
+                    <div className="node-drawer">
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <strong>Area #{selectedCell.cell_id} (Detail Lv {selectedCell.level})</strong>
+                        <button
+                          onClick={() => setSelectedCell(null)}
+                          style={{ border: 'none', background: 'transparent', cursor: 'pointer', fontSize: '1rem' }}
+                        >
+                          ✕
+                        </button>
+                      </div>
+                      <div className="node-grid">
+                        <div className="node-stat"><span>Elevation</span><strong>{selectedCell.elev} m</strong></div>
+                        <div className="node-stat"><span>Slope</span><strong>{selectedCell.slope}°</strong></div>
+                        <div className="node-stat"><span>Flood Score</span><strong>{selectedCell.flood}</strong></div>
+                        <div className="node-stat"><span>Landslide Score</span><strong>{selectedCell.landslide}</strong></div>
+                        <div className="node-stat"><span>Physics Score</span><strong>{selectedCell.physics_score ?? selectedCell.probability}</strong></div>
+                        <div className="node-stat"><span>XGBoost Score</span><strong>{selectedCell.ml_score ?? 'N/A'}</strong></div>
+                        <div className="node-stat"><span>Final Combined</span><strong>{selectedCell.probability}</strong></div>
+                        <div className="node-stat">
+                          <span>Danger Level</span>
+                          <span className={`risk-badge ${selectedCell.risk_level}`}>{selectedCell.risk_level}</span>
+                        </div>
+                      </div>
+                      <div style={{ fontSize: '0.68rem', color: 'var(--text-secondary)', marginTop: 6 }}>
+                        Weighting: {selectedCell.hybrid_weight || '100% Physics'} · Wetness: {selectedCell.memory}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          </>
+        )}
+
+        {/* 4. 3D TERRAIN */}
+        {activeNav === '3d' && (
+          <ThreeDValleySimulation
+            surface3d={surface3d}
+            regionName={activeRegionObj.name}
+            stats={stats}
+            activeLayer={activeLayer}
+            onChangeLayer={setActiveLayer}
+            selectedCell={selectedCell}
+            simpleView={simpleView}
+          />
+        )}
+
+        {/* 5. HOW WATER FLOWS (TERRAIN GRAPH) */}
+        {activeNav === 'flow' && (
+          <>
+            <div className="card-soft-blue">
+              <h2 className="section-heading">How Water Flows — Directed Terrain Graph</h2>
+              <p className="section-desc">
+                {simpleView
+                  ? 'Rainwater always travels downhill from higher squares to lower squares. Click any square on the map to see which higher squares feed water into it (green) and where it flows next (red).'
+                  : `Directed hydrological graph G = (V, E) with ${stats?.grid?.graphNodes?.toLocaleString()} nodes and ${stats?.grid?.graphEdges?.toLocaleString()} downhill edges (mean out-degree ${stats?.grid?.meanOutDegree}).`}
+              </p>
+            </div>
+
+            <div className="map-layout">
+              <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                <h3 style={{ margin: 0, fontSize: '0.95rem' }}>Selected Node Connections</h3>
+                {!nodeNeighbors ? (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    <p className="section-desc" style={{ fontSize: '0.82rem' }}>
+                      Click any terrain square on the map to inspect its upstream sources and downstream outlets.
+                    </p>
+                    {flowCorridors.length > 0 && (
+                      <button
+                        className="btn-secondary"
+                        onClick={() => {
+                          const targetId = flowCorridors[0].to_id;
+                          const feat = geoData?.features?.find((f) => f.properties?.cell_id === targetId);
+                          if (feat) handleSelectCell(feat.properties);
+                        }}
+                      >
+                        Inspect High-Flow Node #{flowCorridors[0].to_id}
+                      </button>
+                    )}
+                  </div>
+                ) : (
+                  <>
+                    <div className="node-stat">
+                      <span>Selected Node #{nodeNeighbors.node.cell_id}</span>
+                      <strong>{nodeNeighbors.node.elev} m elevation · Slope {nodeNeighbors.node.slope}°</strong>
+                    </div>
+                    <div>
+                      <strong style={{ fontSize: '0.78rem', color: '#16a34a' }}>
+                        Upstream Neighbors ({nodeNeighbors.upstream.length})
+                      </strong>
+                      <div style={{ fontSize: '0.76rem', color: 'var(--text-secondary)', marginTop: 4 }}>
+                        {nodeNeighbors.upstream.length === 0
+                          ? 'Ridgeline / local peak (no upstream inputs)'
+                          : nodeNeighbors.upstream.slice(0, 4).map((u) => `#${u.cell_id} (${u.elev}m)`).join(', ')}
+                      </div>
+                    </div>
+                    <div>
+                      <strong style={{ fontSize: '0.78rem', color: '#dc2626' }}>
+                        Downstream Neighbors ({nodeNeighbors.downstream.length})
+                      </strong>
+                      <div style={{ fontSize: '0.76rem', color: 'var(--text-secondary)', marginTop: 4 }}>
+                        {nodeNeighbors.downstream.length === 0
+                          ? 'Drainage outlet / valley floor'
+                          : nodeNeighbors.downstream.slice(0, 4).map((d) => `#${d.cell_id} (${d.elev}m)`).join(', ')}
+                      </div>
+                    </div>
+                  </>
+                )}
+
+                {stats?.timeline && (
+                  <div style={{ marginTop: 8 }}>
+                    <strong style={{ fontSize: '0.82rem' }}>
+                      {simpleView ? 'Ground Wetness History' : 'Rainfall Memory & Hazard Timeline'}
+                    </strong>
+                    <p className="section-desc" style={{ fontSize: '0.75rem', marginBottom: 6 }}>
+                      The ground remembers earlier rain. Even when rain stops, the soil may remain wet.
+                    </p>
                     <Plot
                       data={[
                         {
                           type: 'bar',
-                          name: 'High Risk (0.50–0.75)',
-                          x: ['Normal', 'Heavy', 'Extreme'],
-                          y: [
-                            stats.scenarios.normal.riskCounts.high,
-                            stats.scenarios.heavy.riskCounts.high,
-                            stats.scenarios.extreme.riskCounts.high,
-                          ],
-                          marker: { color: '#f59e0b' },
+                          name: 'Rain (mm)',
+                          x: stats.timeline.map((t) => `T${t.step}`),
+                          y: stats.timeline.map((t) => t.mean_rain_mm),
+                          marker: { color: '#438bb8' },
                         },
                         {
-                          type: 'bar',
-                          name: 'Extreme Risk (≥0.75)',
-                          x: ['Normal', 'Heavy', 'Extreme'],
-                          y: [
-                            stats.scenarios.normal.riskCounts.extreme,
-                            stats.scenarios.heavy.riskCounts.extreme,
-                            stats.scenarios.extreme.riskCounts.extreme,
-                          ],
-                          marker: { color: '#f43f5e' },
+                          type: 'scatter',
+                          mode: 'lines',
+                          name: 'P95 Risk',
+                          yaxis: 'y2',
+                          x: stats.timeline.map((t) => `T${t.step}`),
+                          y: stats.timeline.map((t) => t.p95_prob),
+                          line: { color: '#ea580c', width: 2 },
                         },
                       ]}
                       layout={{
-                        barmode: 'group',
                         paper_bgcolor: 'transparent',
                         plot_bgcolor: 'transparent',
-                        font: { color: '#d1d5db', size: 11 },
-                        margin: { l: 48, r: 16, t: 12, b: 36 },
-                        legend: { orientation: 'h', y: -0.2 },
+                        margin: { l: 34, r: 34, t: 8, b: 28 },
+                        yaxis: { title: 'mm' },
+                        yaxis2: { overlaying: 'y', side: 'right', range: [0, 1] },
+                        showlegend: false,
                       }}
                       useResizeHandler
-                      style={{ width: '100%', height: 290 }}
+                      style={{ width: '100%', height: 190 }}
                       config={{ displaylogo: false, responsive: true }}
                     />
                   </div>
+                )}
+              </div>
 
-                  <div className="card-box">
-                    <h3>Dynamic Adaptive Mesh Refinement ([0126])</h3>
+              <div className="map-frame">
+                <MapContainer center={activeRegionObj.center} zoom={activeRegionObj.zoom} minZoom={5} preferCanvas={true}>
+                  <MapController regionObj={activeRegionObj} resetToken={resetMapToken} />
+                  <TileLayer url={activeBasemap.url} attribution={activeBasemap.attribution} />
+                  {filteredGeoJson && (
+                    <HazardGeoJsonLayer
+                      data={filteredGeoJson}
+                      activeLayer="flood"
+                      showAdaptiveMesh={false}
+                      onSelectCell={handleSelectCell}
+                      regionKey={`flow-${region}-${stats?.simId}`}
+                    />
+                  )}
+                  <FlowCorridorsLayer
+                    corridors={flowCorridors}
+                    selectedCell={selectedCell}
+                    neighbors={nodeNeighbors}
+                  />
+                </MapContainer>
+              </div>
+            </div>
+          </>
+        )}
+
+        {/* 6. SMART TERRAIN DETAIL (ADAPTIVE REFINEMENT) */}
+        {activeNav === 'refine' && stats && (
+          <>
+            <div className="card-soft-blue">
+              <h2 className="section-heading">Smart Terrain Detail — Adaptive Grid Refinement</h2>
+              <p className="section-desc">
+                {simpleView
+                  ? 'Instead of wasting computer power everywhere, the system automatically splits dangerous areas into 4 smaller squares (and splits them again if still dangerous) while keeping safe areas simple.'
+                  : `Module 112 (Claim 5 & Claim 8): Cells exceeding threshold Tₕ = ${stats.refineThreshold} undergo quadtree subdivision, re-sample finer DEM slope/elevation, rebuild G_refined, and re-evaluate localized flood & landslide hazards.`}
+              </p>
+            </div>
+
+            <div className="kpi-row">
+              <div className="kpi-box">
+                <div className="kpi-label">Original Coarse Grid</div>
+                <div className="kpi-val mono">{stats.grid.baseCells.toLocaleString()}</div>
+                <div className="kpi-help">Base resolution: {(stats.baseResM / 1000).toFixed(1)} km</div>
+              </div>
+              <div className="kpi-box">
+                <div className="kpi-label">High-Risk Cells Split</div>
+                <div className="kpi-val mono">{stats.grid.refinement.cells_split.toLocaleString()}</div>
+                <div className="kpi-help">Refinement passes: {stats.grid.refinement.refinement_passes}</div>
+              </div>
+              <div className="kpi-box">
+                <div className="kpi-label">Final Adaptive Grid</div>
+                <div className="kpi-val mono">{stats.grid.refinedCells.toLocaleString()}</div>
+                <div className="kpi-help">
+                  {Object.entries(stats.grid.refinement.level_breakdown)
+                    .map(([k, v]) => `${k}: ${v}`)
+                    .join(' · ')}
+                </div>
+              </div>
+              <div className="kpi-box">
+                <div className="kpi-label">Threshold Used</div>
+                <div className="kpi-val mono">{stats.grid.refinement.threshold_used}</div>
+                <div className="kpi-help">Lower-risk cells kept coarse</div>
+              </div>
+            </div>
+
+            <div className="grid-2">
+              <div className="map-frame">
+                <MapContainer center={activeRegionObj.center} zoom={activeRegionObj.zoom} minZoom={5} preferCanvas={true}>
+                  <MapController regionObj={activeRegionObj} resetToken={resetMapToken} />
+                  <TileLayer url={activeBasemap.url} attribution={activeBasemap.attribution} />
+                  {filteredGeoJson && (
+                    <HazardGeoJsonLayer
+                      data={filteredGeoJson}
+                      activeLayer="probability"
+                      showAdaptiveMesh={false}
+                      onlyCoarse={true}
+                      regionKey={`coarse-${region}-${stats.simId}`}
+                    />
+                  )}
+                </MapContainer>
+                <div className="map-legend">
+                  <strong>Before: Coarse Base Grid ({stats.grid.baseCells.toLocaleString()} cells)</strong>
+                </div>
+              </div>
+
+              <div className="map-frame">
+                <MapContainer center={activeRegionObj.center} zoom={activeRegionObj.zoom} minZoom={5} preferCanvas={true}>
+                  <MapController regionObj={activeRegionObj} resetToken={resetMapToken} />
+                  <TileLayer url={activeBasemap.url} attribution={activeBasemap.attribution} />
+                  {filteredGeoJson && (
+                    <HazardGeoJsonLayer
+                      data={filteredGeoJson}
+                      activeLayer="probability"
+                      showAdaptiveMesh={true}
+                      onlyCoarse={false}
+                      regionKey={`refined-${region}-${stats.simId}`}
+                    />
+                  )}
+                </MapContainer>
+                <div className="map-legend">
+                  <strong>After: Adaptive Refined Grid ({stats.grid.refinedCells.toLocaleString()} cells)</strong>
+                </div>
+              </div>
+            </div>
+          </>
+        )}
+
+        {/* 7. SCENARIO LAB (PATENT FIG. 7) */}
+        {activeNav === 'scenarios' && (
+          <>
+            <div className="card">
+              <h2 className="section-heading">Scenario Lab — What-If Rainfall Testing (Patent Fig. 7)</h2>
+              <p className="section-desc">
+                Test hypothetical rainfall scenarios independently without changing Live Monitoring data. Illustrative presets are test inputs, not official disaster thresholds.
+              </p>
+
+              <div className="grid-3" style={{ marginTop: 14 }}>
+                <div className="slider-field">
+                  <div className="slider-head">
+                    <span>Custom Rain Intensity</span>
+                    <strong>{rainInput} mm/day</strong>
+                  </div>
+                  <input type="range" min="0" max="400" step="5" value={rainInput} onChange={(e) => setRainInput(Number(e.target.value))} />
+                </div>
+                <div className="slider-field">
+                  <div className="slider-head">
+                    <span>Duration</span>
+                    <strong>{durationDays} days</strong>
+                  </div>
+                  <input type="range" min="1" max="21" step="1" value={durationDays} onChange={(e) => setDurationDays(Number(e.target.value))} />
+                </div>
+                <div className="slider-field">
+                  <div className="slider-head">
+                    <span>Initial Soil Wetness &amp; Threshold</span>
+                    <strong>{Math.round(initialSat * 100)}% / {refineThresh.toFixed(2)}</strong>
+                  </div>
+                  <div style={{ display: 'flex', gap: 8 }}>
+                    <input type="range" min="0" max="0.8" step="0.05" value={initialSat} onChange={(e) => setInitialSat(Number(e.target.value))} />
+                    <input type="range" min="0.25" max="0.75" step="0.02" value={refineThresh} onChange={(e) => setRefineThresh(Number(e.target.value))} />
+                  </div>
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 14 }}>
+                <button
+                  className="btn-secondary"
+                  onClick={() => {
+                    setMode('dynamic');
+                    setRainInput(30);
+                    runSimulation({ targetMode: 'dynamic', targetRain: 30 });
+                  }}
+                >
+                  Normal Rain (30 mm/day)
+                </button>
+                <button
+                  className="btn-secondary"
+                  onClick={() => {
+                    setMode('dynamic');
+                    setRainInput(120);
+                    runSimulation({ targetMode: 'dynamic', targetRain: 120 });
+                  }}
+                >
+                  Heavy Rain (120 mm/day)
+                </button>
+                <button
+                  className="btn-primary"
+                  onClick={() => {
+                    setMode('dynamic');
+                    setRainInput(240);
+                    runSimulation({ targetMode: 'dynamic', targetRain: 240 });
+                  }}
+                >
+                  <Sparkles size={14} /> Extreme Rain (240 mm/day)
+                </button>
+                <button
+                  className="btn-secondary"
+                  onClick={() => {
+                    setMode('dynamic');
+                    runSimulation({ targetMode: 'dynamic', targetRain: rainInput });
+                  }}
+                >
+                  Run Custom Scenario
+                </button>
+              </div>
+            </div>
+
+            {stats?.scenarios && (
+              <>
+                <div className="card">
+                  <h3>Area-Weighted Scenario Comparison ({activeRegionObj.name})</h3>
+                  <table className="data-table">
+                    <thead>
+                      <tr>
+                        <th>Scenario</th>
+                        <th>Mean Hazard</th>
+                        <th>Max Hazard</th>
+                        <th>High-Risk Area (km²)</th>
+                        <th>High/Extreme Cells</th>
+                        <th>Grid Size (Refined)</th>
+                        <th>Soil Saturation</th>
+                        <th>Compute Time</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {['normal', 'heavy', 'extreme'].map((k) => {
+                        const s = stats.scenarios[k];
+                        return (
+                          <tr key={k}>
+                            <td style={{ fontWeight: 700, textTransform: 'capitalize' }}>{k} Rainfall</td>
+                            <td className="mono">{s.meanProb.toFixed(3)}</td>
+                            <td className="mono">{s.maxProb.toFixed(3)}</td>
+                            <td className="mono">{s.highRiskAreaKm2} km²</td>
+                            <td className="mono">{s.riskCounts.high + s.riskCounts.extreme}</td>
+                            <td className="mono">{s.totalCells.toLocaleString()}</td>
+                            <td className="mono">{s.meanSaturation}</td>
+                            <td className="mono">{s.computeMs} ms</td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+
+                <div className="grid-2">
+                  <div className="card">
+                    <h3>High-Risk Area Expansion (km²)</h3>
+                    <Plot
+                      data={[
+                        {
+                          type: 'bar',
+                          x: ['Normal', 'Heavy', 'Extreme'],
+                          y: [
+                            stats.scenarios.normal.highRiskAreaKm2,
+                            stats.scenarios.heavy.highRiskAreaKm2,
+                            stats.scenarios.extreme.highRiskAreaKm2,
+                          ],
+                          marker: { color: ['#16a34a', '#ca8a04', '#dc2626'] },
+                        },
+                      ]}
+                      layout={{
+                        paper_bgcolor: 'transparent',
+                        plot_bgcolor: 'transparent',
+                        margin: { l: 52, r: 16, t: 12, b: 36 },
+                        yaxis: { title: 'km²' },
+                      }}
+                      useResizeHandler
+                      style={{ width: '100%', height: 270 }}
+                      config={{ displaylogo: false, responsive: true }}
+                    />
+                  </div>
+                  <div className="card">
+                    <h3>Adaptive Cell Refinement Growth</h3>
                     <Plot
                       data={[
                         {
@@ -1041,7 +1326,7 @@ export default function App() {
                             stats.scenarios.heavy.levels.L0 || 0,
                             stats.scenarios.extreme.levels.L0 || 0,
                           ],
-                          marker: { color: '#374151' },
+                          marker: { color: '#a8c3b0' },
                         },
                         {
                           type: 'bar',
@@ -1052,7 +1337,7 @@ export default function App() {
                             stats.scenarios.heavy.levels.L1 || 0,
                             stats.scenarios.extreme.levels.L1 || 0,
                           ],
-                          marker: { color: '#2dd4bf' },
+                          marker: { color: '#438bb8' },
                         },
                         {
                           type: 'bar',
@@ -1063,203 +1348,194 @@ export default function App() {
                             stats.scenarios.heavy.levels.L2 || 0,
                             stats.scenarios.extreme.levels.L2 || 0,
                           ],
-                          marker: { color: '#f43f5e' },
+                          marker: { color: '#285c4d' },
                         },
                       ]}
                       layout={{
                         barmode: 'stack',
                         paper_bgcolor: 'transparent',
                         plot_bgcolor: 'transparent',
-                        font: { color: '#d1d5db', size: 11 },
-                        margin: { l: 48, r: 16, t: 12, b: 36 },
-                        legend: { orientation: 'h', y: -0.2 },
-                      }}
-                      useResizeHandler
-                      style={{ width: '100%', height: 290 }}
-                      config={{ displaylogo: false, responsive: true }}
-                    />
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {activeTab === 'analytics' && stats && (
-              <div className="panel-scroll">
-                <div className="grid-2">
-                  <div className="card-box">
-                    <h3>Probability Histogram & Cumulative Distribution ([0119])</h3>
-                    <Plot
-                      data={[
-                        {
-                          type: 'bar',
-                          name: 'Spatial Units',
-                          x: stats.distribution.bin_edges.slice(0, -1),
-                          y: stats.distribution.counts,
-                          marker: { color: '#2dd4bf' },
-                        },
-                        {
-                          type: 'scatter',
-                          mode: 'lines+markers',
-                          name: 'CDF',
-                          yaxis: 'y2',
-                          x: stats.distribution.bin_edges.slice(0, -1),
-                          y: stats.distribution.cdf,
-                          line: { color: '#f59e0b', width: 2.5 },
-                        },
-                      ]}
-                      layout={{
-                        paper_bgcolor: 'transparent',
-                        plot_bgcolor: 'transparent',
-                        font: { color: '#d1d5db', size: 11 },
-                        margin: { l: 48, r: 48, t: 12, b: 36 },
-                        xaxis: { title: 'Hazard Probability' },
-                        yaxis: { title: 'Units' },
-                        yaxis2: { title: 'CDF', overlaying: 'y', side: 'right', range: [0, 1] },
-                        legend: { orientation: 'h', y: -0.22 },
-                      }}
-                      useResizeHandler
-                      style={{ width: '100%', height: 290 }}
-                      config={{ displaylogo: false, responsive: true }}
-                    />
-                  </div>
-
-                  <div className="card-box">
-                    <h3>Temporal Digital Twin Evolution (Rainfall → Hazard)</h3>
-                    <Plot
-                      data={[
-                        {
-                          type: 'bar',
-                          name: 'Mean Rain (mm)',
-                          x: stats.timeline.map((t) => `T${t.step}`),
-                          y: stats.timeline.map((t) => t.mean_rain_mm),
-                          marker: { color: 'rgba(56, 189, 248, 0.45)' },
-                        },
-                        {
-                          type: 'scatter',
-                          mode: 'lines+markers',
-                          name: 'P95 Hazard Prob',
-                          yaxis: 'y2',
-                          x: stats.timeline.map((t) => `T${t.step}`),
-                          y: stats.timeline.map((t) => t.p95_prob),
-                          line: { color: '#f43f5e', width: 2.5 },
-                        },
-                        {
-                          type: 'scatter',
-                          mode: 'lines',
-                          name: 'Mean Prob',
-                          yaxis: 'y2',
-                          x: stats.timeline.map((t) => `T${t.step}`),
-                          y: stats.timeline.map((t) => t.mean_prob),
-                          line: { color: '#fbbf24', width: 2, dash: 'dot' },
-                        },
-                      ]}
-                      layout={{
-                        paper_bgcolor: 'transparent',
-                        plot_bgcolor: 'transparent',
-                        font: { color: '#d1d5db', size: 11 },
-                        margin: { l: 48, r: 48, t: 12, b: 36 },
-                        yaxis: { title: 'Rainfall (mm)' },
-                        yaxis2: { title: 'Probability', overlaying: 'y', side: 'right', range: [0, 1] },
-                        legend: { orientation: 'h', y: -0.22 },
-                      }}
-                      useResizeHandler
-                      style={{ width: '100%', height: 290 }}
-                      config={{ displaylogo: false, responsive: true }}
-                    />
-                  </div>
-                </div>
-
-                <div className="grid-2">
-                  <div className="card-box">
-                    <h3>Module Execution Timings (Sub-Second Breakdown)</h3>
-                    <Plot
-                      data={[
-                        {
-                          type: 'bar',
-                          orientation: 'h',
-                          x: [
-                            stats.timings.terrain_ms,
-                            stats.timings.grid_ms,
-                            stats.timings.graph_ms,
-                            stats.timings.rainfall_ms,
-                            stats.timings.simulation_ms,
-                            stats.timings.refinement_ms,
-                            stats.timings.scenario_ms,
-                            stats.timings.serialize_ms,
-                          ],
-                          y: [
-                            '100 Terrain DEM',
-                            '102 Base Grid',
-                            '104 Directed Graph',
-                            '106 Rainfall Stream',
-                            '108/110 Physics Engine',
-                            '112 Adaptive Refinement',
-                            '700 Scenarios (3×)',
-                            '114 GeoJSON & 3D',
-                          ],
-                          marker: { color: '#2dd4bf' },
-                        },
-                      ]}
-                      layout={{
-                        paper_bgcolor: 'transparent',
-                        plot_bgcolor: 'transparent',
-                        font: { color: '#d1d5db', size: 11 },
-                        margin: { l: 150, r: 24, t: 10, b: 36 },
-                        xaxis: { title: 'Milliseconds (ms)' },
+                        margin: { l: 52, r: 16, t: 12, b: 36 },
                       }}
                       useResizeHandler
                       style={{ width: '100%', height: 270 }}
                       config={{ displaylogo: false, responsive: true }}
                     />
                   </div>
-
-                  <div className="card-box">
-                    <h3>Patent Alignment & Static Export</h3>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 7, fontSize: '0.77rem', color: 'var(--text-secondary)' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                        <CheckCircle2 size={14} color="#10b981" /> Directed Graph G=(V,E) with CSR sparse downhill flow
-                      </div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                        <CheckCircle2 size={14} color="#10b981" /> Rainfall Memory State with temporal accumulation & decay
-                      </div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                        <CheckCircle2 size={14} color="#10b981" /> Dual Flood + Landslide + Soil Saturation + Resistance
-                      </div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                        <CheckCircle2 size={14} color="#10b981" /> Quadtree Adaptive Refinement + Claim 8 Graph Re-evaluation
-                      </div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                        <CheckCircle2 size={14} color="#10b981" /> Per-Scenario Dynamic Refinement (Claim 9)
-                      </div>
-                    </div>
-                    <button
-                      className="primary-run-btn"
-                      style={{ marginTop: 14, width: '100%', justifyContent: 'center' }}
-                      onClick={handleGeneratePlots}
-                      disabled={plotsLoading}
-                    >
-                      {plotsLoading ? 'Rendering PNGs...' : 'Export Static Publication Plots (PNG)'}
-                    </button>
-                  </div>
                 </div>
+              </>
+            )}
+          </>
+        )}
 
-                {plots && plots.length > 0 && (
-                  <div className="plots-wrap">
-                    {plots.map((p) => (
-                      <img
-                        key={p}
-                        src={`${p}?t=${Date.now()}`}
-                        alt="Generated patent hazard plot"
-                        className="plot-img"
-                      />
+        {/* 8. HISTORICAL EVENTS */}
+        {activeNav === 'historical' && (
+          <>
+            <div className="card">
+              <h2 className="section-heading">Historical Replay &amp; Recorded Disaster Archive</h2>
+              <p className="section-desc">
+                Replay archived CHIRPS daily rainfall (<strong>Supported Archive: August 1–30, 2018</strong>) and compare modeled hazards against {eventsData.count} recorded disaster locations in {activeRegionObj.name} (from {eventsData.total_dataset_rows} total India records).
+              </p>
+              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12, marginTop: 12 }}>
+                <label style={{ fontSize: '0.82rem' }}>
+                  Start Date:{' '}
+                  <input
+                    type="date"
+                    min="2018-08-01"
+                    max="2018-08-30"
+                    value={histStart}
+                    onChange={(e) => setHistStart(e.target.value)}
+                  />
+                </label>
+                <label style={{ fontSize: '0.82rem' }}>
+                  End Date:{' '}
+                  <input
+                    type="date"
+                    min="2018-08-01"
+                    max="2018-08-30"
+                    value={histEnd}
+                    onChange={(e) => setHistEnd(e.target.value)}
+                  />
+                </label>
+                <button
+                  className="btn-primary"
+                  onClick={() => {
+                    setMode('historical');
+                    runSimulation({
+                      targetMode: 'historical',
+                      targetStart: histStart,
+                      targetEnd: histEnd,
+                    });
+                  }}
+                >
+                  Replay Historical Window
+                </button>
+              </div>
+            </div>
+
+            <div className="card">
+              <h3>Recorded Historical Events in {activeRegionObj.name}</h3>
+              <div style={{ maxHeight: 360, overflowY: 'auto' }}>
+                <table className="data-table">
+                  <thead>
+                    <tr>
+                      <th>Year</th>
+                      <th>Type</th>
+                      <th>Location</th>
+                      <th>Coordinates</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {eventsData.events.slice(0, 40).map((ev, i) => (
+                      <tr key={i}>
+                        <td className="mono">{ev.year}</td>
+                        <td style={{ textTransform: 'capitalize' }}>{ev.type}</td>
+                        <td>{ev.location}</td>
+                        <td className="mono">{ev.lat}, {ev.lon}</td>
+                      </tr>
                     ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </>
+        )}
+
+        {/* 9. RESEARCH & VALIDATION */}
+        {activeNav === 'research' && stats && (
+          <>
+            <div className="grid-2">
+              <div className="card">
+                <h3>Hazard Probability Distribution &amp; CDF ([0119])</h3>
+                <Plot
+                  data={[
+                    {
+                      type: 'bar',
+                      name: 'Spatial Units',
+                      x: stats.distribution.bin_edges.slice(0, -1),
+                      y: stats.distribution.counts,
+                      marker: { color: '#285c4d' },
+                    },
+                    {
+                      type: 'scatter',
+                      mode: 'lines+markers',
+                      name: 'Cumulative (CDF)',
+                      yaxis: 'y2',
+                      x: stats.distribution.bin_edges.slice(0, -1),
+                      y: stats.distribution.cdf,
+                      line: { color: '#438bb8', width: 2.5 },
+                    },
+                  ]}
+                  layout={{
+                    paper_bgcolor: 'transparent',
+                    plot_bgcolor: 'transparent',
+                    margin: { l: 45, r: 45, t: 10, b: 36 },
+                    xaxis: { title: 'Hazard Score' },
+                    yaxis: { title: 'Cell Count' },
+                    yaxis2: { overlaying: 'y', side: 'right', range: [0, 1] },
+                  }}
+                  useResizeHandler
+                  style={{ width: '100%', height: 270 }}
+                  config={{ displaylogo: false, responsive: true }}
+                />
+              </div>
+
+              <div className="card">
+                <h3>Machine Learning &amp; Physics Operating Mode</h3>
+                <p className="section-desc" style={{ fontSize: '0.82rem', marginBottom: 10 }}>
+                  <strong>Active Engine:</strong> {stats.operatingMode || mlStatus?.active_engine}
+                  {stats.mlActive && (
+                    <span> · Mean XGBoost Score: <strong className="mono">{stats.mlMeanScore}</strong> (70% Physics / 30% XGBoost)</span>
+                  )}
+                </p>
+                {mlStatus?.reason && (
+                  <div className="card-sand" style={{ fontSize: '0.8rem', marginBottom: 10 }}>
+                    <strong>Honest Disclosure:</strong> {mlStatus.reason}
                   </div>
                 )}
+                <p className="section-desc" style={{ fontSize: '0.8rem' }}>
+                  <strong>Equations:</strong>
+                  <br />• Rainfall Memory: <code className="mono">M(t) = 0.72 · M(t−1) + R(t)</code>
+                  <br />• Downhill Graph Flow: <code className="mono">F_ij = k_i · (e_i − e_j)</code>
+                  <br />• Composite Risk: <code className="mono">0.55 · Flood + 0.45 · Landslide + 0.18 · (Flood × Landslide)</code>
+                </p>
+                <button className="btn-primary" style={{ marginTop: 12 }} onClick={handleExportPlots} disabled={plotsLoading}>
+                  <Download size={14} /> {plotsLoading ? 'Generating PNGs...' : 'Export Publication PNG Plots'}
+                </button>
+              </div>
+            </div>
+
+            {plots && plots.length > 0 && (
+              <div className="grid-3">
+                {plots.map((p) => (
+                  <img key={p} src={`${p}?t=${Date.now()}`} alt="Generated hazard map" style={{ width: '100%', borderRadius: 10, border: '1px solid var(--border-color)' }} />
+                ))}
               </div>
             )}
+          </>
+        )}
+
+        {/* 10. ABOUT & HELP */}
+        {activeNav === 'about' && (
+          <div className="card" style={{ maxWidth: 920 }}>
+            <h2 className="section-heading">About TerrainTwin Studio</h2>
+            <p className="section-desc" style={{ marginBottom: 14 }}>
+              Developed at Vellore Institute of Technology (VIT) based on Indian Patent Application 202641065384 (Publication IN202641065384 A1, not yet a granted patent).
+            </p>
+            <h3>How to Use (Guided Demonstration)</h3>
+            <ol style={{ color: 'var(--text-primary)', fontSize: '0.88rem', lineHeight: 1.7 }}>
+              <li><strong>Choose a Region:</strong> Pick Uttarakhand, Western Ghats, or Assam at the top.</li>
+              <li><strong>Check Live Conditions:</strong> Click <em>Live Conditions</em> to inspect real Open-Meteo rainfall and soil moisture.</li>
+              <li><strong>Explore Risk Maps &amp; 3D Terrain:</strong> Switch between Flood, Landslide, and Combined Danger levels.</li>
+              <li><strong>See How Water Flows:</strong> Click any area to trace uphill water sources and downhill drainage paths.</li>
+              <li><strong>Compare Scenarios:</strong> Use <em>Scenario Lab</em> to see how heavy or extreme rain expands high-risk areas and triggers <em>Smart Terrain Detail</em>.</li>
+            </ol>
+            <div className="card-sand" style={{ marginTop: 12, fontSize: '0.84rem' }}>
+              <strong>Predicted Risk vs. Confirmed Disasters:</strong> Colored hazard zones show modeled susceptibility under simulated rainfall and terrain slope. Blue/orange dots show actual recorded historical disaster locations from the India archive. This system is a research prototype and should not be used alone for emergency evacuation decisions.
+            </div>
           </div>
-        </section>
-      </div>
+        )}
+      </main>
     </div>
   );
 }

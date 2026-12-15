@@ -1,14 +1,14 @@
 import csv
 import json
-import os
 from pathlib import Path
+from typing import Optional
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from core.terrain import REGION_CONFIG
 from main import run_digital_twin
@@ -17,11 +17,12 @@ from main import run_digital_twin
 BASE_DIR = Path(__file__).resolve().parent
 OUTPUTS_DIR = BASE_DIR / "outputs"
 DATA_DIR = BASE_DIR / "data"
+ML_DIR = BASE_DIR / "ml_models"
 FRONTEND_DIST = BASE_DIR / "frontend" / "dist"
 
 OUTPUTS_DIR.mkdir(parents=True, exist_ok=True)
 
-app = FastAPI(title="Adaptive Terrain Graph Multi-Hazard Digital Twin API", version="2.0.0")
+app = FastAPI(title="TerrainTwin Studio — Adaptive Terrain Graph API", version="2.1.0")
 
 app.add_middleware(GZipMiddleware, minimum_size=1000)
 app.add_middleware(
@@ -34,28 +35,68 @@ app.add_middleware(
 
 app.mount("/outputs", StaticFiles(directory=str(OUTPUTS_DIR)), name="outputs")
 
-# Fast in-process memory cache for instant historical switches
 _RESULT_CACHE: dict[str, dict] = {}
+_GRAPH_REGISTRY: dict[str, dict] = {}
 
 
 class SimulationRequest(BaseModel):
     region: str = "uttarakhand"
     mode: str = "historical"
-    rainfall: float = 100.0
-    duration_days: int = 7
-    initial_saturation: float = 0.15
-    refine_threshold: float = 0.48
-    max_depth: int = 2
+    rainfall: float = Field(default=100.0, ge=0.0, le=500.0)
+    duration_days: int = Field(default=7, ge=1, le=30)
+    initial_saturation: float = Field(default=0.15, ge=0.0, le=1.0)
+    refine_threshold: float = Field(default=0.48, ge=0.1, le=0.95)
+    max_depth: int = Field(default=2, ge=1, le=3)
+    start_date: Optional[str] = None
+    end_date: Optional[str] = None
     generate_plots: bool = False
     force_refresh: bool = False
 
 
 @app.get("/api/health")
 def health():
+    try:
+        import xgboost  # noqa: F401
+        import sklearn  # noqa: F401
+        ml_runtime_ok = True
+    except Exception:
+        ml_runtime_ok = False
+
     return {
         "status": "ok",
         "regions": list(REGION_CONFIG.keys()),
         "modes": ["historical", "live", "dynamic"],
+        "ml_runtime_available": ml_runtime_ok,
+        "ml_artifact_exists": (ML_DIR / "ml_risk_model.pkl").exists(),
+    }
+
+
+@app.get("/api/ml-status")
+def ml_status():
+    """Honest report of ML artifact & runtime dependency availability."""
+    feat_csv = ML_DIR / "feature_importance.csv"
+    importances = []
+    if feat_csv.exists():
+        with open(feat_csv, "r", encoding="utf-8") as f:
+            for row in csv.DictReader(f):
+                importances.append({
+                    "feature": row.get("feature"),
+                    "importance": round(float(row.get("importance", 0.0)), 4),
+                })
+
+    try:
+        import xgboost  # noqa: F401
+        import sklearn  # noqa: F401
+        runtime_ready = True
+    except Exception:
+        runtime_ready = False
+
+    return {
+        "artifact_present": (ML_DIR / "ml_risk_model.pkl").exists(),
+        "runtime_ready": runtime_ready,
+        "active_engine": "Physics-Based Adaptive Terrain Graph" if not runtime_ready else "Hybrid Physics + XGBoost",
+        "reason": None if runtime_ready else "xgboost and scikit-learn are not installed in the active Python environment; using calibrated physics engine.",
+        "documented_features": importances,
     }
 
 
@@ -78,13 +119,15 @@ def get_historical_events(region: str):
 
     csv_path = DATA_DIR / "finalss_india_flood_landslide.csv"
     if not csv_path.exists():
-        return {"region": region, "events": []}
+        return {"region": region, "total_dataset_rows": 0, "count": 0, "events": []}
 
     min_lat, max_lat, min_lon, max_lon = REGION_CONFIG[region]["strict_bbox"]
     events = []
+    total_rows = 0
     with open(csv_path, "r", encoding="utf-8", errors="ignore") as f:
         reader = csv.DictReader(f)
         for row in reader:
+            total_rows += 1
             try:
                 lat = float(row.get("latitude") or "")
                 lon = float(row.get("longitude") or "")
@@ -99,17 +142,67 @@ def get_historical_events(region: str):
                     "lon": round(lon, 4),
                 })
 
-    return {"region": region, "count": len(events), "events": events[:300]}
+    return {
+        "region": region,
+        "total_dataset_rows": total_rows,
+        "count": len(events),
+        "events": events[:300],
+    }
+
+
+@app.get("/api/graph-neighbors")
+def get_graph_neighbors(sim_id: str, cell_id: int):
+    """Return actual upstream and downstream terrain graph neighbors for a node."""
+    entry = _GRAPH_REGISTRY.get(sim_id)
+    if not entry:
+        raise HTTPException(status_code=404, detail="Simulation graph not in active registry")
+
+    grid = entry["grid"]
+    graph = entry["graph"]
+    state = entry["state"]
+    n = len(grid["cell_id"])
+    if cell_id < 0 or cell_id >= n:
+        raise HTTPException(status_code=400, detail="Invalid cell_id")
+
+    src = graph["src"]
+    dst = graph["dst"]
+    up_ids = src[dst == cell_id].tolist()
+    down_ids = dst[src == cell_id].tolist()
+
+    def _node_summary(idx: int):
+        return {
+            "cell_id": int(idx),
+            "lat": round(float(grid["lat"][idx]), 4),
+            "lon": round(float(grid["lon"][idx]), 4),
+            "elev": round(float(grid["elevation"][idx]), 1),
+            "slope": round(float(grid["slope"][idx]), 2),
+            "flood": round(float(state["flood_prob"][idx]), 4),
+            "probability": round(float(state["probability"][idx]), 4),
+            "level": int(grid["level"][idx]),
+        }
+
+    return {
+        "node": _node_summary(cell_id),
+        "upstream": [_node_summary(i) for i in up_ids[:12]],
+        "downstream": [_node_summary(i) for i in down_ids[:12]],
+    }
 
 
 @app.post("/api/simulate")
 def simulate(req: SimulationRequest):
     if req.region not in REGION_CONFIG:
-        raise HTTPException(status_code=400, detail="Invalid region")
+        raise HTTPException(status_code=400, detail=f"Invalid region: {req.region}")
     if req.mode not in ("historical", "live", "dynamic"):
-        raise HTTPException(status_code=400, detail="Invalid mode")
+        raise HTTPException(status_code=400, detail=f"Invalid mode: {req.mode}")
+    if req.mode == "historical":
+        for dt_label, dt_val in (("start_date", req.start_date), ("end_date", req.end_date)):
+            if dt_val is not None and not ("2018-08-01" <= dt_val <= "2018-08-30"):
+                raise HTTPException(
+                    status_code=400,
+                    detail=f"Unsupported {dt_label} '{dt_val}'. Available CHIRPS archive is 2018-08-01 to 2018-08-30.",
+                )
 
-    cache_key = f"{req.region}:{req.mode}:{req.generate_plots}"
+    cache_key = f"{req.region}:{req.mode}:{req.start_date}:{req.end_date}:{req.refine_threshold}:{req.generate_plots}"
     if req.mode == "historical" and not req.force_refresh and cache_key in _RESULT_CACHE:
         cached = _RESULT_CACHE[cache_key]
         return {**cached, "cacheHit": True}
@@ -125,10 +218,25 @@ def simulate(req: SimulationRequest):
             max_depth=req.max_depth,
             skip_plots=not req.generate_plots,
             base_dir=BASE_DIR,
+            start_date=req.start_date,
+            end_date=req.end_date,
+            force_refresh=req.force_refresh,
         )
+        runtime_objs = result.pop("_runtime", None)
+        sim_id = result["stats"]["simId"]
+        if runtime_objs:
+            _GRAPH_REGISTRY[sim_id] = runtime_objs
+            if len(_GRAPH_REGISTRY) > 12:
+                oldest = next(iter(_GRAPH_REGISTRY))
+                _GRAPH_REGISTRY.pop(oldest, None)
+
         if req.mode == "historical":
             _RESULT_CACHE[cache_key] = result
         return {**result, "cacheHit": False}
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc))
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
     except Exception as exc:
         raise HTTPException(status_code=500, detail=f"Simulation failed: {exc}")
 
