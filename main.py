@@ -101,6 +101,12 @@ def build_3d_terrain_surface(
     elev_masked = np.where(valid_mask, elev_flat, np.nan).reshape(size, size)
     z_grid = [[None if not np.isfinite(v) else round(float(v), 1) for v in row] for row in elev_masked]
 
+    flow_norm = np.log1p(np.maximum(grid["flow_acc"], 0.0))
+    flow_max = max(float(np.max(flow_norm)), 1.0)
+    flow_scaled = (flow_norm / flow_max).astype(np.float32)
+
+    slope_scaled = np.clip(grid["slope"] / 60.0, 0.0, 1.0).astype(np.float32)
+
     return {
         "size": size,
         "x_km": [round(float((x - minx) / 1000.0), 1) for x in xs],
@@ -110,6 +116,8 @@ def build_3d_terrain_surface(
         "flood": _map_field(state["flood_prob"]),
         "landslide": _map_field(state["landslide_prob"]),
         "composite": _map_field(state["composite_risk"]),
+        "slope_norm": _map_field(slope_scaled),
+        "flow_norm": _map_field(flow_scaled),
         "elev_min": float(np.nanmin(elev_masked)) if np.any(valid_mask) else 0.0,
         "elev_max": float(np.nanmax(elev_masked)) if np.any(valid_mask) else 1000.0,
     }
@@ -435,10 +443,11 @@ def run_digital_twin(
             "max_total_mm": float(np.max(np.sum(rain_steps, axis=0))),
         })
     elif mode == "live":
-        rain_steps, live_meta = fetch_live_rainfall_grid(
+        rain_steps, live_soil, live_meta = fetch_live_rainfall_grid(
             region, cfg["strict_bbox"], base_grid["lon"], base_grid["lat"]
         )
         rainfall_meta.update(live_meta)
+        effective_init_sat = float(np.mean(live_soil))
     else:
         steps = max(1, min(30, int(duration_days)))
         daily_mm = max(0.0, min(500.0, float(rain_input)))
@@ -452,7 +461,11 @@ def run_digital_twin(
             "mean_total_mm": float(daily_mm * steps),
             "max_total_mm": float(np.max(np.sum(rain_steps, axis=0))),
         })
+        effective_init_sat = initial_saturation
     timings["rainfall_ms"] = round((time.perf_counter() - t0) * 1000, 1)
+
+    if mode == "historical":
+        effective_init_sat = 0.05
 
     # 5. Rainfall Memory (108) + Hazard Computation Engine (110)
     write_progress(60, "Propagating rainfall memory & hydrological graph flow...", base_path)
@@ -461,7 +474,7 @@ def run_digital_twin(
         base_grid,
         base_graph,
         rain_steps,
-        initial_saturation=initial_saturation if mode == "dynamic" else 0.05,
+        initial_saturation=effective_init_sat,
         decay=0.72,
         record_timeline=True,
     )
