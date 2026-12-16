@@ -71,30 +71,48 @@ def build_3d_terrain_surface(
     terrain_bundle: dict,
     grid: dict,
     state: dict,
-    size: int = 56,
+    size: int = 80,
+    scenario_states: dict | None = None,
 ) -> dict:
     """
-    Sample real region DEM elevation and map simulated hazard probabilities
-    onto a structured (size x size) surface for 3D Digital Twin visualization ([0129]).
+    Sample real region DEM elevation using bilinear interpolation and map simulated
+    hazard probabilities onto a structured (size x size) surface for 3D Digital Twin
+    visualization ([0129]).  Upgraded: 80×80 mesh, bilinear DEM sampling, curvature
+    field, scenario delta layer, and top flow-ridge polylines.
     """
     minx, miny, maxx, maxy = terrain_bundle["bounds"]
     xs = np.linspace(minx, maxx, size)
     ys = np.linspace(miny, maxy, size)
     gx, gy = np.meshgrid(xs, ys)
 
-    # Sample DEM elevation directly
+    # --- Bilinear DEM interpolation (smoother terrain than nearest-neighbor) ---
     inv_t = ~terrain_bundle["transform"]
-    cols, rows = inv_t * (gx.ravel(), gy.ravel())
-    dem = terrain_bundle["dem"]
-    r_idx = np.clip(np.round(rows).astype(np.int32), 0, dem.shape[0] - 1)
-    c_idx = np.clip(np.round(cols).astype(np.int32), 0, dem.shape[1] - 1)
-    elev_flat = dem[r_idx, c_idx].astype(np.float32)
+    cols_f, rows_f = inv_t * (gx.ravel(), gy.ravel())
+    dem = terrain_bundle["dem"].astype(np.float32)
+    H, W = dem.shape
+
+    r0 = np.clip(np.floor(rows_f).astype(np.int32), 0, H - 2)
+    c0 = np.clip(np.floor(cols_f).astype(np.int32), 0, W - 2)
+    dr = np.clip(rows_f - r0, 0.0, 1.0)
+    dc = np.clip(cols_f - c0, 0.0, 1.0)
+
+    v00 = dem[r0, c0]
+    v01 = dem[r0, c0 + 1]
+    v10 = dem[r0 + 1, c0]
+    v11 = dem[r0 + 1, c0 + 1]
+    # Bilinear blend; treat nodata/negative as 0
+    elev_flat = (
+        v00 * (1 - dr) * (1 - dc)
+        + v01 * (1 - dr) * dc
+        + v10 * dr * (1 - dc)
+        + v11 * dr * dc
+    ).astype(np.float32)
     elev_flat = np.where(np.isfinite(elev_flat) & (elev_flat > 0.0), elev_flat, 0.0)
 
-    # Nearest-cell interpolation of simulated hazards onto the 3D mesh
+    # --- Nearest-cell hazard mapping ---
     tree = cKDTree(np.column_stack((grid["cx"], grid["cy"])))
     dists, nn_idx = tree.query(np.column_stack((gx.ravel(), gy.ravel())))
-    max_dist = float(np.max(grid["res_m"])) * 1.4
+    max_dist = float(np.max(grid["res_m"])) * 1.5
     valid_mask = (dists <= max_dist) & (elev_flat > 0.5)
 
     def _map_field(arr):
@@ -106,15 +124,51 @@ def build_3d_terrain_surface(
     z_grid = [[None if not np.isfinite(v) else round(float(v), 1) for v in row] for row in elev_masked]
 
     flow_norm = np.log1p(np.maximum(grid["flow_acc"], 0.0))
-    flow_max = max(float(np.max(flow_norm)), 1.0)
+    flow_max = max(float(np.nanmax(flow_norm)), 1.0)
     flow_scaled = (flow_norm / flow_max).astype(np.float32)
 
     slope_scaled = np.clip(grid["slope"] / 60.0, 0.0, 1.0).astype(np.float32)
 
-    return {
+    # Curvature: normalise to [0, 1]; positive = convex ridge, negative = concave channel
+    curv = grid.get("curvature", np.zeros(len(grid["cx"]), dtype=np.float32))
+    curv_abs_max = max(float(np.nanmax(np.abs(curv))), 1e-6)
+    curv_scaled = np.clip((curv / curv_abs_max + 1.0) * 0.5, 0.0, 1.0).astype(np.float32)
+
+    # --- Scenario delta (heavy rain risk − normal rain risk, clamped to [0,1]) ---
+    scenario_delta_field = None
+    if scenario_states is not None:
+        normal_p = scenario_states.get("normal_prob")
+        heavy_p = scenario_states.get("heavy_prob")
+        if normal_p is not None and heavy_p is not None:
+            delta = np.clip(heavy_p - normal_p, 0.0, 1.0).astype(np.float32)
+            scenario_delta_field = _map_field(delta)
+
+    # --- Top flow-ridge polylines for the flow corridor 3D layer ---
+    # Pick the top-N cells by flow accumulation and emit their (x_km, y_km, elev) coords
+    # grouped into continuous ridge segments by sorting along each row's flow direction.
+    flow_acc = np.maximum(grid["flow_acc"], 0.0)
+    flow_thresh = float(np.percentile(flow_acc, 85))
+    ridge_mask = flow_acc >= flow_thresh
+    ridge_cx = grid["cx"][ridge_mask]
+    ridge_cy = grid["cy"][ridge_mask]
+    ridge_elev = grid["elevation"][ridge_mask]
+    ridge_flow = flow_acc[ridge_mask]
+
+    # Sort descending by flow so the heaviest channels appear first
+    sort_order = np.argsort(-ridge_flow)[:400]
+    ridge_points = []
+    for i in sort_order:
+        x_km = round(float((ridge_cx[i] - minx) / 1000.0), 2)
+        y_km = round(float((ridge_cy[i] - miny) / 1000.0), 2)
+        e = float(ridge_elev[i])
+        ridge_points.append([x_km, y_km, round(e, 1)])
+
+    elev_valid = elev_masked[np.isfinite(elev_masked)]
+
+    result = {
         "size": size,
-        "x_km": [round(float((x - minx) / 1000.0), 1) for x in xs],
-        "y_km": [round(float((y - miny) / 1000.0), 1) for y in ys],
+        "x_km": [round(float((x - minx) / 1000.0), 2) for x in xs],
+        "y_km": [round(float((y - miny) / 1000.0), 2) for y in ys],
         "elevation": z_grid,
         "probability": _map_field(state["probability"]),
         "flood": _map_field(state["flood_prob"]),
@@ -122,9 +176,14 @@ def build_3d_terrain_surface(
         "composite": _map_field(state["composite_risk"]),
         "slope_norm": _map_field(slope_scaled),
         "flow_norm": _map_field(flow_scaled),
-        "elev_min": float(np.nanmin(elev_masked)) if np.any(valid_mask) else 0.0,
-        "elev_max": float(np.nanmax(elev_masked)) if np.any(valid_mask) else 1000.0,
+        "curvature": _map_field(curv_scaled),
+        "ridge_points": ridge_points,
+        "elev_min": float(np.nanmin(elev_valid)) if len(elev_valid) > 0 else 0.0,
+        "elev_max": float(np.nanmax(elev_valid)) if len(elev_valid) > 0 else 1000.0,
     }
+    if scenario_delta_field is not None:
+        result["scenario_delta"] = scenario_delta_field
+    return result
 
 
 def _area_km2_stats(grid: dict, prob: np.ndarray, sat: np.ndarray) -> dict:
@@ -700,7 +759,14 @@ def run_digital_twin(
     with open(geojson_path, "w", encoding="utf-8") as f:
         json.dump(geojson_data, f, separators=(",", ":"))
 
-    surface_3d = build_3d_terrain_surface(terrain_bundle, refined_grid, refined_state, size=54)
+    _scenario_states_for_3d = {
+        "normal_prob": scenario_probs.get("normal", refined_state["probability"]),
+        "heavy_prob": scenario_probs.get("heavy", refined_state["probability"]),
+    }
+    surface_3d = build_3d_terrain_surface(
+        terrain_bundle, refined_grid, refined_state,
+        size=80, scenario_states=_scenario_states_for_3d,
+    )
     distribution = compute_distribution(refined_state["probability"], bins=20)
 
     prob_arr = refined_state["probability"]
