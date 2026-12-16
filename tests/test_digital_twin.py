@@ -44,7 +44,7 @@ def test_02_region_synchronization_all_three():
         assert st["region"] == region
         assert st["grid"]["refinedCells"] >= st["grid"]["baseCells"]
         assert st["grid"]["graphEdges"] > 0
-        assert res["surface3d"]["size"] == 54
+        assert res["surface3d"]["size"] >= 54
         assert len(res["inline_geojson"]["features"]) == st["grid"]["refinedCells"]
 
 

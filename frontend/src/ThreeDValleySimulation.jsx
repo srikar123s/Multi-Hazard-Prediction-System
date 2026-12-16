@@ -1,946 +1,1084 @@
-/**
- * ThreeDValleySimulation — Photorealistic Digital-Twin 3D terrain viewer.
- *
- * Visual design: satellite-style green/brown terrain, translucent blue flood
- * water surface, red-orange landslide patches, procedural city buildings,
- * animated rain particles, damage-hotspot beacons, sky background.
- */
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import createPlotlyComponent from 'react-plotly.js/factory';
-import Plotly from 'plotly.js-dist-min';
-import {
-  Pause, Play, RotateCcw, Eye, Layers, Mountain, Wind,
-  Droplets, AlertTriangle, Building2, CloudRain,
-} from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import * as THREE from 'three';
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { Pause, Play, RotateCcw } from 'lucide-react';
 
-const Plot = createPlotlyComponent(Plotly);
+const WORLD_SPAN = 120;
+const MESH_RES = 156; // High-res 156x156 upsampled mesh from real backend DEM
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Terrain colorscale: satellite/natural look
-//   low elevation  → deep green forest
-//   mid elevation  → olive / scrub
-//   high elevation → brown rocky
-//   peak           → near-grey bare rock
-// ─────────────────────────────────────────────────────────────────────────────
-const TERRAIN_COLORSCALE = [
-  [0.00, '#1a3a1a'],  // dark valley forest
-  [0.08, '#2d5a1b'],  // dense forest
-  [0.18, '#3d7a28'],  // mid-slope forest
-  [0.30, '#4e8c2f'],  // lighter green
-  [0.42, '#6aaa35'],  // open meadow
-  [0.52, '#8db84a'],  // grass/scrub transition
-  [0.62, '#b8a060'],  // dry scrub / upper slope
-  [0.72, '#9e7a44'],  // brown rocky soil
-  [0.82, '#7a5a32'],  // dark brown
-  [0.90, '#5c3d1f'],  // bare rock brown
-  [0.96, '#8c7060'],  // grey-brown summit
-  [1.00, '#a09080'],  // pale summit rock
-];
-
-// Flood water: deep translucent blue
-const FLOOD_COLORSCALE = [
-  [0.0, 'rgba(30,80,180,0)'],
-  [0.3, 'rgba(30,100,200,0.45)'],
-  [0.6, 'rgba(20,80,190,0.65)'],
-  [1.0, 'rgba(10,50,160,0.80)'],
-];
-
-// Overlay colorscales for the data-layer mode
-const OVERLAY_META = {
-  natural:   { label: 'Natural Terrain',          cs: TERRAIN_COLORSCALE },
-  flood:     { label: 'Flood Risk Index',          cs: [[0,'#e8f4fd'],[0.3,'#5baee0'],[0.65,'#1565c0'],[1,'#0d2b5e']] },
-  landslide: { label: 'Landslide Susceptibility',  cs: [[0,'#fff3e0'],[0.3,'#ff9800'],[0.65,'#e64a19'],[1,'#4e1500']] },
-  probability:{ label: 'Combined Hazard Score',    cs: [[0,'#1b5e20'],[0.25,'#f9a825'],[0.55,'#e53935'],[0.80,'#880e4f'],[1,'#2d0030']] },
-  elevation: { label: 'Raw Elevation',             cs: TERRAIN_COLORSCALE },
-};
-
-// Camera presets
-const CAMERAS = {
-  city:    { eye: { x: 1.60, y: -1.60, z: 0.80 }, center: { x: 0, y: 0, z: -0.1 } },
-  valley:  { eye: { x: 0.60, y: -2.20, z: 0.52 }, center: { x: 0, y: 0, z: -0.15 } },
-  peak:    { eye: { x: 1.20, y: -1.00, z: 1.60 }, center: { x: 0, y: 0, z:  0.0  } },
-  top:     { eye: { x: 0.01, y: -0.01, z: 2.50 }, center: { x: 0, y: 0, z:  0.0  } },
-  oblique: { eye: { x: 2.20, y:  0.60, z: 0.85 }, center: { x: 0, y: 0, z: -0.1  } },
-};
-
-// Simulation phases
-const PHASES = [
-  { max: 0.18, icon: '☀️', label: 'Dry Baseline',      color: '#78909c', desc: 'Pre-storm conditions' },
-  { max: 0.38, icon: '🌧️', label: 'Rainfall Onset',    color: '#1565c0', desc: 'Precipitation beginning' },
-  { max: 0.60, icon: '⛈️', label: 'Active Runoff',      color: '#1976d2', desc: 'Channels filling, saturation rising' },
-  { max: 0.80, icon: '🔴', label: 'Peak Flood & Slide', color: '#c62828', desc: 'Maximum hazard extent' },
-  { max: 1.01, icon: '📉', label: 'Recession',          color: '#6a1515', desc: 'Runoff declining, damage set' },
-];
-function getPhase(w) { return PHASES.find(p => w <= p.max) || PHASES[PHASES.length-1]; }
-
-function easeInOut(t) {
-  return t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t+2,3)/2;
+function seededRand(seed) {
+  const x = Math.sin(seed * 12.9898 + 78.233) * 43758.5453;
+  return x - Math.floor(x);
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Procedural building mesh generator
-// Produces a single mesh3d trace with many boxes for the urban area.
-// Buildings appear only on low-slope, low-elevation cells.
-// ─────────────────────────────────────────────────────────────────────────────
-function buildCityMesh(surface3d, wave) {
-  if (!surface3d) return null;
-  const { size, x_km, y_km, elevation: elevMat, slope_norm: slopeMat,
-          flood: floodMat, probability: probMat } = surface3d;
-  if (!slopeMat) return null;
-
-  const elevRange  = surface3d.elev_max - surface3d.elev_min;
-  const elevMin    = surface3d.elev_min;
-
-  const xs = [], ys = [], zs = [];
-  const ix = [], iy = [], iz = [];
-  let vi = 0; // vertex index
-
-  const STEP = 2; // sample every 2nd cell to keep vertex count manageable
-
-  for (let r = 0; r < size; r += STEP) {
-    for (let c = 0; c < size; c += STEP) {
-      const e = elevMat[r][c];
-      if (e === null || e === undefined) continue;
-
-      const slope  = slopeMat[r][c] || 0;
-      const flood  = (floodMat  ? floodMat[r][c]  || 0 : 0) * wave;
-      const prob   = (probMat   ? probMat[r][c]   || 0 : 0) * wave;
-      const elevNorm = (e - elevMin) / Math.max(elevRange, 1);
-
-      // Only place buildings on:
-      // - Low slope (< 0.28) → relatively flat ground
-      // - Below 70% of elevation range → not on mountain peaks
-      // - Not heavily flooded
-      if (slope > 0.28 || elevNorm > 0.70 || flood > 0.72) continue;
-
-      // Building height: varies 0.5–4× a base unit, denser in lower areas
-      // Higher-risk buildings get taller (taller = more exposed)
-      const baseH   = elevRange * 0.008 * (0.5 + Math.random() * 1.5);
-      const bx      = x_km[c];
-      const by      = y_km[r];
-      const bw      = (x_km[1] - x_km[0]) * 0.65; // 65% of grid cell width
-      const bd      = (y_km[1] - y_km[0]) * 0.65;
-
-      // 8 corners of a box
-      const x0 = bx - bw/2, x1 = bx + bw/2;
-      const y0 = by - bd/2, y1 = by + bd/2;
-      const z0 = e,          z1 = e + baseH;
-
-      xs.push(x0,x1,x1,x0, x0,x1,x1,x0);
-      ys.push(y0,y0,y1,y1, y0,y0,y1,y1);
-      zs.push(z0,z0,z0,z0, z1,z1,z1,z1);
-
-      // 12 triangles (6 faces × 2)
-      const b = vi;
-      // Bottom face
-      ix.push(b+0,b+1,b+2); iy.push(b+0,b+2,b+3); iz.push(b+0,b+0,b+0);
-      // Top face
-      ix.push(b+4,b+5,b+6); iy.push(b+4,b+6,b+7); iz.push(b+0,b+0,b+0);
-      // Front
-      ix.push(b+0,b+1,b+5); iy.push(b+0,b+5,b+4); iz.push(b+0,b+0,b+0);
-      // Back
-      ix.push(b+2,b+3,b+7); iy.push(b+2,b+7,b+6); iz.push(b+0,b+0,b+0);
-      // Left
-      ix.push(b+0,b+3,b+7); iy.push(b+0,b+7,b+4); iz.push(b+0,b+0,b+0);
-      // Right
-      ix.push(b+1,b+2,b+6); iy.push(b+1,b+6,b+5); iz.push(b+0,b+0,b+0);
-
-      vi += 8;
-    }
-  }
-
-  if (xs.length === 0) return null;
-
-  // Flatten i/j/k
-  const flatI = [], flatJ = [], flatK = [];
-  for (let t = 0; t < ix.length; t++) {
-    flatI.push(ix[t]); flatJ.push(iy[t]); flatK.push(iz[t]);
-  }
-
-  return {
-    type: 'mesh3d',
-    name: 'Urban / Settlement',
-    x: xs, y: ys, z: zs,
-    i: flatI, j: flatJ, k: flatK,
-    color: '#d8d0c8',
-    opacity: 0.92,
-    flatshading: true,
-    lighting: { ambient: 0.80, diffuse: 0.70, specular: 0.10, roughness: 0.80 },
-    lightposition: { x: 2000, y: -1500, z: 3000 },
-    hoverinfo: 'skip',
-    showlegend: true,
-  };
+function lerp(a, b, t) {
+  return a + (b - a) * t;
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Flood water surface:
-// A second `surface` trace sitting slightly above terrain, masked to flood cells
-// ─────────────────────────────────────────────────────────────────────────────
-function buildFloodSurface(surface3d, wave) {
-  if (!surface3d) return null;
-  const { size, x_km, y_km, elevation: elevMat, flood: floodMat } = surface3d;
-  if (!floodMat) return null;
-
-  const elevRange = surface3d.elev_max - surface3d.elev_min;
-  const waterZ    = [];
-  const waterC    = []; // color value = flood intensity
-
-  for (let r = 0; r < size; r++) {
-    const zRow = [], cRow = [];
-    for (let c = 0; c < size; c++) {
-      const e = elevMat[r][c];
-      const f = (floodMat[r][c] || 0) * wave;
-      if (e === null || e === undefined || f < 0.25) {
-        zRow.push(null); cRow.push(null);
-      } else {
-        // Water surface sits 1.5% of elevation range above terrain
-        zRow.push(e + elevRange * 0.015);
-        cRow.push(f);
-      }
-    }
-    waterZ.push(zRow);
-    waterC.push(cRow);
-  }
-
-  return {
-    type: 'surface',
-    name: '🌊 Flood Water',
-    x: x_km, y: y_km,
-    z: waterZ,
-    surfacecolor: waterC,
-    colorscale: [
-      [0.0, 'rgba(30,100,220,0.0)'],
-      [0.3, 'rgba(30,100,220,0.35)'],
-      [0.6, 'rgba(20,70,200,0.60)'],
-      [1.0, 'rgba(10,40,170,0.80)'],
-    ],
-    cmin: 0, cmax: 1,
-    showscale: false,
-    opacity: 1,
-    lighting: { ambient: 0.9, diffuse: 0.6, specular: 0.5, roughness: 0.1, fresnel: 0.8 },
-    lightposition: { x: 2000, y: -1500, z: 3000 },
-    connectgaps: false,
-    hovertemplate: 'Flood water<br>Elev: %{z:.0f} m<br>Flood intensity: %{surfacecolor:.2f}<extra></extra>',
-  };
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Landslide patches: orange-red surface mask on steep slope cells
-// ─────────────────────────────────────────────────────────────────────────────
-function buildLandslideSurface(surface3d, wave) {
-  if (!surface3d) return null;
-  const { size, x_km, y_km, elevation: elevMat,
-          landslide: landMat, slope_norm: slopeMat } = surface3d;
-  if (!landMat || !slopeMat) return null;
-
-  const slideZ = [], slideC = [];
-  const elevRange = surface3d.elev_max - surface3d.elev_min;
-
-  for (let r = 0; r < size; r++) {
-    const zRow = [], cRow = [];
-    for (let c = 0; c < size; c++) {
-      const e    = elevMat[r][c];
-      const lVal = (landMat[r][c]  || 0) * wave;
-      const sVal = slopeMat[r][c] || 0;
-      if (e === null || e === undefined || lVal < 0.35 || sVal < 0.15) {
-        zRow.push(null); cRow.push(null);
-      } else {
-        zRow.push(e + elevRange * 0.008);
-        cRow.push(lVal);
-      }
-    }
-    slideZ.push(zRow);
-    slideC.push(cRow);
-  }
-
-  return {
-    type: 'surface',
-    name: '🏔️ Landslide Zone',
-    x: x_km, y: y_km,
-    z: slideZ,
-    surfacecolor: slideC,
-    colorscale: [
-      [0.0, 'rgba(255,160,0,0.0)'],
-      [0.35,'rgba(255,100,0,0.55)'],
-      [0.65,'rgba(220,40,0,0.70)'],
-      [1.0, 'rgba(150,0,0,0.85)'],
-    ],
-    cmin: 0, cmax: 1,
-    showscale: false,
-    opacity: 1,
-    lighting: { ambient: 0.8, diffuse: 0.6, specular: 0.1, roughness: 0.9 },
-    connectgaps: false,
-    hovertemplate: 'Landslide zone<br>Susceptibility: %{surfacecolor:.2f}<extra></extra>',
-  };
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Damage hotspot beacons:
-// Tall thin vertical lines (scatter3d line mode) with glowing tops
-// at the highest combined-risk cells. Each tower height ∝ risk.
-// ─────────────────────────────────────────────────────────────────────────────
-function buildHotspotBeacons(surface3d, wave) {
-  if (!surface3d) return null;
-  const { size, x_km, y_km, elevation: elevMat, probability: probMat } = surface3d;
-  if (!probMat) return null;
-
-  const elevRange = surface3d.elev_max - surface3d.elev_min;
-
-  // Collect all high-risk cells
-  const cells = [];
-  for (let r = 0; r < size; r++) {
-    for (let c = 0; c < size; c++) {
-      const e = elevMat[r][c];
-      const p = (probMat[r][c] || 0) * wave;
-      if (e !== null && e !== undefined && p >= 0.60) {
-        cells.push({ x: x_km[c], y: y_km[r], z: e, p });
-      }
-    }
-  }
-  if (cells.length === 0) return null;
-
-  // Keep top 30 by risk
-  cells.sort((a, b) => b.p - a.p);
-  const top = cells.slice(0, 30);
-
-  // Build vertical line segments: base → top → null (line breaks)
-  const bx = [], by = [], bz = [];
-  const colors = [];
-
-  for (const cell of top) {
-    const towerH = elevRange * 0.06 * cell.p; // taller = higher risk
-    bx.push(cell.x, cell.x, null);
-    by.push(cell.y, cell.y, null);
-    bz.push(cell.z, cell.z + towerH, null);
-    colors.push(cell.p, cell.p, cell.p);
-  }
-
-  // Beacon top caps (sphere markers)
-  const capX = top.map(c => c.x);
-  const capY = top.map(c => c.y);
-  const capZ = top.map(c => c.z + elevRange * 0.06 * c.p);
-  const capP  = top.map(c => c.p);
-  const capSz = top.map(c => 6 + c.p * 10);
-
+function lerpColor(c1, c2, t) {
   return [
-    // Tower lines
-    {
-      type: 'scatter3d',
-      mode: 'lines',
-      name: '⚠️ Damage Hotspots',
-      x: bx, y: by, z: bz,
-      line: {
-        width: 4,
-        color: colors,
-        colorscale: [[0,'#ff6600'],[0.5,'#ff1a1a'],[1,'#cc0000']],
-        cmin: 0.6, cmax: 1.0,
-      },
-      hoverinfo: 'skip',
-      showlegend: true,
-    },
-    // Beacon caps
-    {
-      type: 'scatter3d',
-      mode: 'markers',
-      name: '⚠️ Risk Beacons',
-      x: capX, y: capY, z: capZ,
-      marker: {
-        size: capSz,
-        color: capP,
-        colorscale: [[0,'#ff9900'],[0.5,'#ff2200'],[1,'#990000']],
-        cmin: 0.6, cmax: 1.0,
-        opacity: 0.90,
-        symbol: 'circle',
-        line: { width: 1.5, color: '#ff0000' },
-      },
-      hovertemplate: 'High-risk zone<br>Risk: %{marker.color:.2f}<extra></extra>',
-      showlegend: false,
-    },
+    c1[0] + (c2[0] - c1[0]) * t,
+    c1[1] + (c2[1] - c1[1]) * t,
+    c1[2] + (c2[2] - c1[2]) * t,
   ];
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Rain particles: falling dots during active rainfall phase
-// ─────────────────────────────────────────────────────────────────────────────
-function buildRainParticles(surface3d, wave, frame) {
-  if (!surface3d || wave < 0.18 || wave > 0.85) return null;
-  const { x_km, y_km, elev_max } = surface3d;
-  const xMin = x_km[0], xMax = x_km[x_km.length-1];
-  const yMin = y_km[0], yMax = y_km[y_km.length-1];
-  const elevRange = surface3d.elev_max - surface3d.elev_min;
+function sampleBilinear(mat, u, v, fallback = 0) {
+  const h = mat.length;
+  const w = mat[0].length;
+  const x = Math.max(0, Math.min(w - 1.001, u * (w - 1)));
+  const y = Math.max(0, Math.min(h - 1.001, v * (h - 1)));
+  const x0 = Math.floor(x);
+  const y0 = Math.floor(y);
+  const x1 = Math.min(w - 1, x0 + 1);
+  const y1 = Math.min(h - 1, y0 + 1);
+  const fx = x - x0;
+  const fy = y - y0;
 
-  const count = 120;
-  const rx = [], ry = [], rz = [];
-  const seed = frame % 60;
+  const get = (rr, cc) => {
+    const val = mat[rr]?.[cc];
+    return val === null || val === undefined || Number.isNaN(val) ? fallback : val;
+  };
 
-  for (let i = 0; i < count; i++) {
-    // Deterministic pseudo-random based on index + frame
-    const t = (i * 0.618033988 + seed * 0.1) % 1;
-    const s = (i * 0.381966011 + seed * 0.07) % 1;
-    const fallFrac = ((i * 0.17 + frame * 0.03) % 1);
-    rx.push(xMin + t * (xMax - xMin));
-    ry.push(yMin + s * (yMax - yMin));
-    rz.push(elev_max + elevRange * 0.4 * (1 - fallFrac));
+  const v00 = get(y0, x0);
+  const v10 = get(y0, x1);
+  const v01 = get(y1, x0);
+  const v11 = get(y1, x1);
+  return lerp(lerp(v00, v10, fx), lerp(v01, v11, fx), fy);
+}
+
+function getNaturalMountainRgb(nE, slopeN, flowN, microNoise) {
+  const meadow = [0.21, 0.42, 0.25];
+  const forest = [0.16, 0.34, 0.20];
+  const foothill = [0.33, 0.44, 0.27];
+  const rockDark = [0.32, 0.29, 0.26];
+  const rockWarm = [0.47, 0.41, 0.34];
+  const snow = [0.90, 0.93, 0.96];
+
+  let base;
+  if (nE < 0.22) {
+    base = lerpColor(meadow, forest, nE / 0.22);
+  } else if (nE < 0.52) {
+    base = lerpColor(forest, foothill, (nE - 0.22) / 0.30);
+  } else if (nE < 0.78) {
+    base = lerpColor(foothill, rockWarm, (nE - 0.52) / 0.26);
+  } else {
+    base = lerpColor(rockWarm, rockDark, (nE - 0.78) / 0.22);
   }
 
-  return {
-    type: 'scatter3d',
-    mode: 'markers',
-    name: '🌧️ Rainfall',
-    x: rx, y: ry, z: rz,
-    marker: {
-      size: 1.8,
-      color: `rgba(100,160,255,${0.4 + wave * 0.4})`,
-      symbol: 'circle',
-      opacity: 0.70,
-    },
-    hoverinfo: 'skip',
-    showlegend: wave > 0.25,
-  };
+  // Expose dark rocky cliffs on steep slopes
+  if (slopeN > 0.24) {
+    const cliffBlend = Math.min(0.88, (slopeN - 0.24) * 1.45);
+    base = lerpColor(base, rockDark, cliffBlend);
+  }
+
+  // Realistic slope-masked alpine snow on high peaks (> 0.72 norm elevation)
+  if (nE > 0.70 && slopeN < 0.48) {
+    const snowAmt = Math.min(1, ((nE - 0.70) / 0.24) * (1 - slopeN * 1.4));
+    if (snowAmt > 0) base = lerpColor(base, snow, snowAmt);
+  }
+
+  // Subtle river-bed darkening in high-flow corridors
+  if (flowN > 0.45) {
+    base = lerpColor(base, [0.14, 0.22, 0.18], Math.min(0.6, (flowN - 0.45) * 1.1));
+  }
+
+  // Natural micro-texture variation
+  const jitter = (microNoise - 0.5) * 0.045;
+  return [
+    Math.max(0, Math.min(1, base[0] + jitter)),
+    Math.max(0, Math.min(1, base[1] + jitter)),
+    Math.max(0, Math.min(1, base[2] + jitter)),
+  ];
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Flow channel lines (scatter3d lines along ridge_points)
-// ─────────────────────────────────────────────────────────────────────────────
-function buildFlowChannels(surface3d, wave) {
-  if (!surface3d || !surface3d.ridge_points || surface3d.ridge_points.length === 0) return null;
-  const pts = surface3d.ridge_points;
-  const elevRange = surface3d.elev_max - surface3d.elev_min;
-  const opacity = 0.5 + wave * 0.4;
-
-  return {
-    type: 'scatter3d',
-    mode: 'markers',
-    name: '〰️ Flow Channels',
-    x: pts.map(p => p[0]),
-    y: pts.map(p => p[1]),
-    z: pts.map(p => p[2] + elevRange * 0.012),
-    marker: {
-      size: 2.5,
-      color: `rgba(0,180,120,${opacity})`,
-      symbol: 'circle',
-      opacity,
-    },
-    hovertemplate: 'Flow channel — %{z:.0f} m<extra></extra>',
-    showlegend: true,
-  };
+function getHeatmapRgb(val, mode) {
+  const v = Math.max(0, Math.min(1, val));
+  if (mode === 'flood') {
+    return lerpColor([0.84, 0.92, 0.96], [0.08, 0.27, 0.74], v);
+  }
+  if (mode === 'landslide') {
+    return lerpColor([0.92, 0.90, 0.80], [0.76, 0.20, 0.05], v);
+  }
+  if (v < 0.33) return lerpColor([0.16, 0.65, 0.34], [0.92, 0.74, 0.14], v / 0.33);
+  if (v < 0.66) return lerpColor([0.92, 0.74, 0.14], [0.92, 0.42, 0.08], (v - 0.33) / 0.33);
+  return lerpColor([0.92, 0.42, 0.08], [0.85, 0.14, 0.16], (v - 0.66) / 0.34);
 }
 
-
-// ═══════════════════════════════════════════════════════════════════════════
-// MAIN COMPONENT
-// ═══════════════════════════════════════════════════════════════════════════
 export default function ThreeDValleySimulation({
   surface3d,
   regionName,
   stats,
   activeLayer,
   onChangeLayer,
-  selectedCell,
   simpleView,
 }) {
-  // ── Playback ──
-  const [rawProgress, setRawProgress] = useState(1.0);
-  const [isPlaying,   setIsPlaying]   = useState(false);
-  const [frame,       setFrame]       = useState(0);
-  const animRef   = useRef(null);
-  const lastTsRef = useRef(null);
+  const mountRef = useRef(null);
+  const simStateRef = useRef({
+    progress: 1.0,
+    isPlaying: true,
+    zScale: 1.5,
+    surge: 1.0,
+    colorMode: 'natural',
+    showBuildings: true,
+    showTrees: true,
+    showFlood: true,
+    showRain: true,
+    showSlides: true,
+    showPillars: true,
+    stormSky: false,
+  });
 
-  // ── Camera / view ──
-  const [cameraPreset,  setCameraPreset]  = useState('city');
-  const [cameraNonce,   setCameraNonce]   = useState(0);
-  const [isAutoRotate,  setIsAutoRotate]  = useState(false);
-  const rotAngleRef = useRef(0);
-  const [zScale,        setZScale]        = useState(1.5);
+  const [simProgress, setSimProgress] = useState(1.0);
+  const [isPlaying, setIsPlaying] = useState(true);
+  const [zScale, setZScale] = useState(1.5);
+  const [surge, setSurge] = useState(1.0);
+  const [colorMode, setColorMode] = useState('natural');
+  const [showBuildings, setShowBuildings] = useState(true);
+  const [showTrees, setShowTrees] = useState(true);
+  const [showFlood, setShowFlood] = useState(true);
+  const [showRain, setShowRain] = useState(true);
+  const [showSlides, setShowSlides] = useState(true);
+  const [showPillars, setShowPillars] = useState(true);
+  const [stormSky, setStormSky] = useState(false);
+  const [cameraPreset, setCameraPreset] = useState('valley');
+  const [cameraTick, setCameraTick] = useState(0);
 
-  // ── Layer visibility ──
-  const [showBuildings,  setShowBuildings]  = useState(true);
-  const [showFlood,      setShowFlood]      = useState(true);
-  const [showSlide,      setShowSlide]      = useState(true);
-  const [showBeacons,    setShowBeacons]    = useState(true);
-  const [showRain,       setShowRain]       = useState(true);
-  const [showFlow,       setShowFlow]       = useState(false);
-  const [showContours,   setShowContours]   = useState(false);
-
-  // ── Overlay mode ──
-  const [overlayMode, setOverlayMode] = useState('natural');
-
-  const wave  = useMemo(() => easeInOut(Math.min(1, Math.max(0.01, rawProgress))), [rawProgress]);
-  const phase = getPhase(wave);
-
-  // ── RAF playback ──
   useEffect(() => {
-    if (!isPlaying) {
-      if (animRef.current) cancelAnimationFrame(animRef.current);
-      lastTsRef.current = null;
-      return;
-    }
-    function tick(ts) {
-      if (!lastTsRef.current) lastTsRef.current = ts;
-      const dt = (ts - lastTsRef.current) / 1000;
-      lastTsRef.current = ts;
-      setFrame(f => f + 1);
-      setRawProgress(prev => {
-        const next = prev + dt * 0.10;
-        if (next >= 1.0) { setIsPlaying(false); return 1.0; }
-        return next;
-      });
-      animRef.current = requestAnimationFrame(tick);
-    }
-    animRef.current = requestAnimationFrame(tick);
-    return () => { if (animRef.current) cancelAnimationFrame(animRef.current); };
-  }, [isPlaying]);
-
-  // ── Auto-rotate (direct Plotly DOM relayout, zero re-renders) ──
-  useEffect(() => {
-    if (!isAutoRotate) return;
-    let rafId;
-    function rotateTick() {
-      rotAngleRef.current = (rotAngleRef.current + 0.005) % (2 * Math.PI);
-      const r = 2.0, a = rotAngleRef.current;
-      const container = document.getElementById('dt-3d-plot');
-      if (container?._fullLayout) {
-        Plotly.relayout(container, { 'scene.camera.eye': { x: r*Math.cos(a), y: r*Math.sin(a), z: 0.80 } });
-      }
-      rafId = requestAnimationFrame(rotateTick);
-    }
-    rafId = requestAnimationFrame(rotateTick);
-    return () => cancelAnimationFrame(rafId);
-  }, [isAutoRotate]);
-
-  // ── Build all traces ──
-  const { traces, summary } = useMemo(() => {
-    if (!surface3d?.elevation) return { traces: null, summary: null };
-
-    const { size, x_km, y_km, elevation: elevMat } = surface3d;
-    const elevRange = Math.max(100, surface3d.elev_max - surface3d.elev_min);
-    const xSpan = x_km[x_km.length-1] - x_km[0];
-    const ySpan = y_km[y_km.length-1] - y_km[0];
-
-    // ── 1. Terrain surface color matrix ──────────────────────────────────
-    // In 'natural' mode: use elevation-normalised value → satellite colorscale
-    // In data modes: use the hazard field value
-    const floodMat = surface3d.flood     || surface3d.probability;
-    const landMat  = surface3d.landslide || surface3d.probability;
-    const probMat  = surface3d.probability;
-
-    const dataField =
-      overlayMode === 'flood'       ? floodMat  :
-      overlayMode === 'landslide'   ? landMat   :
-      overlayMode === 'probability' ? probMat   :
-      null; // null → natural elevation colour
-
-    const surfaceColor = [];
-    for (let r = 0; r < size; r++) {
-      const row = [];
-      for (let c = 0; c < size; c++) {
-        const e = elevMat[r][c];
-        if (e === null || e === undefined) { row.push(null); continue; }
-        if (dataField) {
-          const v = dataField[r][c];
-          row.push(v !== null ? Math.min(1, (v||0) * wave) : null);
-        } else {
-          // natural: normalise elevation to [0,1]
-          row.push((e - surface3d.elev_min) / Math.max(elevRange, 1));
-        }
-      }
-      surfaceColor.push(row);
-    }
-
-    const meta = OVERLAY_META[overlayMode] || OVERLAY_META.natural;
-
-    const built = [];
-
-    // ── Terrain surface ───────────────────────────────────────────────────
-    built.push({
-      type: 'surface',
-      name: '🏔 Terrain',
-      x: x_km, y: y_km, z: elevMat,
-      surfacecolor: surfaceColor,
-      colorscale: meta.cs,
-      cmin: 0, cmax: 1,
-      showscale: overlayMode !== 'natural',
-      colorbar: overlayMode !== 'natural' ? {
-        title: { text: meta.label, font: { color: '#374151', size: 11 } },
-        tickfont: { color: '#6b7280', size: 10 },
-        thickness: 14, len: 0.65, x: 1.01,
-      } : undefined,
-      lighting: {
-        ambient:  0.60,
-        diffuse:  0.90,
-        specular: 0.25,
-        roughness:0.55,
-        fresnel:  0.20,
-      },
-      lightposition: { x: 2000, y: -1500, z: 3500 },
-      contours: showContours ? {
-        z: {
-          show: true,
-          usecolormap: false,
-          color: 'rgba(255,255,255,0.3)',
-          width: 1,
-          size: Math.round(elevRange / 8),
-          project: { z: false },
-        },
-      } : {},
-      connectgaps: true,
-      hovertemplate:
-        'East: %{x:.1f} km · North: %{y:.1f} km<br>Elevation: %{z:.0f} m<extra></extra>',
-    });
-
-    // ── Flood water surface ───────────────────────────────────────────────
-    if (showFlood) {
-      const fs = buildFloodSurface(surface3d, wave);
-      if (fs) built.push(fs);
-    }
-
-    // ── Landslide patches ─────────────────────────────────────────────────
-    if (showSlide) {
-      const ls = buildLandslideSurface(surface3d, wave);
-      if (ls) built.push(ls);
-    }
-
-    // ── City buildings ────────────────────────────────────────────────────
-    if (showBuildings) {
-      const city = buildCityMesh(surface3d, wave);
-      if (city) built.push(city);
-    }
-
-    // ── Flow channels ─────────────────────────────────────────────────────
-    if (showFlow) {
-      const fc = buildFlowChannels(surface3d, wave);
-      if (fc) built.push(fc);
-    }
-
-    // ── Damage hotspot beacons ────────────────────────────────────────────
-    if (showBeacons) {
-      const beacons = buildHotspotBeacons(surface3d, wave);
-      if (beacons) beacons.forEach(b => built.push(b));
-    }
-
-    // ── Rain particles ────────────────────────────────────────────────────
-    if (showRain) {
-      const rain = buildRainParticles(surface3d, wave, frame);
-      if (rain) built.push(rain);
-    }
-
-    // ── Selected-cell pin ─────────────────────────────────────────────────
-    if (selectedCell && Number.isFinite(selectedCell.elev)) {
-      const midX = x_km[Math.floor(size / 2)];
-      const midY = y_km[Math.floor(size / 2)];
-      built.push({
-        type: 'scatter3d', mode: 'markers+text',
-        name: `📍 Selected #${selectedCell.cell_id}`,
-        x: [midX], y: [midY],
-        z: [selectedCell.elev + elevRange * 0.12],
-        text: [`#${selectedCell.cell_id}`],
-        textposition: 'top center',
-        textfont: { color: '#1e3a8a', size: 12, family: 'monospace' },
-        marker: { size: 10, color: '#1d4ed8', symbol: 'diamond', opacity: 1 },
-        showlegend: false,
-      });
-    }
-
-    return {
-      traces: built,
-      summary: {
-        xAspect: parseFloat((xSpan / Math.max(xSpan, ySpan, 0.1)).toFixed(3)),
-        yAspect: parseFloat((ySpan / Math.max(xSpan, ySpan, 0.1)).toFixed(3)),
-      },
+    simStateRef.current = {
+      progress: simProgress,
+      isPlaying,
+      zScale,
+      surge,
+      colorMode,
+      showBuildings,
+      showTrees,
+      showFlood,
+      showRain,
+      showSlides,
+      showPillars,
+      stormSky,
     };
   }, [
-    surface3d, overlayMode, wave, frame,
-    showBuildings, showFlood, showSlide, showBeacons, showRain, showFlow, showContours,
-    selectedCell,
+    simProgress,
+    isPlaying,
+    zScale,
+    surge,
+    colorMode,
+    showBuildings,
+    showTrees,
+    showFlood,
+    showRain,
+    showSlides,
+    showPillars,
+    stormSky,
   ]);
 
-  const handleCameraPreset = useCallback((key) => {
-    setCameraPreset(key);
-    setCameraNonce(n => n + 1);
-    setIsAutoRotate(false);
-  }, []);
+  // Build 156x156 upsampled DEM, 1800+ town buildings, 900 pine trees, river channels & hotspots
+  const prepared = useMemo(() => {
+    if (!surface3d || !surface3d.elevation) return null;
+    const rawElev = surface3d.elevation;
+    const rawProb = surface3d.probability;
+    const rawFlood = surface3d.flood || rawProb;
+    const rawSlide = surface3d.landslide || rawProb;
+    const rawSlope = surface3d.slope_norm;
+    const rawFlow = surface3d.flow_norm;
 
-  // ── Loading state ──
-  if (!surface3d || !traces) {
+    const minE = surface3d.elev_min ?? 0;
+    const maxE = Math.max(minE + 50, surface3d.elev_max ?? 1000);
+    const spanE = maxE - minE;
+
+    // Fill null borders with nearest-neighbor or minE cleanly before bilinear upsampling
+    const hRaw = rawElev.length;
+    const wRaw = rawElev[0].length;
+    const cleanElev = Array.from({ length: hRaw }, (_, r) =>
+      Array.from({ length: wRaw }, (_, c) => {
+        const v = rawElev[r][c];
+        return v === null || v === undefined ? minE : v;
+      })
+    );
+
+    const n = MESH_RES;
+    const normElev = new Float32Array(n * n);
+    const validArr = new Float32Array(n * n);
+    const probArr = new Float32Array(n * n);
+    const floodArr = new Float32Array(n * n);
+    const slideArr = new Float32Array(n * n);
+    const slopeArr = new Float32Array(n * n);
+    const flowArr = new Float32Array(n * n);
+    const noiseArr = new Float32Array(n * n);
+
+    const rawValid = Array.from({ length: hRaw }, (_, r) =>
+      Array.from({ length: wRaw }, (_, c) => (rawElev[r][c] === null || rawElev[r][c] === undefined ? 0 : 1))
+    );
+
+    for (let r = 0; r < n; r++) {
+      const v = r / (n - 1);
+      for (let c = 0; c < n; c++) {
+        const u = c / (n - 1);
+        const idx = r * n + c;
+        const eVal = sampleBilinear(cleanElev, u, v, minE);
+        const nE = Math.max(0, Math.min(1, (eVal - minE) / spanE));
+        const sN = sampleBilinear(rawSlope, u, v, 0.15);
+        const micro = seededRand(r * 193 + c * 47);
+
+        // Subtle natural ridge micro-detail on mountains without distorting valleys
+        const ridgeDetail = nE > 0.25 ? (micro - 0.5) * 0.012 * sN : 0;
+        normElev[idx] = Math.max(0, Math.min(1, nE + ridgeDetail));
+        validArr[idx] = sampleBilinear(rawValid, u, v, 0);
+        probArr[idx] = sampleBilinear(rawProb, u, v, 0);
+        floodArr[idx] = sampleBilinear(rawFlood, u, v, 0);
+        slideArr[idx] = sampleBilinear(rawSlide, u, v, 0);
+        slopeArr[idx] = sN;
+        flowArr[idx] = sampleBilinear(rawFlow, u, v, 0);
+        noiseArr[idx] = micro;
+      }
+    }
+
+    const getHeightAtUV = (u, v) => {
+      const x = Math.max(0, Math.min(n - 1.001, u * (n - 1)));
+      const y = Math.max(0, Math.min(n - 1.001, v * (n - 1)));
+      const x0 = Math.floor(x);
+      const y0 = Math.floor(y);
+      const x1 = Math.min(n - 1, x0 + 1);
+      const y1 = Math.min(n - 1, y0 + 1);
+      const fx = x - x0;
+      const fy = y - y0;
+      return lerp(
+        lerp(normElev[y0 * n + x0], normElev[y0 * n + x1], fx),
+        lerp(normElev[y1 * n + x0], normElev[y1 * n + x1], fx),
+        fy
+      );
+    };
+
+    // PlaneGeometry rotated -PI/2 around X maps row r (v=0..1) to wz = (v - 0.5) * WORLD_SPAN
+    const uvToWorld = (u, v) => [(u - 0.5) * WORLD_SPAN, (v - 0.5) * WORLD_SPAN];
+
+    // 1. Collect ALL habitable valley/foothill candidates across the ENTIRE terrain
+    const bCandidates = [];
+    for (let r = 3; r < n - 3; r++) {
+      for (let c = 3; c < n - 3; c++) {
+        const idx = r * n + c;
+        if (validArr[idx] < 0.85) continue;
+        const nE = normElev[idx];
+        const sN = slopeArr[idx];
+        const fl = flowArr[idx];
+        if (nE < 0.48 && sN < 0.36 && fl < 0.60) {
+          bCandidates.push({ r, c, idx, nE });
+        }
+      }
+    }
+
+    for (let i = bCandidates.length - 1; i > 0; i--) {
+      const j = Math.floor(seededRand(i * 17.3 + bCandidates[i].idx) * (i + 1));
+      const tmp = bCandidates[i];
+      bCandidates[i] = bCandidates[j];
+      bCandidates[j] = tmp;
+    }
+
+    const buildings = [];
+    const targetTownSites = Math.min(950, bCandidates.length);
+    for (let i = 0; i < targetTownSites; i++) {
+      const cand = bCandidates[i];
+      const clusterSize = cand.nE < 0.22 ? 2 : 1;
+      for (let k = 0; k < clusterSize; k++) {
+        const jx = (seededRand(cand.r * 131 + cand.c * 17 + k) - 0.5) * 1.4;
+        const jz = (seededRand(cand.r * 73 + cand.c * 29 + k) - 0.5) * 1.4;
+        const u = Math.max(0.02, Math.min(0.98, (cand.c + jx) / (n - 1)));
+        const v = Math.max(0.02, Math.min(0.98, (cand.r + jz) / (n - 1)));
+        const [wx, wz] = uvToWorld(u, v);
+
+        const du = 0.45 / (n - 1);
+        const hC = getHeightAtUV(u, v);
+        const hMin = Math.min(
+          hC,
+          getHeightAtUV(u - du, v - du),
+          getHeightAtUV(u + du, v - du),
+          getHeightAtUV(u - du, v + du),
+          getHeightAtUV(u + du, v + du)
+        );
+        const hMax = Math.max(
+          hC,
+          getHeightAtUV(u - du, v - du),
+          getHeightAtUV(u + du, v + du)
+        );
+
+        const isTownCenter = cand.nE < 0.20 && seededRand(cand.r * 11 + cand.c * 7 + k) > 0.65;
+        const bh = isTownCenter
+          ? 0.85 + seededRand(cand.r * 37 + cand.c * 53 + k) * 1.5
+          : 0.42 + seededRand(cand.r * 37 + cand.c * 53 + k) * 0.75;
+        const bw = 0.46 + seededRand(cand.r * 19 + cand.c * 97 + k) * 0.62;
+        const bd = 0.46 + seededRand(cand.r * 61 + cand.c * 43 + k) * 0.62;
+
+        buildings.push({
+          wx,
+          wz,
+          baseNE: hMin,
+          extraSlopeNE: Math.max(0, hMax - hMin),
+          bh,
+          bw,
+          bd,
+          pP: probArr[cand.idx],
+          fP: floodArr[cand.idx],
+          lP: slideArr[cand.idx],
+        });
+        if (buildings.length >= 1800) break;
+      }
+      if (buildings.length >= 1800) break;
+    }
+
+    // 2. Collect ALL mid-elevation forest candidates across the ENTIRE terrain
+    const treeCandidates = [];
+    for (let r = 3; r < n - 3; r += 2) {
+      for (let c = 3; c < n - 3; c += 2) {
+        const idx = r * n + c;
+        if (validArr[idx] < 0.85) continue;
+        const nE = normElev[idx];
+        const sN = slopeArr[idx];
+        const fl = flowArr[idx];
+        if (nE >= 0.12 && nE <= 0.64 && sN < 0.52 && fl < 0.48) {
+          treeCandidates.push({ r, c, idx });
+        }
+      }
+    }
+    for (let i = treeCandidates.length - 1; i > 0; i--) {
+      const j = Math.floor(seededRand(i * 23.7 + treeCandidates[i].idx) * (i + 1));
+      const tmp = treeCandidates[i];
+      treeCandidates[i] = treeCandidates[j];
+      treeCandidates[j] = tmp;
+    }
+
+    const trees = [];
+    const targetTrees = Math.min(1100, treeCandidates.length);
+    for (let i = 0; i < targetTrees; i++) {
+      const tc = treeCandidates[i];
+      const jx = (seededRand(tc.r * 41 + tc.c * 13) - 0.5) * 1.4;
+      const jz = (seededRand(tc.r * 83 + tc.c * 19) - 0.5) * 1.4;
+      const u = Math.max(0.02, Math.min(0.98, (tc.c + jx) / (n - 1)));
+      const v = Math.max(0.02, Math.min(0.98, (tc.r + jz) / (n - 1)));
+      const [wx, wz] = uvToWorld(u, v);
+      const groundNE = getHeightAtUV(u, v);
+      const th = 0.8 + seededRand(tc.r * 59 + tc.c * 23) * 0.9;
+      trees.push({ wx, wz, groundNE, th });
+    }
+
+    // 3. Top 14 Damage Hotspots + Landslide Slope Plumes (using exact uvToWorld)
+    const hotspotCandidates = [];
+    const slideCells = [];
+    for (let r = 4; r < n - 4; r += 3) {
+      for (let c = 4; c < n - 4; c += 3) {
+        const idx = r * n + c;
+        if (validArr[idx] < 0.85) continue;
+        const u = c / (n - 1);
+        const v = r / (n - 1);
+        const [wx, wz] = uvToWorld(u, v);
+        const pVal = probArr[idx];
+        const lVal = slideArr[idx];
+        const sN = slopeArr[idx];
+        const nE = normElev[idx];
+        hotspotCandidates.push({ wx, wz, nE, pVal });
+        if (lVal >= 0.28 && sN >= 0.14) {
+          let bestDr = 0;
+          let bestDc = 0;
+          let maxDrop = 0;
+          for (let dr = -2; dr <= 2; dr += 2) {
+            for (let dc = -2; dc <= 2; dc += 2) {
+              const drop = normElev[idx] - normElev[(r + dr) * n + (c + dc)];
+              if (drop > maxDrop) {
+                maxDrop = drop;
+                bestDr = dr;
+                bestDc = dc;
+              }
+            }
+          }
+          slideCells.push({ wx, wz, nE, lVal, bestDr, bestDc });
+        }
+      }
+    }
+    hotspotCandidates.sort((a, b) => b.pVal - a.pVal);
+    // Space hotspots apart slightly so pillars don't overlap on one spot
+    const hotspots = [];
+    for (const h of hotspotCandidates) {
+      if (hotspots.every((ex) => (ex.wx - h.wx) ** 2 + (ex.wz - h.wz) ** 2 > 42)) {
+        hotspots.push(h);
+        if (hotspots.length >= 14) break;
+      }
+    }
+
+    const damagedBldgs = buildings.filter((b) => b.pP >= 0.50).length;
+    const severeBldgs = buildings.filter((b) => b.pP >= 0.75).length;
+
+    return {
+      n,
+      normElev,
+      probArr,
+      floodArr,
+      slideArr,
+      slopeArr,
+      flowArr,
+      noiseArr,
+      buildings,
+      trees,
+      hotspots,
+      slideCells: slideCells.slice(0, 260),
+      damagedBldgs,
+      severeBldgs,
+    };
+  }, [surface3d]);
+
+  const cameraRef = useRef({ camera: null, controls: null });
+  useEffect(() => {
+    const { camera, controls } = cameraRef.current;
+    if (!camera || !controls) return;
+    if (cameraPreset === 'valley') {
+      camera.position.set(-14, 24, 78);
+      controls.target.set(0, 8, -4);
+    } else if (cameraPreset === 'overview') {
+      camera.position.set(66, 56, 68);
+      controls.target.set(0, 6, 0);
+    } else if (cameraPreset === 'top') {
+      camera.position.set(0, 128, 10);
+      controls.target.set(0, 0, 0);
+    }
+    controls.update();
+  }, [cameraPreset, cameraTick]);
+
+  // Build & animate high-craft Three.js WebGL Scene
+  useEffect(() => {
+    const container = mountRef.current;
+    if (!container || !prepared) return undefined;
+
+    const width = container.clientWidth || 800;
+    const height = container.clientHeight || 540;
+
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2('#c6dff2', 0.0034);
+
+    const camera = new THREE.PerspectiveCamera(44, width / height, 0.5, 650);
+    camera.position.set(-14, 24, 78);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setSize(width, height);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
+    container.innerHTML = '';
+    container.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.maxPolarAngle = Math.PI * 0.485;
+    controls.minDistance = 22;
+    controls.maxDistance = 195;
+    controls.target.set(0, 8, -4);
+    controls.update();
+    cameraRef.current = { camera, controls };
+
+    // Atmospheric Gradient Sky Dome Shader
+    const skyUniforms = {
+      topColor: { value: new THREE.Color('#3b78b8') },
+      bottomColor: { value: new THREE.Color('#d9ebf7') },
+    };
+    const skyGeo = new THREE.SphereGeometry(320, 32, 20);
+    const skyMat = new THREE.ShaderMaterial({
+      uniforms: skyUniforms,
+      side: THREE.BackSide,
+      depthWrite: false,
+      vertexShader: `
+        varying vec3 vWorldPosition;
+        void main() {
+          vec4 worldPosition = modelMatrix * vec4(position, 1.0);
+          vWorldPosition = worldPosition.xyz;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: `
+        uniform vec3 topColor;
+        uniform vec3 bottomColor;
+        varying vec3 vWorldPosition;
+        void main() {
+          float h = normalize(vWorldPosition).y;
+          gl_FragColor = vec4(mix(bottomColor, topColor, pow(max(h, 0.0), 0.55)), 1.0);
+        }
+      `,
+    });
+    const skyDome = new THREE.Mesh(skyGeo, skyMat);
+    scene.add(skyDome);
+
+    // Warm Sunlight + Soft Sky Hemisphere Lighting
+    const hemiLight = new THREE.HemisphereLight('#eef7ff', '#384639', 0.9);
+    scene.add(hemiLight);
+
+    const sunLight = new THREE.DirectionalLight('#fff5e0', 1.65);
+    sunLight.position.set(70, 95, 55);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.width = 2048;
+    sunLight.shadow.mapSize.height = 2048;
+    sunLight.shadow.camera.near = 10;
+    sunLight.shadow.camera.far = 260;
+    const dCam = 75;
+    sunLight.shadow.camera.left = -dCam;
+    sunLight.shadow.camera.right = dCam;
+    sunLight.shadow.camera.top = dCam;
+    sunLight.shadow.camera.bottom = -dCam;
+    sunLight.shadow.bias = -0.0005;
+    scene.add(sunLight);
+
+    const {
+      n,
+      normElev,
+      probArr,
+      floodArr,
+      slideArr,
+      slopeArr,
+      flowArr,
+      noiseArr,
+      buildings,
+      trees,
+      hotspots,
+      slideCells,
+    } = prepared;
+
+    // 1. High-Res 156x156 Terrain Mesh
+    const terrainGeo = new THREE.PlaneGeometry(WORLD_SPAN, WORLD_SPAN, n - 1, n - 1);
+    terrainGeo.rotateX(-Math.PI / 2);
+    const tPos = terrainGeo.attributes.position;
+    const tColors = new Float32Array(tPos.count * 3);
+    terrainGeo.setAttribute('color', new THREE.BufferAttribute(tColors, 3));
+    const terrainMat = new THREE.MeshStandardMaterial({
+      vertexColors: true,
+      roughness: 0.9,
+      metalness: 0.03,
+    });
+    const terrainMesh = new THREE.Mesh(terrainGeo, terrainMat);
+    terrainMesh.receiveShadow = true;
+    terrainMesh.castShadow = true;
+    scene.add(terrainMesh);
+
+    // 2. Winding River & Floodwater Mesh
+    const waterGeo = new THREE.PlaneGeometry(WORLD_SPAN, WORLD_SPAN, n - 1, n - 1);
+    waterGeo.rotateX(-Math.PI / 2);
+    const wPos = waterGeo.attributes.position;
+    const waterMat = new THREE.MeshPhongMaterial({
+      color: '#1d4ed8',
+      emissive: '#0c4a6e',
+      emissiveIntensity: 0.22,
+      specular: '#e0f2fe',
+      shininess: 110,
+      transparent: true,
+      opacity: 0.82,
+    });
+    const waterMesh = new THREE.Mesh(waterGeo, waterMat);
+    scene.add(waterMesh);
+
+    // 3. 1800+ Grounded 3D Town Buildings (base at y=0, grounded at min corner + slope height)
+    const bGeo = new THREE.BoxGeometry(1, 1, 1);
+    bGeo.translate(0, 0.5, 0);
+    const bMat = new THREE.MeshStandardMaterial({ roughness: 0.62, metalness: 0.08 });
+    const bMesh = new THREE.InstancedMesh(bGeo, bMat, Math.max(1, buildings.length));
+    bMesh.castShadow = true;
+    bMesh.receiveShadow = true;
+    if (buildings.length === 0) bMesh.visible = false;
+    scene.add(bMesh);
+
+    // 4. 1100 Evergreen Pine Trees grounded at base (y=0)
+    const treeGeo = new THREE.ConeGeometry(0.42, 1.35, 6);
+    treeGeo.translate(0, 0.675, 0);
+    const treeMat = new THREE.MeshStandardMaterial({ color: '#214d2c', roughness: 0.92 });
+    const treeMesh = new THREE.InstancedMesh(treeGeo, treeMat, Math.max(1, trees.length));
+    treeMesh.castShadow = true;
+    if (trees.length === 0) treeMesh.visible = false;
+    scene.add(treeMesh);
+
+    // 5. Damage Hotspot Pillars & Pulsing Ground Rings
+    const pGeo = new THREE.CylinderGeometry(0.32, 0.52, 1, 14);
+    pGeo.translate(0, 0.5, 0);
+    const pMat = new THREE.MeshStandardMaterial({
+      color: '#f59e0b',
+      emissive: '#dc2626',
+      emissiveIntensity: 0.65,
+      transparent: true,
+      opacity: 0.9,
+    });
+    const pMesh = new THREE.InstancedMesh(pGeo, pMat, Math.max(1, hotspots.length));
+    if (hotspots.length === 0) pMesh.visible = false;
+    scene.add(pMesh);
+
+    // 6. Falling Rain Streaks (1800 streaks)
+    const rainCount = 1800;
+    const rainPositions = new Float32Array(rainCount * 6);
+    const rainSeeds = new Float32Array(rainCount * 3);
+    for (let i = 0; i < rainCount; i++) {
+      rainSeeds[i * 3] = (Math.random() - 0.5) * WORLD_SPAN;
+      rainSeeds[i * 3 + 1] = 10 + Math.random() * 58;
+      rainSeeds[i * 3 + 2] = (Math.random() - 0.5) * WORLD_SPAN;
+    }
+    const rainGeo = new THREE.BufferGeometry();
+    rainGeo.setAttribute('position', new THREE.BufferAttribute(rainPositions, 3));
+    const rainMat = new THREE.LineBasicMaterial({ color: '#bae6fd', transparent: true, opacity: 0.65 });
+    const rainLines = new THREE.LineSegments(rainGeo, rainMat);
+    scene.add(rainLines);
+
+    // 7. Animated Landslide Debris Plumes
+    const sCount = Math.max(1, slideCells.length);
+    const sPositions = new Float32Array(sCount * 3);
+    const sGeo = new THREE.BufferGeometry();
+    sGeo.setAttribute('position', new THREE.BufferAttribute(sPositions, 3));
+    const sMat = new THREE.PointsMaterial({ color: '#ea580c', size: 1.5, transparent: true, opacity: 0.9 });
+    const slidePoints = new THREE.Points(sGeo, sMat);
+    if (slideCells.length === 0) slidePoints.visible = false;
+    scene.add(slidePoints);
+
+    const dummy = new THREE.Object3D();
+    const colorTmp = new THREE.Color();
+    let clockTime = 0;
+    let lastTs = performance.now();
+    let frameId = 0;
+    let lastUiSync = 0;
+
+    const updateFrame = (dt, nowMs) => {
+      const st = simStateRef.current;
+      clockTime += dt;
+
+      if (st.isPlaying) {
+        let nextP = st.progress + dt * 0.12;
+        if (nextP > 1.0) nextP = 0.08;
+        st.progress = nextP;
+        if (nowMs - lastUiSync > 90) {
+          lastUiSync = nowMs;
+          setSimProgress(nextP);
+        }
+      }
+
+      const wave = Math.max(0.08, Math.min(1.0, st.progress));
+      const elevScale = 25.0 * st.zScale;
+
+      // Sky update
+      if (st.stormSky) {
+        skyUniforms.topColor.value.set('#0f172a');
+        skyUniforms.bottomColor.value.set('#334155');
+        scene.fog.color.set('#334155');
+        hemiLight.intensity = 0.55;
+        sunLight.intensity = 0.85;
+      } else {
+        skyUniforms.topColor.value.set('#3b78b8');
+        skyUniforms.bottomColor.value.set('#d9ebf7');
+        scene.fog.color.set('#c6dff2');
+        hemiLight.intensity = 0.9;
+        sunLight.intensity = 1.65;
+      }
+
+      // Terrain + Water
+      for (let r = 0; r < n; r++) {
+        for (let c = 0; c < n; c++) {
+          const idx = r * n + c;
+          const nE = normElev[idx];
+          const yTerr = nE * elevScale;
+          tPos.setY(idx, yTerr);
+
+          const fVal = Math.min(1, floodArr[idx] * st.surge * (0.2 + 0.8 * wave));
+          const lVal = Math.min(1, slideArr[idx] * st.surge * (0.15 + 0.85 * wave));
+          const pVal = Math.min(1, probArr[idx] * st.surge * (0.2 + 0.8 * wave));
+          const sN = slopeArr[idx];
+          const fl = flowArr[idx];
+
+          let rgb;
+          if (st.colorMode === 'natural') {
+            rgb = getNaturalMountainRgb(nE, sN, fl, noiseArr[idx]);
+            if (pVal > 0.36) {
+              const dmgTint = pVal > 0.70 ? [0.80, 0.18, 0.15] : [0.78, 0.48, 0.14];
+              rgb = lerpColor(rgb, dmgTint, Math.min(0.70, (pVal - 0.36) * 1.1));
+            } else {
+              rgb = lerpColor(rgb, [0.14, 0.24, 0.20], wave * 0.18);
+            }
+          } else {
+            const metricVal =
+              st.colorMode === 'flood' ? fVal : st.colorMode === 'landslide' ? lVal : pVal;
+            rgb = getHeatmapRgb(metricVal, st.colorMode);
+          }
+
+          tColors[idx * 3] = rgb[0];
+          tColors[idx * 3 + 1] = rgb[1];
+          tColors[idx * 3 + 2] = rgb[2];
+
+          const isRiverOrFlood = fl >= 0.44 || fVal >= 0.30 || (nE < 0.06 && fVal >= 0.16);
+          if (st.showFlood && isRiverOrFlood) {
+            const ripple = Math.sin(c * 0.32 + r * 0.28 + clockTime * 3.0) * 0.09;
+            const depth = 0.28 + fVal * 1.35 * st.zScale + ripple;
+            wPos.setY(idx, yTerr + depth);
+          } else {
+            wPos.setY(idx, yTerr - 2.5);
+          }
+        }
+      }
+      tPos.needsUpdate = true;
+      terrainGeo.attributes.color.needsUpdate = true;
+      terrainGeo.computeVertexNormals();
+      wPos.needsUpdate = true;
+      waterGeo.computeVertexNormals();
+      waterMesh.visible = st.showFlood;
+
+      // Buildings (grounded at min footprint corner + slope height so never floating/buried)
+      bMesh.visible = st.showBuildings && buildings.length > 0;
+      if (bMesh.visible) {
+        for (let i = 0; i < buildings.length; i++) {
+          const b = buildings[i];
+          const yBase = b.baseNE * elevScale - 0.15;
+          const totalH = b.bh + b.extraSlopeNE * elevScale + 0.15;
+          dummy.position.set(b.wx, yBase, b.wz);
+          dummy.scale.set(b.bw, totalH, b.bd);
+          dummy.rotation.set(0, (i % 6) * 0.26, 0);
+          dummy.updateMatrix();
+          bMesh.setMatrixAt(i, dummy.matrix);
+
+          const localDmg = Math.min(1, b.pP * st.surge * (0.2 + 0.8 * wave));
+          if (localDmg >= 0.72) colorTmp.set('#dc2626');
+          else if (localDmg >= 0.48) colorTmp.set('#ea580c');
+          else if (localDmg >= 0.25) colorTmp.set('#f59e0b');
+          else colorTmp.set('#e8ecf0');
+          bMesh.setColorAt(i, colorTmp);
+        }
+        bMesh.instanceMatrix.needsUpdate = true;
+        if (bMesh.instanceColor) bMesh.instanceColor.needsUpdate = true;
+      }
+
+      // Pine Trees (exact terrain Y alignment)
+      treeMesh.visible = st.showTrees && trees.length > 0;
+      if (treeMesh.visible) {
+        for (let i = 0; i < trees.length; i++) {
+          const tr = trees[i];
+          dummy.position.set(tr.wx, tr.groundNE * elevScale - 0.08, tr.wz);
+          dummy.scale.set(tr.th, tr.th, tr.th);
+          dummy.rotation.set(0, i * 0.7, 0);
+          dummy.updateMatrix();
+          treeMesh.setMatrixAt(i, dummy.matrix);
+        }
+        treeMesh.instanceMatrix.needsUpdate = true;
+      }
+
+      // Damage Hotspot Pillars
+      pMesh.visible = st.showPillars && hotspots.length > 0;
+      if (pMesh.visible) {
+        const pulse = 1.0 + 0.15 * Math.sin(clockTime * 3.6);
+        for (let i = 0; i < hotspots.length; i++) {
+          const h = hotspots[i];
+          const activeP = Math.min(1, h.pVal * st.surge * (0.2 + 0.8 * wave));
+          dummy.position.set(h.wx, h.nE * elevScale, h.wz);
+          dummy.scale.set(1, Math.max(0.5, activeP * 8.5 * pulse), 1);
+          dummy.rotation.set(0, 0, 0);
+          dummy.updateMatrix();
+          pMesh.setMatrixAt(i, dummy.matrix);
+        }
+        pMesh.instanceMatrix.needsUpdate = true;
+      }
+
+      // Rain
+      const meanRain = stats?.rainfall?.mean_total_mm ?? 40;
+      const rainIntensity = Math.max(0.2, Math.min(1.0, (meanRain / 180.0) * st.surge));
+      rainLines.visible = st.showRain && wave > 0.05;
+      if (rainLines.visible) {
+        rainMat.opacity = 0.25 + 0.50 * rainIntensity;
+        const speed = 32 + 42 * rainIntensity;
+        const streakLen = 1.8 + 1.8 * rainIntensity;
+        const arr = rainGeo.attributes.position.array;
+        for (let i = 0; i < rainCount; i++) {
+          let ry = rainSeeds[i * 3 + 1] - speed * dt;
+          if (ry < 0) ry = 58 + Math.random() * 14;
+          rainSeeds[i * 3 + 1] = ry;
+          const rx = rainSeeds[i * 3];
+          const rz = rainSeeds[i * 3 + 2];
+          arr[i * 6] = rx;
+          arr[i * 6 + 1] = ry;
+          arr[i * 6 + 2] = rz;
+          arr[i * 6 + 3] = rx - 0.16;
+          arr[i * 6 + 4] = ry - streakLen;
+          arr[i * 6 + 5] = rz;
+        }
+        rainGeo.attributes.position.needsUpdate = true;
+      }
+
+      // Landslide Debris
+      slidePoints.visible = st.showSlides && slideCells.length > 0 && wave > 0.15;
+      if (slidePoints.visible) {
+        const sArr = sGeo.attributes.position.array;
+        const slideCycle = (clockTime * 0.65) % 1.0;
+        for (let i = 0; i < slideCells.length; i++) {
+          const sc = slideCells[i];
+          const phase = (slideCycle + (i % 7) * 0.14) % 1.0;
+          const stepX = (sc.bestDc / (n - 1)) * WORLD_SPAN * phase * 1.4;
+          const stepZ = (sc.bestDr / (n - 1)) * WORLD_SPAN * phase * 1.4;
+          sArr[i * 3] = sc.wx + stepX;
+          sArr[i * 3 + 1] = sc.nE * elevScale * (1 - phase * 0.07) + 0.4;
+          sArr[i * 3 + 2] = sc.wz + stepZ;
+        }
+        sGeo.attributes.position.needsUpdate = true;
+      }
+    };
+
+    const animate = (nowMs) => {
+      const dt = Math.min(0.05, Math.max(0.001, (nowMs - lastTs) / 1000));
+      lastTs = nowMs;
+      updateFrame(dt, nowMs);
+      controls.update();
+      renderer.render(scene, camera);
+      frameId = requestAnimationFrame(animate);
+    };
+    frameId = requestAnimationFrame(animate);
+
+    const ro = new ResizeObserver(() => {
+      if (!container) return;
+      const w = container.clientWidth;
+      const h = container.clientHeight;
+      if (w > 20 && h > 20) {
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h);
+      }
+    });
+    ro.observe(container);
+
+    return () => {
+      cancelAnimationFrame(frameId);
+      ro.disconnect();
+      controls.dispose();
+      skyGeo.dispose();
+      skyMat.dispose();
+      terrainGeo.dispose();
+      terrainMat.dispose();
+      waterGeo.dispose();
+      waterMat.dispose();
+      bGeo.dispose();
+      bMat.dispose();
+      treeGeo.dispose();
+      treeMat.dispose();
+      pGeo.dispose();
+      pMat.dispose();
+      rainGeo.dispose();
+      rainMat.dispose();
+      sGeo.dispose();
+      sMat.dispose();
+      renderer.dispose();
+    };
+  }, [prepared, stats?.rainfall?.mean_total_mm]);
+
+  if (!surface3d || !prepared) {
     return (
-      <div style={{
-        display: 'flex', flexDirection: 'column', alignItems: 'center',
-        justifyContent: 'center', gap: 16, padding: 48,
-        background: 'linear-gradient(180deg,#0d1b2a 0%,#1a3a1a 100%)',
-        borderRadius: 12, minHeight: 400,
-      }}>
-        <Mountain size={48} style={{ color: '#4e8c2f', opacity: 0.7 }} />
-        <div style={{ color: '#a0b8a0', fontSize: '1rem', fontWeight: 600 }}>
-          Loading 3D Terrain…
-        </div>
-        <div style={{ color: '#607860', fontSize: '0.82rem' }}>
-          Run a simulation first to generate the DEM surface
-        </div>
+      <div className="card">
+        <h3 className="section-heading">3D Valley &amp; Multi-Hazard Simulation</h3>
+        <p className="section-desc">Loading real elevation terrain for {regionName}...</p>
       </div>
     );
   }
 
-  const xAspect = summary?.xAspect ?? 1;
-  const yAspect = summary?.yAspect ?? 1;
-
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-
-      {/* ═══ CONTROL PANEL ════════════════════════════════════════════════ */}
-      <div style={{
-        background: '#1a1f2e',
-        borderRadius: 10,
-        padding: '10px 14px',
-        display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 14,
-        border: '1px solid #2d3748',
-      }}>
-
-        {/* Playback */}
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+      {/* Simulation Controls */}
+      <div
+        className="card"
+        style={{
+          padding: '12px 16px',
+          display: 'flex',
+          flexWrap: 'wrap',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 12,
+        }}
+      >
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <button
+            className="btn-primary"
             onClick={() => {
-              if (!isPlaying && rawProgress >= 0.99) setRawProgress(0.01);
-              setIsPlaying(p => !p);
+              if (!isPlaying && simProgress >= 0.99) setSimProgress(0.1);
+              setIsPlaying((p) => !p);
             }}
-            style={btnStyle('#1565c0', '#1976d2')}
           >
-            {isPlaying ? <Pause size={13}/> : <Play size={13}/>}
-            {isPlaying ? 'Pause' : 'Play Storm'}
+            {isPlaying ? <Pause size={14} /> : <Play size={14} />}
+            {isPlaying ? 'Pause' : 'Play'}
           </button>
           <button
-            onClick={() => { setRawProgress(0.01); setIsPlaying(true); }}
-            style={btnStyle('#374151', '#4b5563')}
+            className="btn-secondary"
+            onClick={() => {
+              setSimProgress(0.08);
+              setIsPlaying(true);
+            }}
           >
-            <RotateCcw size={12}/> Restart
+            <RotateCcw size={13} /> Replay
           </button>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
-            <input type="range" min="0.01" max="1" step="0.01" value={rawProgress}
-              onChange={e => { setIsPlaying(false); setRawProgress(Number(e.target.value)); }}
-              style={{ width: 110, accentColor: '#1976d2' }}
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginLeft: 4 }}>
+            <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>Storm</span>
+            <input
+              type="range"
+              min="0.08"
+              max="1.0"
+              step="0.02"
+              value={simProgress}
+              onChange={(e) => {
+                setIsPlaying(false);
+                setSimProgress(Number(e.target.value));
+              }}
+              style={{ width: 90 }}
             />
-            <span style={{ color: '#93c5fd', fontSize: '0.78rem', fontWeight: 700, minWidth: 36 }}>
-              {Math.round(rawProgress * 100)}%
+            <span className="mono" style={{ fontSize: '0.78rem', fontWeight: 600 }}>
+              {Math.round(simProgress * 100)}%
             </span>
           </div>
         </div>
 
-        {/* Phase badge */}
-        <div style={{
-          display: 'flex', alignItems: 'center', gap: 6,
-          background: phase.color + '33', border: `1px solid ${phase.color}66`,
-          borderRadius: 20, padding: '4px 12px', fontSize: '0.78rem',
-          color: '#f1f5f9', fontWeight: 600,
-        }}>
-          <span style={{ fontSize: '1rem' }}>{phase.icon}</span>
-          {phase.label}
-        </div>
-
-        {/* Overlay mode */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-          {Object.entries({ natural:'🌿 Natural', flood:'🌊 Flood', landslide:'🏔 Slide', probability:'⚠️ Risk' }).map(([id, lbl]) => (
-            <button key={id}
-              onClick={() => { setOverlayMode(id); if (id !== 'natural') onChangeLayer(id === 'probability' ? 'risk' : id); }}
-              style={pillStyle(overlayMode === id)}
-            >{lbl}</button>
+        {/* Terrain Coloring Mode */}
+        <div className="region-select-group">
+          {[
+            { id: 'natural', label: 'Valley + Damage' },
+            { id: 'probability', label: simpleView ? 'Combined Risk' : 'Probability' },
+            { id: 'flood', label: 'Flood' },
+            { id: 'landslide', label: 'Landslide' },
+          ].map((m) => (
+            <button
+              key={m.id}
+              className={`seg-pill ${colorMode === m.id ? 'active' : ''}`}
+              onClick={() => {
+                setColorMode(m.id);
+                if (m.id !== 'natural' && onChangeLayer && activeLayer !== m.id) {
+                  onChangeLayer(m.id);
+                }
+              }}
+            >
+              {m.label}
+            </button>
           ))}
         </div>
 
-        {/* Camera presets */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-          <Eye size={12} style={{ color: '#94a3b8' }} />
-          {Object.entries({ city:'City', valley:'Valley', peak:'Peak', top:'Top', oblique:'Oblique' }).map(([k, lbl]) => (
-            <button key={k}
-              onClick={() => handleCameraPreset(k)}
-              style={pillStyle(cameraPreset === k && !isAutoRotate, true)}
-            >{lbl}</button>
-          ))}
-          <button onClick={() => setIsAutoRotate(v => !v)}
-            style={pillStyle(isAutoRotate, true)}
-          ><Wind size={11}/></button>
-        </div>
+        {/* Camera & Height Controls */}
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, fontSize: '0.78rem' }}>
+          <div className="region-select-group">
+            {[
+              { id: 'valley', label: 'Valley View' },
+              { id: 'overview', label: 'Mountain 3D' },
+              { id: 'top', label: 'Top' },
+            ].map((cam) => (
+              <button
+                key={cam.id}
+                className={`seg-pill ${cameraPreset === cam.id ? 'active' : ''}`}
+                onClick={() => {
+                  setCameraPreset(cam.id);
+                  setCameraTick((t) => t + 1);
+                }}
+              >
+                {cam.label}
+              </button>
+            ))}
+          </div>
 
-        {/* Z scale */}
-        <label style={{ display: 'flex', alignItems: 'center', gap: 5, color: '#94a3b8', fontSize: '0.76rem' }}>
-          <Mountain size={12}/>
-          <input type="range" min="0.5" max="3.5" step="0.1" value={zScale}
-            onChange={e => setZScale(Number(e.target.value))}
-            style={{ width: 60, accentColor: '#4e8c2f' }}
-          />
-          <span style={{ color: '#a3e635', fontWeight: 700 }}>{zScale.toFixed(1)}×</span>
-        </label>
-      </div>
-
-      {/* ═══ LAYER TOGGLES ════════════════════════════════════════════════ */}
-      <div style={{
-        background: '#111827', borderRadius: 8, padding: '8px 14px',
-        display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center',
-        border: '1px solid #1f2937',
-      }}>
-        <span style={{ color: '#6b7280', fontSize: '0.74rem', fontWeight: 600, marginRight: 4 }}>
-          <Layers size={12} style={{ verticalAlign: 'middle', marginRight: 3 }}/>LAYERS
-        </span>
-        {[
-          { key:'buildings', icon:<Building2 size={12}/>,  label:'Buildings',  val:showBuildings,  set:setShowBuildings,  color:'#d8d0c8' },
-          { key:'flood',     icon:<Droplets size={12}/>,   label:'Flood Water',val:showFlood,      set:setShowFlood,      color:'#3b82f6' },
-          { key:'slide',     icon:<Mountain size={12}/>,   label:'Landslides', val:showSlide,      set:setShowSlide,      color:'#f97316' },
-          { key:'beacons',   icon:<AlertTriangle size={12}/>,label:'Hotspots', val:showBeacons,    set:setShowBeacons,    color:'#ef4444' },
-          { key:'rain',      icon:<CloudRain size={12}/>,  label:'Rain',       val:showRain,       set:setShowRain,       color:'#93c5fd' },
-          { key:'flow',      icon:<Droplets size={12}/>,   label:'Channels',   val:showFlow,       set:setShowFlow,       color:'#34d399' },
-          { key:'contours',  icon:null,                    label:'Contours',   val:showContours,   set:setShowContours,   color:'#ffffff' },
-        ].map(({ key, icon, label, val, set, color }) => (
-          <label key={key} style={{
-            display: 'inline-flex', alignItems: 'center', gap: 5, cursor: 'pointer',
-            color: val ? color : '#4b5563', fontSize: '0.76rem', fontWeight: 600,
-            userSelect: 'none', transition: 'color 0.15s',
-          }}>
-            <input type="checkbox" checked={val} onChange={e => set(e.target.checked)}
-              style={{ accentColor: color, width: 13, height: 13 }}
-            />
-            {icon}{label}
+          <label style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+            Relief
+            <input type="range" min="0.8" max="2.5" step="0.1" value={zScale} onChange={(e) => setZScale(Number(e.target.value))} style={{ width: 60 }} />
           </label>
-        ))}
+          <label style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+            Surge
+            <input type="range" min="0.6" max="2.2" step="0.1" value={surge} onChange={(e) => setSurge(Number(e.target.value))} style={{ width: 60 }} />
+            <span className="mono">{surge.toFixed(1)}×</span>
+          </label>
+        </div>
       </div>
 
-      {/* ═══ PHASE STATUS BAR ═════════════════════════════════════════════ */}
-      <div style={{
-        background: `linear-gradient(90deg, ${phase.color}22, transparent)`,
-        border: `1px solid ${phase.color}44`,
-        borderRadius: 8, padding: '6px 14px',
-        display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between',
-        alignItems: 'center', gap: 8, fontSize: '0.78rem', color: '#cbd5e1',
-      }}>
-        <span>
-          <strong style={{ color: '#f1f5f9' }}>{regionName}</strong>
-          {' · '}Elev:{' '}
-          <span style={{ color: '#a3e635', fontFamily: 'monospace' }}>
-            {Math.round(surface3d.elev_min)}–{Math.round(surface3d.elev_max)} m
-          </span>
-          {' · '}{phase.icon} <strong>{phase.label}</strong>
-          <span style={{ color: '#64748b', marginLeft: 6 }}>— {phase.desc}</span>
-        </span>
-        <span style={{ fontFamily: 'monospace', color: '#64748b', fontSize: '0.73rem' }}>
-          {surface3d.size}×{surface3d.size} mesh · bilinear DEM
-          {surface3d.ridge_points ? ` · ${surface3d.ridge_points.length} flow pts` : ''}
-          {stats?.grid?.graphNodes ? ` · ${stats.grid.graphNodes.toLocaleString()} nodes` : ''}
-        </span>
+      {/* Layer Toggles & Real Data Impact Readout */}
+      <div
+        className="card-soft-blue"
+        style={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          gap: 10,
+          fontSize: '0.8rem',
+        }}
+      >
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
+          <label style={{ display: 'inline-flex', alignItems: 'center', gap: 4, cursor: 'pointer' }}>
+            <input type="checkbox" checked={showBuildings} onChange={(e) => setShowBuildings(e.target.checked)} />
+            Towns ({prepared.buildings.length})
+          </label>
+          <label style={{ display: 'inline-flex', alignItems: 'center', gap: 4, cursor: 'pointer' }}>
+            <input type="checkbox" checked={showTrees} onChange={(e) => setShowTrees(e.target.checked)} />
+            Forests ({prepared.trees.length})
+          </label>
+          <label style={{ display: 'inline-flex', alignItems: 'center', gap: 4, cursor: 'pointer' }}>
+            <input type="checkbox" checked={showFlood} onChange={(e) => setShowFlood(e.target.checked)} />
+            River &amp; Flood
+          </label>
+          <label style={{ display: 'inline-flex', alignItems: 'center', gap: 4, cursor: 'pointer' }}>
+            <input type="checkbox" checked={showRain} onChange={(e) => setShowRain(e.target.checked)} />
+            Rain
+          </label>
+          <label style={{ display: 'inline-flex', alignItems: 'center', gap: 4, cursor: 'pointer' }}>
+            <input type="checkbox" checked={showSlides} onChange={(e) => setShowSlides(e.target.checked)} />
+            Landslides ({prepared.slideCells.length})
+          </label>
+          <label style={{ display: 'inline-flex', alignItems: 'center', gap: 4, cursor: 'pointer' }}>
+            <input type="checkbox" checked={showPillars} onChange={(e) => setShowPillars(e.target.checked)} />
+            Damage Pillars ({prepared.hotspots.length})
+          </label>
+          <label style={{ display: 'inline-flex', alignItems: 'center', gap: 4, cursor: 'pointer' }}>
+            <input type="checkbox" checked={stormSky} onChange={(e) => setStormSky(e.target.checked)} />
+            Storm Sky
+          </label>
+        </div>
+
+        <div className="mono" style={{ fontSize: '0.76rem' }}>
+          <strong>{regionName}</strong> ({Math.round(surface3d.elev_min)}m–{Math.round(surface3d.elev_max)}m) ·{' '}
+          Buildings at Risk: <strong style={{ color: '#ea580c' }}>{prepared.damagedBldgs}</strong> (Severe:{' '}
+          <strong style={{ color: '#dc2626' }}>{prepared.severeBldgs}</strong>)
+        </div>
       </div>
 
-      {/* ═══ 3D PLOT ══════════════════════════════════════════════════════ */}
-      <div style={{
-        borderRadius: 10, overflow: 'hidden',
-        border: '1px solid #1f2937',
-        boxShadow: '0 4px 32px rgba(0,0,0,0.5)',
-      }}>
-        <Plot
-          divId="dt-3d-plot"
-          data={traces}
-          layout={{
-            autosize: true,
-            uirevision: `${regionName}-${cameraPreset}-${cameraNonce}`,
-            paper_bgcolor: '#0d1520',
-            plot_bgcolor:  '#0d1520',
-            margin: { l: 0, r: 0, t: 0, b: 0 },
-            showlegend: true,
-            legend: {
-              x: 0.01, y: 0.98,
-              bgcolor: 'rgba(13,21,32,0.88)',
-              bordercolor: '#1f2937',
-              borderwidth: 1,
-              font: { color: '#cbd5e1', size: 11 },
-            },
-            scene: {
-              bgcolor: '#0d1520',
-              xaxis: {
-                title: { text: 'East (km)', font: { color: '#475569', size: 10 } },
-                gridcolor: '#1e293b', color: '#475569',
-                showbackground: true, backgroundcolor: '#0d1520',
-                showspikes: false,
-              },
-              yaxis: {
-                title: { text: 'North (km)', font: { color: '#475569', size: 10 } },
-                gridcolor: '#1e293b', color: '#475569',
-                showbackground: true, backgroundcolor: '#0d1520',
-                showspikes: false,
-              },
-              zaxis: {
-                title: { text: 'Elevation (m)', font: { color: '#475569', size: 10 } },
-                gridcolor: '#1e293b', color: '#475569',
-                showbackground: true, backgroundcolor: '#111827',
-                showspikes: false,
-              },
-              aspectmode: 'manual',
-              aspectratio: {
-                x: xAspect * 1.5,
-                y: yAspect * 1.4,
-                z: 0.42 * zScale,
-              },
-              camera: {
-                ...(CAMERAS[cameraPreset] || CAMERAS.city),
-                projection: { type: 'perspective' },
-              },
-              dragmode: 'orbit',
-            },
+      {/* Three.js WebGL Canvas Viewport */}
+      <div className="card" style={{ padding: 0, overflow: 'hidden', position: 'relative', height: 560 }}>
+        <div ref={mountRef} style={{ width: '100%', height: '100%' }} />
+
+        <div
+          style={{
+            position: 'absolute',
+            bottom: 12,
+            left: 12,
+            background: 'rgba(255,255,255,0.92)',
+            border: '1px solid var(--border-color)',
+            borderRadius: 9,
+            padding: '8px 11px',
+            fontSize: '0.72rem',
+            pointerEvents: 'none',
           }}
-          useResizeHandler
-          style={{ width: '100%', height: '620px' }}
-          config={{
-            displaylogo: false,
-            responsive: true,
-            modeBarButtonsToRemove: ['resetCameraLastSave3d'],
-            toImageButtonOptions: {
-              format: 'png',
-              filename: `${regionName.toLowerCase().replace(/\s+/g,'_')}_digital_twin`,
-              width: 1920, height: 1080,
-            },
-          }}
-        />
-      </div>
+        >
+          <div style={{ fontWeight: 700, marginBottom: 4 }}>3D Realistic Valley Legend</div>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+            <span><span style={{ color: '#1d4ed8' }}>■</span> River / Flood</span>
+            <span><span style={{ color: '#cbd5e1' }}>■</span> Safe Town</span>
+            <span><span style={{ color: '#f59e0b' }}>■</span> Moderate Damage</span>
+            <span><span style={{ color: '#dc2626' }}>■</span> Severe Damage / Pillar</span>
+            <span><span style={{ color: '#214d2c' }}>▲</span> Forest</span>
+            <span><span style={{ color: '#ea580c' }}>●</span> Landslide</span>
+          </div>
+        </div>
 
-      {/* ═══ LEGEND STRIP ═════════════════════════════════════════════════ */}
-      <div style={{
-        background: '#111827', borderRadius: 8, padding: '8px 14px',
-        display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'center',
-        fontSize: '0.74rem', color: '#6b7280', border: '1px solid #1f2937',
-      }}>
-        {[
-          { swatch: 'linear-gradient(90deg,#1a3a1a,#4e8c2f,#9e7a44,#a09080)', label: 'Forest → Bare Rock' },
-          { swatch: 'linear-gradient(90deg,rgba(30,100,220,0.2),rgba(10,40,170,0.9))',  label: 'Flood Water' },
-          { swatch: 'linear-gradient(90deg,rgba(255,160,0,0.4),rgba(150,0,0,0.9))',     label: 'Landslide Zone' },
-          { swatch: 'linear-gradient(90deg,#ff9900,#cc0000)',                           label: 'Risk Hotspot' },
-        ].map(({ swatch, label }) => (
-          <span key={label} style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
-            <span style={{ width: 48, height: 9, background: swatch, borderRadius: 3, display: 'inline-block', border: '1px solid #374151' }} />
-            {label}
-          </span>
-        ))}
-        <span style={{ marginLeft: 'auto' }}>
-          Overlay: <strong style={{ color: '#94a3b8' }}>{OVERLAY_META[overlayMode]?.label}</strong>
-        </span>
+        <div
+          style={{
+            position: 'absolute',
+            top: 12,
+            right: 12,
+            background: 'rgba(255,255,255,0.88)',
+            border: '1px solid var(--border-color)',
+            borderRadius: 8,
+            padding: '5px 9px',
+            fontSize: '0.7rem',
+            color: 'var(--text-secondary)',
+            pointerEvents: 'none',
+          }}
+        >
+          Drag to orbit · Scroll to zoom · Right-drag to pan
+        </div>
       </div>
     </div>
   );
-}
-
-// ── Style helpers (keep inline, no extra CSS files needed) ──────────────────
-function btnStyle(bg, hover) {
-  return {
-    display: 'inline-flex', alignItems: 'center', gap: 5,
-    background: bg, color: '#f1f5f9', border: 'none',
-    borderRadius: 7, padding: '6px 12px', fontSize: '0.78rem',
-    fontWeight: 600, cursor: 'pointer',
-    transition: 'background 0.15s',
-  };
-}
-function pillStyle(active, small = false) {
-  return {
-    display: 'inline-flex', alignItems: 'center', gap: 4,
-    background: active ? '#1e3a5f' : 'transparent',
-    color: active ? '#93c5fd' : '#6b7280',
-    border: `1px solid ${active ? '#3b82f6' : '#374151'}`,
-    borderRadius: 6,
-    padding: small ? '3px 8px' : '4px 11px',
-    fontSize: small ? '0.72rem' : '0.76rem',
-    fontWeight: 600, cursor: 'pointer',
-    transition: 'all 0.15s',
-  };
 }
